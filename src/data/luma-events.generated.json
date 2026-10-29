@@ -1,7 +1,262 @@
 {
-	"generatedAt": "2026-09-01T04:10:55.691Z",
+	"generatedAt": "2026-10-29T21:10:22.786Z",
 	"calendarApiId": "cal-Ab7IiaASyPX2MKb",
 	"events": [
+		{
+			"id": "8zovoi55",
+			"title": "Matter Dinner",
+			"date": "2026-11-03",
+			"time": "6:30 PM",
+			"endTime": "8:30 PM",
+			"location": "Berkeley, CA",
+			"image": "https://images.lumacdn.com/uploads/ja/51437847-81e1-4388-a492-2a7ffa8594d3.png",
+			"rsvpUrl": "https://luma.com/8zovoi55",
+			"status": "upcoming",
+			"lumaEventApiId": "evt-AXiiC9QNN4cyupM",
+			"hosts": [
+				{
+					"name": "Chelsea Commons",
+					"avatar": "https://images.lumacdn.com/avatars/n0/a7632b07-7df4-450d-8ca3-733592031441.png",
+					"username": "chelseacommons"
+				},
+				{
+					"name": "Sachin Sashti",
+					"avatar": "https://cdn.lu.ma/avatars-default/avatar_29.png",
+					"username": "sachinsashti"
+				},
+				{
+					"name": "Erfan Ballew",
+					"avatar": "https://cdn.lu.ma/avatars-default/avatar_32.png",
+					"username": null
+				},
+				{
+					"name": "Devin Fitzpatrick",
+					"avatar": "https://cdn.lu.ma/avatars-default/avatar_37.png",
+					"username": null
+				}
+			],
+			"description": "dinner for berekely students interested in startups. by invite only"
+		},
+		{
+			"id": "pibqw6aa",
+			"title": "Accel dinner",
+			"date": "2026-11-10",
+			"time": "6:30 PM",
+			"endTime": "8:30 PM",
+			"location": "Berkeley, CA",
+			"image": "https://images.lumacdn.com/uploads/pl/3f5bca2c-52f9-4ee0-8e09-70ea872eec1d.png",
+			"rsvpUrl": "https://luma.com/pibqw6aa",
+			"status": "upcoming",
+			"lumaEventApiId": "evt-LgvlgPjXx5xUDRA",
+			"hosts": [
+				{
+					"name": "Chelsea Commons",
+					"avatar": "https://images.lumacdn.com/avatars/n0/a7632b07-7df4-450d-8ca3-733592031441.png",
+					"username": "chelseacommons"
+				},
+				{
+					"name": "Sachin Sashti",
+					"avatar": "https://cdn.lu.ma/avatars-default/avatar_29.png",
+					"username": "sachinsashti"
+				},
+				{
+					"name": "Erfan Ballew",
+					"avatar": "https://cdn.lu.ma/avatars-default/avatar_32.png",
+					"username": null
+				},
+				{
+					"name": "Devin Fitzpatrick",
+					"avatar": "https://cdn.lu.ma/avatars-default/avatar_37.png",
+					"username": null
+				}
+			],
+			"description": "dinner for berekely students interested in startups. by invite only"
+		},
+		{
+			"id": "8whv00js",
+			"title": "a16z dinner",
+			"date": "2026-11-11",
+			"time": "7:00 PM",
+			"endTime": "9:00 PM",
+			"location": "Stanford, CA",
+			"image": "https://images.lumacdn.com/uploads/wq/5f6efc3a-359f-4a0c-85be-144c1e0ac6e4.png",
+			"rsvpUrl": "https://luma.com/8whv00js",
+			"status": "upcoming",
+			"lumaEventApiId": "evt-YUHhCTFJ1hdAcFB",
+			"hosts": [
+				{
+					"name": "Chelsea Commons",
+					"avatar": "https://images.lumacdn.com/avatars/n0/a7632b07-7df4-450d-8ca3-733592031441.png",
+					"username": "chelseacommons"
+				}
+			],
+			"description": "dinner for stanford students interested in startups. by invite only"
+		},
+		{
+			"id": "89vv12wm",
+			"title": "The Builders Series: Private Dinner presented by Drive x Deel",
+			"date": "2026-10-28",
+			"time": "7:00 PM",
+			"endTime": "9:00 PM",
+			"location": "Barcelona Wine Bar",
+			"address": "Barcelona Wine Bar, 240 N Highland Ave NE, Atlanta, GA 30307, USA",
+			"image": "https://images.lumacdn.com/uploads/h9/c2d8119d-40bc-4596-9256-9bf933e7afe8.jpg",
+			"rsvpUrl": "https://luma.com/89vv12wm",
+			"status": "past",
+			"lumaEventApiId": "evt-it0eF5Zw2r88A7T",
+			"hosts": [
+				{
+					"name": "Chelsea Commons",
+					"avatar": "https://images.lumacdn.com/avatars/n0/a7632b07-7df4-450d-8ca3-733592031441.png",
+					"username": "chelseacommons"
+				},
+				{
+					"name": "Avoilan Bingham",
+					"avatar": "https://cdn.lu.ma/avatars-default/avatar_29.png",
+					"username": null
+				},
+				{
+					"name": "HackerHouse @ GT",
+					"avatar": "https://images.lumacdn.com/uploads/zp/cd485c38-f084-440d-b0d5-783662b0da93.png",
+					"username": "hackerhouseco"
+				},
+				{
+					"name": "Crystal Petit Frere",
+					"avatar": "https://cdn.lu.ma/avatars-default/avatar_12.png",
+					"username": "cpetitfrere"
+				}
+			],
+			"description": "Drive, Deel, Chelsea Commons, Hackerhouse, and Startup Exchange are bringing together Atlanta's most exceptional student builders for an intimate dinner at Barcelona Wine Bar, right on the Beltline in Inman Park.\n\nExpect good food and even greater conversation.\n\n📍 240 N Highland Ave NE, Atlanta, GA 30307\n🕖 Wednesday, October 28, 7–9pm"
+		},
+		{
+			"id": "v79ae6hy",
+			"title": "Headline Pasta Making",
+			"date": "2026-10-27",
+			"time": "7:00 PM",
+			"endTime": "10:00 PM",
+			"location": "Abigail's Kitchen",
+			"address": "Abigail's Kitchen, 193 Henry St, New York, NY 10002, USA",
+			"image": "https://images.lumacdn.com/uploads/n1/db52150f-c044-4b7e-9c13-d808c6931847.png",
+			"rsvpUrl": "https://luma.com/v79ae6hy",
+			"status": "past",
+			"lumaEventApiId": "evt-1UVmNApCVrD7UVp",
+			"hosts": [
+				{
+					"name": "Chelsea Commons",
+					"avatar": "https://images.lumacdn.com/avatars/n0/a7632b07-7df4-450d-8ca3-733592031441.png",
+					"username": "chelseacommons"
+				},
+				{
+					"name": "Sachin Sashti",
+					"avatar": "https://cdn.lu.ma/avatars-default/avatar_29.png",
+					"username": "sachinsashti"
+				},
+				{
+					"name": "Jerry Fung",
+					"avatar": "https://images.lumacdn.com/avatars/76/c6d90fd4-0bd9-423c-bf85-059c8fedd1e6.jpg",
+					"username": null
+				},
+				{
+					"name": "Jake Horwitz",
+					"avatar": "https://cdn.lu.ma/avatars-default/avatar_18.png",
+					"username": null
+				},
+				{
+					"name": "Ethan Ng",
+					"avatar": "https://images.lumacdn.com/uploads/kx/3382a637-b1da-45e2-904a-0acd62a2b00a.jpg",
+					"username": null
+				}
+			],
+			"description": "by invite only"
+		},
+		{
+			"id": "xx8ilixq",
+			"title": "Circadian Dinner",
+			"date": "2026-10-20",
+			"time": "7:00 PM",
+			"endTime": "9:00 PM",
+			"location": "Cooks & Soldiers",
+			"address": "Cooks & Soldiers, 691 14th St NW, Atlanta, GA 30318, USA",
+			"image": "https://images.lumacdn.com/uploads/ls/e9dae370-c761-497a-bee3-8357ba2c8a30.jpg",
+			"rsvpUrl": "https://luma.com/xx8ilixq",
+			"status": "past",
+			"lumaEventApiId": "evt-4FpSKuBc2q6fXSl",
+			"hosts": [
+				{
+					"name": "Chelsea Commons",
+					"avatar": "https://images.lumacdn.com/avatars/n0/a7632b07-7df4-450d-8ca3-733592031441.png",
+					"username": "chelseacommons"
+				},
+				{
+					"name": "Jackson Dietz",
+					"avatar": "https://cdn.lu.ma/avatars-default/avatar_29.png",
+					"username": null
+				},
+				{
+					"name": "Mike Dowdle",
+					"avatar": "https://cdn.lu.ma/avatars-default/avatar_12.png",
+					"username": null
+				}
+			],
+			"description": "Circadian Ventures and Chelsea Commons are bringing together Atlanta's top student builders and emerging talent for a private dinner at Cooks & Soldiers in West Midtown.\n\n📍 691 14th St NW, Atlanta, GA 30318 \n🕖 Tuesday, October 20, 7–9pm"
+		},
+		{
+			"id": "qmv8v3lz",
+			"title": "Stanford Food + Mixer",
+			"date": "2026-10-08",
+			"time": "7:00 PM",
+			"endTime": "10:00 PM",
+			"location": "The Stanford Faculty Club",
+			"address": "The Stanford Faculty Club, 439 Lagunita Dr, Stanford, CA 94305, USA",
+			"image": "https://images.lumacdn.com/uploads/gd/d53b7a05-259f-4867-a70d-c3cc1fe89af5.png",
+			"rsvpUrl": "https://luma.com/qmv8v3lz",
+			"status": "past",
+			"lumaEventApiId": "evt-TDhoEkUFWBLqbSd",
+			"hosts": [
+				{
+					"name": "Chelsea Commons",
+					"avatar": "https://images.lumacdn.com/avatars/n0/a7632b07-7df4-450d-8ca3-733592031441.png",
+					"username": "chelseacommons"
+				},
+				{
+					"name": "Will Burkhart",
+					"avatar": "https://cdn.lu.ma/avatars-default/avatar_18.png",
+					"username": null
+				},
+				{
+					"name": "Sachin Sashti",
+					"avatar": "https://cdn.lu.ma/avatars-default/avatar_29.png",
+					"username": "sachinsashti"
+				}
+			],
+			"description": "by invite only. in partnership with Mercury"
+		},
+		{
+			"id": "3mczoysb",
+			"title": "Nashville Pareto Lunch",
+			"date": "2026-09-18",
+			"time": "11:30 AM",
+			"endTime": "1:30 PM",
+			"location": "Twenty First",
+			"address": "Twenty First, 1602 21st Ave S #101, Nashville, TN 37212, USA",
+			"image": "https://images.lumacdn.com/uploads/16/628e628c-e149-4d95-81c5-6a7855333b42.png",
+			"rsvpUrl": "https://luma.com/3mczoysb",
+			"status": "past",
+			"lumaEventApiId": "evt-XMpdv2gioHLIfp6",
+			"hosts": [
+				{
+					"name": "Chelsea Commons",
+					"avatar": "https://images.lumacdn.com/avatars/n0/a7632b07-7df4-450d-8ca3-733592031441.png",
+					"username": "chelseacommons"
+				},
+				{
+					"name": "Will Burkhart",
+					"avatar": "https://cdn.lu.ma/avatars-default/avatar_18.png",
+					"username": null
+				}
+			],
+			"description": "by invite only"
+		},
 		{
 			"id": "9fiw8f43",
 			"title": "Boat Party",

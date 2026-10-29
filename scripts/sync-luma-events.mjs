@@ -4,9 +4,12 @@
  * src/data/luma-events.generated.json.
  *
  * Runs server-side only (build time). The browser never talks to api.luma.com.
+ * When the calendar API refuses (it rate-limits with 429s), falls back to the
+ * calendar's public iCal feed for the event list and each event's public page
+ * for details.
  */
 import { existsSync } from "node:fs";
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -177,13 +180,37 @@ async function attachDescriptions(events) {
 	});
 }
 
-function sortKey(e) {
-	return `${e.date} ${e.time ?? ""}`;
+/** Each iCal VEVENT's luma.com slug and end time. */
+function parseIcs(ics) {
+	const unfolded = ics.replace(/\r?\n[ \t]/g, "");
+	return unfolded
+		.split("BEGIN:VEVENT")
+		.slice(1)
+		.map((block) => {
+			const slug = block.match(/information at: https:\/\/luma\.com\/([\w-]+)/)?.[1];
+			const stamp = (block.match(/^DTEND[^:]*:(\d{8}T\d{6}Z)/m) ??
+				block.match(/^DTSTART[^:]*:(\d{8}T\d{6}Z)/m))?.[1];
+			if (!slug || !stamp) return null;
+			const endAt = new Date(
+				stamp.replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/, "$1-$2-$3T$4:$5:$6Z"),
+			);
+			return { slug, endAt };
+		})
+		.filter(Boolean);
 }
 
-async function main() {
-	console.log(`Syncing Luma events for calendar ${CALENDAR_API_ID}...`);
+/** The event data luma.com server-renders into an event's public page. */
+async function fetchEventPage(slug) {
+	const res = await fetch(`https://luma.com/${slug}`);
+	if (!res.ok) throw new Error(`luma.com/${slug} returned ${res.status} ${res.statusText}`);
+	const html = await res.text();
+	const json = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/)?.[1];
+	const data = json ? JSON.parse(json).props?.pageProps?.initialData?.data : undefined;
+	if (!data?.event) throw new Error(`no event data on luma.com/${slug}`);
+	return data;
+}
 
+async function fetchFromApi() {
 	const [pastEntries, futureEntries] = await Promise.all([
 		fetchAllEntries("past"),
 		fetchAllEntries("future"),
@@ -194,8 +221,51 @@ async function main() {
 		...pastEntries.map((e) => normalizeEntry(e, "past")),
 		...futureEntries.map((e) => normalizeEntry(e, "upcoming")),
 	];
-
 	await attachDescriptions(lumaEvents);
+	return lumaEvents;
+}
+
+/** Events already in the generated file are reused; only new ones hit luma.com. */
+async function fetchFromIcs() {
+	const res = await fetch(`${API_BASE}/ics/get?entity=calendar&id=${CALENDAR_API_ID}`);
+	if (!res.ok) throw new Error(`Luma iCal feed returned ${res.status} ${res.statusText}`);
+	const items = parseIcs(await res.text());
+
+	const existing = existsSync(OUTPUT_PATH)
+		? JSON.parse(await readFile(OUTPUT_PATH, "utf8")).events
+		: [];
+	const byId = new Map(existing.map((e) => [e.id, e]));
+	const now = new Date();
+	let fetched = 0;
+
+	const lumaEvents = await mapWithConcurrency(items, DETAIL_CONCURRENCY, async ({ slug, endAt }) => {
+		const status = endAt < now ? "past" : "upcoming";
+		const known = byId.get(slug);
+		if (known) return { ...known, status };
+		const data = await fetchEventPage(slug);
+		fetched++;
+		const event = normalizeEntry({ event: data.event, hosts: data.hosts }, status);
+		event.description = extractDescription(data.description_mirror);
+		return event;
+	});
+	console.log(`iCal feed listed ${items.length} events; fetched ${fetched} new event pages.`);
+	return lumaEvents;
+}
+
+function sortKey(e) {
+	return `${e.date} ${e.time ?? ""}`;
+}
+
+async function main() {
+	console.log(`Syncing Luma events for calendar ${CALENDAR_API_ID}...`);
+
+	let lumaEvents;
+	try {
+		lumaEvents = await fetchFromApi();
+	} catch (err) {
+		console.warn(`warn: ${err.message}; falling back to the iCal feed.`);
+		lumaEvents = await fetchFromIcs();
+	}
 
 	const upcoming = lumaEvents
 		.filter((e) => e.status === "upcoming")
