@@ -1,8 +1,3 @@
-/**
- * Google's four-colour G. Their brand guidelines require the mark be used
- * unmodified and in colour, so this is not a lucide icon and does not take
- * `currentColor`.
- */
 export function GoogleMark({ className }: { className?: string }) {
 	return (
 		<svg
@@ -11,8 +6,6 @@ export function GoogleMark({ className }: { className?: string }) {
 			aria-hidden
 			focusable="false"
 		>
-			{/* aria-hidden keeps this out of the accessibility tree: the button's
-			    own text already says "Continue with Google". */}
 			<title>Google</title>
 			<path
 				fill="#4285F4"

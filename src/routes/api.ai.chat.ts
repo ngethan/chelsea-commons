@@ -1,4 +1,9 @@
-import { type ChatEvent, encodeEvent } from "@/lib/ai-protocol";
+import {
+	type ChatEvent,
+	MAX_CONVERSATION_BYTES,
+	encodeEvent,
+	transcriptSchema,
+} from "@/lib/ai-protocol";
 import { makeCaller } from "@/server/ai/caller";
 import { runChat } from "@/server/ai/chat";
 import { createTRPCContext } from "@/server/trpc/init";
@@ -6,33 +11,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
-/**
- * The assistant's one endpoint. Not tRPC because tRPC does not stream, and a
- * turn that takes twenty seconds with nothing on screen is a broken page.
- *
- * Same boundary as everything else behind /admin: the Better Auth session,
- * resolved by `createTRPCContext`, and a 401 without one. Every tool the
- * model calls then goes through `protectedProcedure` with that context.
- */
-
-/** The transcript, loosely. The API validates the shape properly; this stops junk. */
-const bodySchema = z.object({
-	messages: z
-		.array(
-			z.object({
-				role: z.enum(["user", "assistant"]),
-				content: z.union([
-					z.string(),
-					z.array(z.record(z.string(), z.unknown())),
-				]),
-			}),
-		)
-		.min(1)
-		.max(400),
-});
-
-/** A transcript larger than this is not a conversation, it is a paste gone wrong. */
-const MAX_BODY_BYTES = 4_000_000;
+const bodySchema = z.object({ messages: transcriptSchema.min(1) });
 
 function friendly(err: unknown): string {
 	if (err instanceof Anthropic.AuthenticationError)
@@ -60,7 +39,7 @@ async function POST({ request }: { request: Request }) {
 	}
 
 	const raw = await request.text();
-	if (raw.length > MAX_BODY_BYTES) {
+	if (raw.length > MAX_CONVERSATION_BYTES) {
 		return Response.json(
 			{ error: "That conversation is too large." },
 			{ status: 413 },
@@ -89,7 +68,7 @@ async function POST({ request }: { request: Request }) {
 				controller.enqueue(encoder.encode(encodeEvent(event)));
 			try {
 				for await (const event of runChat({
-					messages: body.messages as never,
+					messages: body.messages,
 					tc,
 					signal: abort.signal,
 				})) {
@@ -100,7 +79,7 @@ async function POST({ request }: { request: Request }) {
 					abort.signal.aborted ||
 					err instanceof Anthropic.APIUserAbortError
 				) {
-					send({ type: "done", reason: "aborted", pendingResults: [] });
+					send({ type: "done", reason: "aborted" });
 				} else {
 					console.error("[ai] turn failed", err);
 					send({ type: "error", message: friendly(err) });
@@ -108,9 +87,7 @@ async function POST({ request }: { request: Request }) {
 			} finally {
 				try {
 					controller.close();
-				} catch {
-					// Already closed by a cancel.
-				}
+				} catch {}
 			}
 		},
 		cancel() {

@@ -1,0 +1,1 @@
+ALTER TABLE "profile_snapshot" ADD COLUMN "ingested_at" timestamp with time zone;

@@ -2,18 +2,6 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { neon } from "@neondatabase/serverless";
 
-/**
- * Throwaway. Reads `content/blog/*.md` into the `post` table once, then gets
- * deleted along with the directory it read.
- *
- * Markdown to ProseMirror, by hand rather than through a library, because the
- * job is small and specific: these five files are prose, headings, lists,
- * blockquotes, rules, and one custom fence. Everything the old renderer could
- * do beyond that (```partners, ```moonshots, ```cards) is going away with the
- * one letter that used it, so there is nothing here to be general about.
- *
- * Run with: node --env-file=.env.local scripts/import-blog.mjs
- */
 const url = process.env.DATABASE_URL;
 if (!url) {
 	console.error("DATABASE_URL is not set. Expected it in .env.local.");
@@ -23,8 +11,6 @@ if (!url) {
 const sql = neon(url);
 const DIR = "content/blog";
 
-/** The one letter being dropped: it is old, and it is the only user of the
- * two blocks that are not being rebuilt. */
 const SKIP = new Set(["2026-09-to-our-collaborators"]);
 
 function frontmatter(raw) {
@@ -39,11 +25,6 @@ function frontmatter(raw) {
 	return { attrs, body: raw.slice(match[0].length) };
 }
 
-/**
- * Inline marks. Order matters: code first, so `**` inside a code span is not
- * read as bold. Link text is walked again so a bold word inside a link keeps
- * both marks.
- */
 function inline(text) {
 	const out = [];
 	const pattern =
@@ -92,7 +73,6 @@ function inline(text) {
 		rest = rest.slice(match.index + token.length);
 	}
 
-	// An escaped dash is a literal dash. `\-` opens one of the letters.
 	return out
 		.map((node) =>
 			node.type === "text"
@@ -148,8 +128,6 @@ function convert(markdown) {
 			if (lang === "photos") {
 				content.push(photos(body.join("\n")));
 			} else if (lang === "partners" || lang === "moonshots") {
-				// Both are gone. What they held was a list of lines, so that is
-				// what they become; nothing is silently dropped.
 				content.push({
 					type: "bulletList",
 					content: body
@@ -242,7 +220,6 @@ function convert(markdown) {
 
 const MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
 
-/** "Sep 10, 2026" or "Sep 2026", the two shapes the frontmatter used. */
 function publishedAt(value) {
 	const match = String(value ?? "")
 		.trim()
@@ -268,14 +245,10 @@ for (const file of readdirSync(DIR).filter((f) => f.endsWith(".md"))) {
 	const doc = convert(body);
 	const at = publishedAt(attrs.date);
 
-	// A bare month was a choice about the writing, so it is kept as the label
-	// rather than rendered back as the first of the month.
 	const label = /^[A-Za-z]{3,9}\s+\d{4}$/.test(attrs.date ?? "")
 		? attrs.date
 		: null;
 
-	// Upsert on slug: migration 0009 already made a row for anything that had
-	// been sent, and this is what fills it in.
 	await sql`
 		INSERT INTO post (slug, name, description, subtitle, doc, status, visibility, kind, published_at, date_label)
 		VALUES (

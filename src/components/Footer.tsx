@@ -3,9 +3,6 @@ import { FitText } from "./FitText";
 
 export function Footer() {
 	return (
-		// Safari's bottom toolbar is translucent and the page extends behind
-		// it; the safe-area padding pulls the aurora down to fill that strip
-		// instead of showing the bare page background.
 		<footer className="relative flex flex-col overflow-hidden border-t border-border pb-[env(safe-area-inset-bottom)]">
 			<div
 				className="absolute inset-0 overflow-hidden pointer-events-none"
@@ -37,9 +34,6 @@ export function Footer() {
 				/>
 			</div>
 
-			{/* No z-index here: a stacking context would isolate the marquee's
-			    mix-blend-difference from the aurora layer behind it. DOM order
-			    already paints this above the background. */}
 			<div className="relative flex flex-col flex-1">
 				<div className="px-6 md:px-12 py-6 flex items-center justify-between">
 					<div className="text-sm text-muted-foreground">
@@ -76,10 +70,10 @@ export function Footer() {
 				</div>
 
 				<div className="flex flex-col justify-center py-12 select-none">
-					<FitText className="font-serif text-8xl tracking-tight text-foreground opacity-90 leading-none">
+					<FitText className="font-serif text-8xl text-foreground opacity-90 leading-none">
 						CHELSEA
 					</FitText>
-					<FitText className="font-serif text-8xl tracking-tight text-foreground opacity-90 leading-none">
+					<FitText className="font-serif text-8xl text-foreground opacity-90 leading-none">
 						COMMONS
 					</FitText>
 				</div>

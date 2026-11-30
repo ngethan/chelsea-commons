@@ -1,20 +1,7 @@
 import { toast as sonner } from "sonner";
 
-/**
- * Long enough to read the sentence twice. Errors get longer because they
- * usually ask for a decision, and they are the ones people re-read.
- *
- * sonner's own default is 4000ms for everything, and it has no per-type
- * duration, so the split lives here rather than on the Toaster.
- *
- * One caveat worth knowing: sonner announces its whole region as
- * `aria-live="polite"` and offers no way to mark one toast assertive, so an
- * error is announced politely rather than interrupting. The longer lifetime is
- * the compensation.
- */
 const LIFETIME = { error: 7000, default: 5000 } as const;
 
-/** One underlined word at the toast's trailing edge: "View", "Undo". */
 type Options = { action?: { label: string; onClick: () => void } };
 
 export const toast = {
@@ -30,3 +17,16 @@ export const toast = {
 	warning: (message: string) =>
 		sonner.warning(message, { duration: LIFETIME.default }),
 };
+
+export function readableError(message: string): string {
+	try {
+		const issues: unknown = JSON.parse(message);
+		if (Array.isArray(issues) && issues.length > 0) {
+			const said = issues
+				.map((issue) => (issue as { message?: unknown })?.message)
+				.filter((m): m is string => typeof m === "string");
+			if (said.length) return said.join(" ");
+		}
+	} catch {}
+	return message;
+}

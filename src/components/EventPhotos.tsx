@@ -1,29 +1,26 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
-import { getDisplayEvents, localDateStr } from "../lib/lumaEvents";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useIsMobile } from "../hooks/use-mobile";
+import { getDisplayEvents, isUpcoming, useToday } from "../lib/lumaEvents";
 
 type Photo = {
 	src: string;
 	alt: string;
-	/** Print-style date stamp, e.g. "06.02.26" */
 	date: string;
 };
 
 const MAX_EVENT_PHOTOS = 9;
 
-/** "2026-06-02" -> "06.02.26", matching the print-style date stamps. */
 function stampDate(dateStr: string): string {
 	const [y, m, d] = dateStr.split("-");
 	return `${m}.${d}.${y.slice(2)}`;
 }
 
-/** The most recent past events that have a photo (gallery cover or Luma image). */
-function pastEventPhotos(): Photo[] {
-	const today = localDateStr();
+function pastEventPhotos(today: string): Photo[] {
 	return getDisplayEvents()
-		.filter((e) => e.date < today && e.image)
+		.filter((e) => !isUpcoming(e, today) && e.image)
 		.sort((a, b) => b.date.localeCompare(a.date))
 		.slice(0, MAX_EVENT_PHOTOS)
 		.map((e) => ({
@@ -33,26 +30,6 @@ function pastEventPhotos(): Photo[] {
 		}));
 }
 
-const PHOTOS: Photo[] = pastEventPhotos();
-
-/** Matches Tailwind's `sm` breakpoint. Defaults to false (desktop) until
- *  mounted so SSR markup stays consistent. */
-function useIsMobile() {
-	const [isMobile, setIsMobile] = useState(false);
-
-	useEffect(() => {
-		const mq = window.matchMedia("(max-width: 639px)");
-		const update = () => setIsMobile(mq.matches);
-		update();
-		mq.addEventListener("change", update);
-		return () => mq.removeEventListener("change", update);
-	}, []);
-
-	return isMobile;
-}
-
-/** On mobile the reel is swiped horizontally, so cards past the first would
- *  fade in mid-swipe; render those as plain figures instead. */
 function ReelFigure({
 	animate,
 	delay = 0,
@@ -81,8 +58,6 @@ function ReelFigure({
 	);
 }
 
-/** Alternating tilts and vertical nudges so the reel reads as prints pinned
- *  to a board rather than a grid. Hover squares a print back up. */
 const TILTS = [
 	"rotate-[-2.5deg]",
 	"rotate-[1.75deg]",
@@ -141,7 +116,6 @@ function PhotoCard({
 	);
 }
 
-/** The reward at the end of the photo reel: an empty frame waiting for you. */
 function InviteCard({ animate }: { animate: boolean }) {
 	return (
 		<ReelFigure animate={animate} className="relative shrink-0 snap-start mt-3">
@@ -158,7 +132,7 @@ function InviteCard({ animate }: { animate: boolean }) {
 						to="/rsvp"
 						target="_blank"
 						rel="noopener noreferrer"
-						className="no-underline text-sm uppercase tracking-wider text-foreground border-b border-foreground hover:text-muted-foreground hover:border-muted-foreground transition-colors pb-0.5"
+						className="no-underline text-sm uppercase text-foreground border-b border-foreground hover:text-muted-foreground hover:border-muted-foreground transition-colors pb-0.5"
 					>
 						RSVP →
 					</Link>
@@ -170,6 +144,8 @@ function InviteCard({ animate }: { animate: boolean }) {
 
 export function EventPhotos() {
 	const isMobile = useIsMobile();
+	const today = useToday();
+	const photos = useMemo(() => pastEventPhotos(today), [today]);
 	const scrollerRef = useRef<HTMLDivElement>(null);
 	const [canScrollLeft, setCanScrollLeft] = useState(false);
 	const [canScrollRight, setCanScrollRight] = useState(true);
@@ -216,7 +192,7 @@ export function EventPhotos() {
 				<div className="shrink-0">
 					<Link
 						to="/events"
-						className="no-underline text-sm uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
+						className="no-underline text-sm uppercase text-muted-foreground hover:text-foreground transition-colors"
 					>
 						See all →
 					</Link>
@@ -228,7 +204,7 @@ export function EventPhotos() {
 				className="overflow-x-auto overflow-y-hidden scrollbar-none snap-x snap-mandatory scroll-px-6 md:scroll-px-12 [mask-image:linear-gradient(to_right,transparent_0%,black_24px,black_calc(100%-24px),transparent_100%)] md:[mask-image:linear-gradient(to_right,transparent_0%,black_48px,black_calc(100%-48px),transparent_100%)]"
 			>
 				<div className="flex items-start gap-5 px-6 md:px-12 pt-6 pb-4 w-max">
-					{PHOTOS.map((photo, index) => (
+					{photos.map((photo, index) => (
 						<PhotoCard
 							key={photo.src}
 							photo={photo}

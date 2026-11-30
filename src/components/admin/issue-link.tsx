@@ -1,3 +1,5 @@
+import type { Target } from "@/components/admin/list";
+import { refreshPeople } from "@/components/admin/refresh";
 import {
 	Command,
 	CommandEmpty,
@@ -12,50 +14,53 @@ import {
 	PopoverTrigger,
 } from "@/components/ui/popover";
 import { toast } from "@/lib/toast";
+import type { ContactQuery } from "@/server/lists";
 import { trpc } from "@/trpc/client";
 import type * as React from "react";
 import { useState } from "react";
 
-/**
- * "Issue link" from wherever people are selected: pick the post, and a tracked
- * link is minted for each of them who does not have one yet. The trigger is
- * the caller's, so the same popover hangs off a selection bar and off a row
- * menu. Minting is idempotent (see `links.createForContacts`), so re-issuing
- * to a mixed group is safe and the toast says who was new.
- *
- * Only published posts are offered. A link to a draft resolves to a 404, which
- * is a thing to find out here rather than from the person you sent it to.
- */
 export function IssueLink({
-	contactIds,
+	target,
+	exclude,
 	onDone,
 	children,
 }: {
-	contactIds: string[];
+	target: Target<ContactQuery>;
+	exclude?: string[];
 	onDone?: () => void;
 	children: React.ReactElement;
 }) {
 	const utils = trpc.useUtils();
 	const [open, setOpen] = useState(false);
 	const posts = trpc.posts.list.useQuery(undefined, { enabled: open });
-	const published = (posts.data ?? []).filter((p) => p.status === "published");
+	const published = (posts.data ?? []).filter(
+		(p) => p.status === "published" && !exclude?.includes(p.id),
+	);
 
 	const mint = trpc.links.createForContacts.useMutation({
 		onSuccess: async (result, variables) => {
+			const one =
+				"ids" in variables.target && variables.target.ids.length === 1;
 			await Promise.all([
 				utils.posts.list.invalidate(),
 				utils.posts.byId.invalidate({ id: variables.postId }),
-				utils.contacts.list.invalidate(),
+				utils.links.byContact.invalidate(),
+				refreshPeople(utils),
 			]);
-			const parts = [
-				`${result.created} ${result.created === 1 ? "link" : "links"} minted`,
-			];
-			if (result.existing) parts.push(`${result.existing} already had one`);
-			toast.success(`${parts.join(", ")}. Copy them from the post.`);
+			if (one)
+				toast.success(
+					result.created ? "Link created." : "They already had one.",
+				);
+			else {
+				const parts = [
+					`${result.created} ${result.created === 1 ? "link" : "links"} minted`,
+				];
+				if (result.existing) parts.push(`${result.existing} already had one`);
+				toast.success(`${parts.join(", ")}. Copy them from the post.`);
+			}
 			setOpen(false);
 			onDone?.();
 		},
-		onError: (err) => toast.error(err.message),
 	});
 
 	return (
@@ -66,15 +71,19 @@ export function IssueLink({
 					<CommandInput placeholder="Which post" className="text-[13px]" />
 					<CommandList className="max-h-[280px]">
 						<CommandEmpty>
-							{posts.isLoading ? "Loading" : "Nothing matches."}
+							{posts.isLoading
+								? "Loading"
+								: exclude && published.length === 0
+									? "They have a link to everything."
+									: "Nothing matches."}
 						</CommandEmpty>
 						<CommandGroup>
 							{published.map((row) => (
 								<CommandItem
 									key={row.id}
 									value={`${row.name} ${row.slug}`}
-									disabled={mint.isPending || contactIds.length === 0}
-									onSelect={() => mint.mutate({ postId: row.id, contactIds })}
+									disabled={mint.isPending}
+									onSelect={() => mint.mutate({ postId: row.id, target })}
 								>
 									<span className="truncate">{row.name}</span>
 									<span className="ml-auto shrink-0 pl-3 text-[11.5px] text-muted-foreground tabular-nums">

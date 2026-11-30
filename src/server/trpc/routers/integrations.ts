@@ -15,14 +15,7 @@ import { createTRPCRouter, protectedProcedure } from "../init";
 
 const provider = z.custom<Provider>(isProvider, "Unknown integration.");
 
-/**
- * The signed-in person's own grants. Connecting is not here: it is a
- * redirect through Google, served by `/api/integrations/<provider>/start`
- * and `.../callback`. This router is what the page reads and the one thing
- * it can do without leaving: disconnect.
- */
 export const integrationsRouter = createTRPCRouter({
-	/** One entry per integration, connected or not, in a fixed order. */
 	list: protectedProcedure.query(async ({ ctx }) => {
 		const rows = await ctx.db
 			.select({
@@ -45,17 +38,11 @@ export const integrationsRouter = createTRPCRouter({
 					scope: s,
 					label: scopeLabel(s),
 				})),
-				/** True when the grant lacks a scope the integration needs now. */
 				stale: row ? missingScopes(key, row.scopes).length > 0 : false,
 			};
 		});
 	}),
 
-	/**
-	 * Revokes the grant at Google and forgets it here. Revocation failing
-	 * (Google down, token long dead) still removes the row: what the person
-	 * asked for is that this app stop reading, and the row is what lets it.
-	 */
 	disconnect: protectedProcedure
 		.input(z.object({ provider }))
 		.mutation(async ({ ctx, input }) => {

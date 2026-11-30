@@ -3,14 +3,12 @@ import { Items, LegalPage, Section } from "../components/LegalPage";
 import { buildSeoTags } from "../site-config";
 
 export const Route = createFileRoute("/terms")({
-	head: () => {
-		const seo = buildSeoTags({
+	head: () =>
+		buildSeoTags({
 			title: "Terms of Service - Chelsea Commons",
 			description: "The terms for using the Chelsea Commons website and tools.",
 			path: "/terms",
-		});
-		return { meta: seo.meta, links: seo.links };
-	},
+		}),
 	component: Terms,
 });
 

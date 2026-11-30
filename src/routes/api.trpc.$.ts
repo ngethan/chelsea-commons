@@ -10,8 +10,6 @@ function handler({ request }: { request: Request }) {
 		router: appRouter,
 		createContext: () => createTRPCContext({ headers: request.headers }),
 		responseMeta() {
-			// Everything behind here is one person's private list. A shared cache
-			// holding any of it is a bug waiting for a second reader.
 			return {
 				headers: {
 					"cache-control": "no-store",

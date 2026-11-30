@@ -8,10 +8,6 @@ export function Navbar({
 }: { transparent?: boolean } = {}) {
 	const [isOpen, setIsOpen] = useState(false);
 
-	// Over a full-bleed photograph the bar sits on the picture, so the cream
-	// goes translucent and frosted. Written out as whole class strings because
-	// Tailwind only sees literals. The mobile overlay below keeps its own
-	// opaque fill either way.
 	const bar = transparent
 		? "bg-background/60 backdrop-blur-md"
 		: "bg-background";
@@ -34,8 +30,6 @@ export function Navbar({
 
 	return (
 		<div className="sticky top-0 z-(--z-nav) w-full">
-			{/* When the mobile menu is open the bar sits above the overlay, so it
-			    goes transparent and keeps only the close button. */}
 			<nav
 				className={`w-full relative z-(--z-nav) ${
 					isOpen ? `bg-transparent ${barMd}` : bar

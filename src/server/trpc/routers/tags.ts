@@ -2,39 +2,31 @@ import type { Db } from "@/db";
 import { contact, tag } from "@/db/schema";
 import { indexContacts, reindexQuietly } from "@/server/search";
 import { TRPCError } from "@trpc/server";
-import { asc, eq, sql } from "drizzle-orm";
+import { and, asc, count, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { logActivity } from "../activity";
 import { createTRPCRouter, protectedProcedure } from "../init";
 
 const name = z.string().trim().min(1, "A tag needs a name.").max(60);
 
-/**
- * The tag registry. Assigning and removing a tag on one person is a
- * contact update; this router is for the set of tags itself, and for the
- * two operations that touch every contact at once (rename, delete).
- */
 export const tagsRouter = createTRPCRouter({
-	/** Every tag, with how many live contacts carry it. */
 	list: protectedProcedure.query(async ({ ctx }) => {
 		return ctx.db
 			.select({
 				id: tag.id,
 				name: tag.name,
 				createdAt: tag.createdAt,
-				count: sql<number>`(
-					select count(*)::int from ${contact}
-					where ${contact.deletedAt} is null and ${tag.name} = any(${contact.tags})
-				)`,
+				count: count(contact.id),
 			})
 			.from(tag)
+			.leftJoin(
+				contact,
+				and(isNull(contact.deletedAt), sql`${tag.name} = any(${contact.tags})`),
+			)
+			.groupBy(tag.id)
 			.orderBy(asc(sql`lower(${tag.name})`));
 	}),
 
-	/**
-	 * Makes a tag, or returns the one that already has that name in any
-	 * case, so "Advisor" typed into the picker lands on "advisor".
-	 */
 	create: protectedProcedure
 		.input(z.object({ name }))
 		.mutation(async ({ ctx, input }) => {
@@ -61,7 +53,6 @@ export const tagsRouter = createTRPCRouter({
 			return row;
 		}),
 
-	/** Renames the tag and every contact's copy of it. */
 	rename: protectedProcedure
 		.input(z.object({ id: z.uuid(), name }))
 		.mutation(async ({ ctx, input }) => {
@@ -119,7 +110,6 @@ export const tagsRouter = createTRPCRouter({
 			return row;
 		}),
 
-	/** Deletes the tag and takes it off everybody who had it. */
 	remove: protectedProcedure
 		.input(z.object({ id: z.uuid() }))
 		.mutation(async ({ ctx, input }) => {
@@ -153,18 +143,15 @@ export const tagsRouter = createTRPCRouter({
 		}),
 });
 
-/**
- * Makes sure every name in a contact's tags is in the registry, spelled as
- * the registry already has it. Called by the contact mutations, so a tag
- * typed by the assistant or pasted in bulk exists in the picker afterwards.
- * Returns the names in their canonical spelling.
- */
 export async function registerTags(
 	db: Db,
 	names: string[],
 	createdBy: string | null,
 ): Promise<string[]> {
-	const wanted = [...new Set(names.map((n) => n.trim()).filter(Boolean))];
+	const byKey = new Map<string, string>();
+	for (const n of names.map((n) => n.trim()).filter(Boolean))
+		if (!byKey.has(n.toLowerCase())) byKey.set(n.toLowerCase(), n);
+	const wanted = [...byKey.values()];
 	if (wanted.length === 0) return [];
 
 	const existing = await db

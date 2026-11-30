@@ -1,7 +1,17 @@
 import { db } from "@/db";
-import { contact, interaction, organization, post, user } from "@/db/schema";
-import { docText } from "@/lib/post-doc";
-import { STATUS_LABEL, normalizeStatus } from "@/lib/status";
+import {
+	contact,
+	experience,
+	interaction,
+	organization,
+	post,
+	user,
+} from "@/db/schema";
+import type { LogoStyle, OrganizationKind } from "@/lib/organization-kind";
+import { type PostDoc, docText } from "@/lib/post-doc";
+import { SEGMENT_LABEL, type Segment } from "@/lib/segment";
+import { type ContactStatus, STATUS_LABEL } from "@/lib/status";
+import { peopleAt } from "@/server/experience";
 import {
 	and,
 	asc,
@@ -18,45 +28,25 @@ import {
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { EmbeddingsUnavailable, embed, embeddingsConfigured } from "./embed";
 
-/**
- * Search over people, organizations and writing.
- *
- * Two halves, and the seam between them is the point:
- *
- * 1. `documentFor*` decides what a row *says*. An embedding is only as good
- *    as the sentence it was made from, so a contact is embedded as a short
- *    profile ("Jane Doe at Acme, committed, tagged advisor, notes: ...") and
- *    not as a JSON blob of column names.
- * 2. `index*` keeps the vectors current. It compares the document to the
- *    text the row was last embedded from and skips the ones that match, so
- *    re-running it is cheap and idempotent, and a stale row is a row whose
- *    `embedding_text` disagrees with its columns rather than a mystery.
- *
- * `search` is hybrid. Vectors are poor at the thing people search for most,
- * which is a fragment of an email address, so a plain `ILIKE` runs first and
- * its hits sit above the semantic ones. Semantic results carry a similarity
- * so the UI can show how sure it is rather than pretending every row is a
- * match.
- */
-
 export type SearchKind = "contact" | "organization" | "post";
 
-export type SearchHit = {
-	kind: SearchKind;
+type Hit = {
 	id: string;
 	title: string;
 	subtitle: string | null;
-	/** Pipeline status for people, nothing for the others. */
-	status: string | null;
-	/** `text` matched the query literally; `semantic` came from the vectors. */
 	match: "text" | "semantic";
-	/** Cosine similarity when the vectors were consulted, else null. */
 	similarity: number | null;
 };
 
-/* -------------------------------------------------------------------------- *
- * Documents
- * -------------------------------------------------------------------------- */
+export type SearchHit =
+	| (Hit & { kind: "contact"; status: ContactStatus; image: string | null })
+	| (Hit & {
+			kind: "organization";
+			organizationKind: OrganizationKind;
+			logoUrl: string | null;
+			logoStyle: LogoStyle | null;
+	  })
+	| (Hit & { kind: "post" });
 
 function line(label: string, value: string | null | undefined) {
 	const text = value?.trim();
@@ -68,12 +58,14 @@ function documentForContact(row: {
 	email: string | null;
 	title: string | null;
 	phone: string | null;
-	status: string;
+	status: ContactStatus;
+	segment: Segment;
+	university: string | null;
+	linkedinUrl: string | null;
 	tags: string[];
 	pocs: string[];
 	notes: string | null;
 	organizationName: string | null;
-	/** Most recent first, already trimmed to a handful. */
 	interactions: Array<{
 		occurredAt: Date;
 		topic: string | null;
@@ -85,7 +77,10 @@ function documentForContact(row: {
 		line("Email", row.email),
 		line("Title", row.title),
 		line("Organization", row.organizationName),
-		line("Status", STATUS_LABEL[normalizeStatus(row.status)]),
+		line("Status", STATUS_LABEL[row.status]),
+		line("Segment", SEGMENT_LABEL[row.segment]),
+		line("University", row.university),
+		line("LinkedIn", row.linkedinUrl),
 		line("Tags", row.tags.join(", ")),
 		line("Point of contact", row.pocs.join(", ")),
 		line("Phone", row.phone),
@@ -101,7 +96,6 @@ function documentForContact(row: {
 		.join("\n");
 }
 
-/** How many log entries a contact's document carries. The rest is history. */
 const LOGGED_IN_DOCUMENT = 8;
 
 function documentForOrganization(row: {
@@ -124,10 +118,8 @@ function documentForPost(row: {
 	name: string;
 	slug: string;
 	description: string | null;
-	doc: unknown;
+	doc: PostDoc;
 }) {
-	// The body is in the row now rather than in git, and the first stretch of
-	// it is what makes "the one about the summer house" findable.
 	const body = docText(row.doc).replace(/\s+/g, " ").trim().slice(0, 2000);
 
 	return [
@@ -140,19 +132,10 @@ function documentForPost(row: {
 		.join("\n");
 }
 
-/* -------------------------------------------------------------------------- *
- * Indexing
- * -------------------------------------------------------------------------- */
-
 const BATCH = 64;
 
 type Pending = { id: string; document: string };
 
-/**
- * Embeds what needs it and writes the vectors back, table by table. The
- * write is one `UPDATE` per row: there are at most a few hundred of them,
- * and a `VALUES` join with a vector column is not worth its own bug.
- */
 async function apply(
 	table: typeof contact | typeof organization | typeof post,
 	pending: Pending[],
@@ -173,9 +156,7 @@ async function apply(
 }
 
 type IndexOptions = {
-	/** Only these rows. Omit for the whole table. */
 	ids?: string[];
-	/** Re-embed even rows whose document has not changed. */
 	force?: boolean;
 };
 
@@ -188,6 +169,9 @@ export async function indexContacts({ ids, force }: IndexOptions = {}) {
 			title: contact.title,
 			phone: contact.phone,
 			status: contact.status,
+			segment: contact.segment,
+			university: contact.university,
+			linkedinUrl: contact.linkedinUrl,
 			tags: contact.tags,
 			pocs: contact.pocs,
 			notes: contact.notes,
@@ -227,7 +211,6 @@ export async function indexContacts({ ids, force }: IndexOptions = {}) {
 		byContact.set(entry.contactId, list);
 	}
 
-	// POCs are user ids; the document wants the names.
 	const names = new Map(
 		(await db().select({ id: user.id, name: user.name }).from(user)).map(
 			(u) => [u.id, u.name],
@@ -265,22 +248,10 @@ export async function indexOrganizations({ ids, force }: IndexOptions = {}) {
 
 	if (rows.length === 0) return { indexed: 0, skipped: 0 };
 
-	const members = await db()
-		.select({
-			organizationId: contact.organizationId,
-			name: contact.name,
-			email: contact.email,
-		})
-		.from(contact)
-		.where(
-			and(
-				isNull(contact.deletedAt),
-				inArray(
-					contact.organizationId,
-					rows.map((r) => r.id),
-				),
-			),
-		);
+	const members = await peopleAt(
+		db(),
+		rows.map((r) => r.id),
+	);
 
 	const byOrg = new Map<string, string[]>();
 	for (const m of members) {
@@ -304,6 +275,26 @@ export async function indexOrganizations({ ids, force }: IndexOptions = {}) {
 		indexed: await apply(organization, pending),
 		skipped: rows.length - pending.length,
 	};
+}
+
+export async function indexPeople(
+	ids: string[],
+	formerly: Array<string | null> = [],
+) {
+	if (ids.length === 0) return;
+	await indexContacts({ ids });
+	const now = await db()
+		.selectDistinct({ organizationId: experience.organizationId })
+		.from(experience)
+		.where(inArray(experience.contactId, ids));
+	const organizations = [
+		...new Set(
+			[...now.map((r) => r.organizationId), ...formerly].filter(
+				(v): v is string => Boolean(v),
+			),
+		),
+	];
+	if (organizations.length) await indexOrganizations({ ids: organizations });
 }
 
 export async function indexPosts({ ids, force }: IndexOptions = {}) {
@@ -338,11 +329,6 @@ export async function indexAll(options: { force?: boolean } = {}) {
 	return { contacts, organizations, posts };
 }
 
-/**
- * For the mutations. A save must never fail because the embedding API is
- * down or the key is missing, so this swallows and reports. The row is
- * simply stale until the next reindex, which `search.status` will show.
- */
 export async function reindexQuietly(run: () => Promise<unknown>) {
 	try {
 		await run();
@@ -352,7 +338,6 @@ export async function reindexQuietly(run: () => Promise<unknown>) {
 	}
 }
 
-/** What the Settings page shows: how much of each table the index covers. */
 export async function indexStatus() {
 	const [[contacts], [organizations], [posts]] = await Promise.all([
 		db()
@@ -381,24 +366,76 @@ export async function indexStatus() {
 	};
 }
 
-/* -------------------------------------------------------------------------- *
- * Querying
- * -------------------------------------------------------------------------- */
-
-/**
- * Below this a semantic hit is noise. `text-embedding-3-small` puts unrelated
- * short texts around 0.1 to 0.25 and clear matches above 0.45, so this sits
- * in the gap. The UI shows the number, so it can be tuned by looking.
- */
 const MIN_SIMILARITY = 0.3;
 
 function vectorParam(vec: number[]) {
 	return sql`${JSON.stringify(vec)}::vector`;
 }
 
-/** `1 - distance`, which is what pgvector's `<=>` leaves cosine as. */
 function similarityTo(column: AnyPgColumn, vec: number[]) {
 	return sql<number>`1 - (${column} <=> ${vectorParam(vec)})`;
+}
+
+function toHits(
+	match: SearchHit["match"],
+	people: Array<{
+		id: string;
+		name: string | null;
+		email: string | null;
+		image: string | null;
+		status: ContactStatus;
+		organizationName: string | null;
+		similarity?: unknown;
+	}>,
+	orgs: Array<{
+		id: string;
+		name: string;
+		domain: string | null;
+		kind: OrganizationKind;
+		logoUrl: string | null;
+		logoStyle: LogoStyle | null;
+		similarity?: unknown;
+	}>,
+	posts: Array<{
+		id: string;
+		title: string;
+		slug: string;
+		similarity?: unknown;
+	}>,
+): SearchHit[] {
+	const similarity = (r: { similarity?: unknown }) =>
+		r.similarity === undefined ? null : Number(r.similarity);
+	return [
+		...people.map((r) => ({
+			kind: "contact" as const,
+			id: r.id,
+			title: r.name || r.email || "Unnamed",
+			subtitle: r.name ? (r.email ?? r.organizationName) : r.organizationName,
+			image: r.image,
+			status: r.status,
+			match,
+			similarity: similarity(r),
+		})),
+		...orgs.map((r) => ({
+			kind: "organization" as const,
+			id: r.id,
+			title: r.name,
+			subtitle: r.domain,
+			logoUrl: r.logoUrl,
+			logoStyle: r.logoStyle,
+			organizationKind: r.kind,
+			match,
+			similarity: similarity(r),
+		})),
+		...posts.map((r) => ({
+			kind: "post" as const,
+			id: r.id,
+			title: r.title,
+			subtitle: r.slug,
+			match,
+			similarity: similarity(r),
+		})),
+	];
 }
 
 async function textSearch(q: string, limit: number) {
@@ -410,6 +447,7 @@ async function textSearch(q: string, limit: number) {
 				id: contact.id,
 				name: contact.name,
 				email: contact.email,
+				image: contact.image,
 				status: contact.status,
 				organizationName: organization.name,
 			})
@@ -425,6 +463,7 @@ async function textSearch(q: string, limit: number) {
 						ilike(organization.name, needle),
 						sql`array_to_string(${contact.tags}, ' ') ilike ${needle}`,
 						sql`array_to_string(${contact.pocs}, ' ') ilike ${needle}`,
+						sql`exists (select 1 from ${user} where ${user.id} = any(${contact.pocs}) and ${user.name} ilike ${needle})`,
 					),
 				),
 			)
@@ -435,6 +474,9 @@ async function textSearch(q: string, limit: number) {
 				id: organization.id,
 				name: organization.name,
 				domain: organization.domain,
+				kind: organization.kind,
+				logoUrl: organization.logoUrl,
+				logoStyle: organization.logoStyle,
 			})
 			.from(organization)
 			.where(
@@ -453,36 +495,7 @@ async function textSearch(q: string, limit: number) {
 			.limit(limit),
 	]);
 
-	const hits: SearchHit[] = [
-		...people.map((r) => ({
-			kind: "contact" as const,
-			id: r.id,
-			title: r.name || r.email || "Unnamed",
-			subtitle: r.name ? (r.email ?? r.organizationName) : r.organizationName,
-			status: r.status,
-			match: "text" as const,
-			similarity: null,
-		})),
-		...orgs.map((r) => ({
-			kind: "organization" as const,
-			id: r.id,
-			title: r.name,
-			subtitle: r.domain,
-			status: null,
-			match: "text" as const,
-			similarity: null,
-		})),
-		...sent.map((r) => ({
-			kind: "post" as const,
-			id: r.id,
-			title: r.title,
-			subtitle: r.slug,
-			status: null,
-			match: "text" as const,
-			similarity: null,
-		})),
-	];
-	return hits;
+	return toHits("text", people, orgs, sent);
 }
 
 async function semanticSearch(vec: number[], limit: number) {
@@ -492,6 +505,7 @@ async function semanticSearch(vec: number[], limit: number) {
 				id: contact.id,
 				name: contact.name,
 				email: contact.email,
+				image: contact.image,
 				status: contact.status,
 				organizationName: organization.name,
 				similarity: similarityTo(contact.embedding, vec),
@@ -506,6 +520,9 @@ async function semanticSearch(vec: number[], limit: number) {
 				id: organization.id,
 				name: organization.name,
 				domain: organization.domain,
+				kind: organization.kind,
+				logoUrl: organization.logoUrl,
+				logoStyle: organization.logoStyle,
 				similarity: similarityTo(organization.embedding, vec),
 			})
 			.from(organization)
@@ -525,51 +542,17 @@ async function semanticSearch(vec: number[], limit: number) {
 			.limit(limit),
 	]);
 
-	const hits: SearchHit[] = [
-		...people.map((r) => ({
-			kind: "contact" as const,
-			id: r.id,
-			title: r.name || r.email || "Unnamed",
-			subtitle: r.name ? (r.email ?? r.organizationName) : r.organizationName,
-			status: r.status,
-			match: "semantic" as const,
-			similarity: Number(r.similarity),
-		})),
-		...orgs.map((r) => ({
-			kind: "organization" as const,
-			id: r.id,
-			title: r.name,
-			subtitle: r.domain,
-			status: null,
-			match: "semantic" as const,
-			similarity: Number(r.similarity),
-		})),
-		...sent.map((r) => ({
-			kind: "post" as const,
-			id: r.id,
-			title: r.title,
-			subtitle: r.slug,
-			status: null,
-			match: "semantic" as const,
-			similarity: Number(r.similarity),
-		})),
-	];
-	return hits.filter((h) => (h.similarity ?? 0) >= MIN_SIMILARITY);
+	return toHits("semantic", people, orgs, sent).filter(
+		(h) => (h.similarity ?? 0) >= MIN_SIMILARITY,
+	);
 }
 
-/**
- * Text hits first, in their own order; then semantic hits by similarity,
- * minus anything the text pass already found. `semantic` reports whether the
- * vectors were consulted at all, so the palette can say so when they were not
- * rather than leaving a short list to look like the whole answer.
- */
 export async function search(q: string, limit = 8) {
 	const query = q.trim();
 	if (!query) return { semantic: false, hits: [] as SearchHit[] };
 
 	const text = await textSearch(query, limit);
 
-	// Two characters is a prefix, not a meaning.
 	if (query.length < 3 || !embeddingsConfigured()) {
 		return { semantic: false, hits: text };
 	}

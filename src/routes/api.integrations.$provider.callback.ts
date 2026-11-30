@@ -10,12 +10,6 @@ import { createTRPCContext } from "@/server/trpc/init";
 import { createFileRoute } from "@tanstack/react-router";
 import { sql } from "drizzle-orm";
 
-/**
- * Step two: Google sends the browser back here with a code (or a refusal).
- * The code becomes a refresh token, the token is proven against the
- * product once, and the row is written. Every exit is a redirect to the
- * integrations page, which reads `connected` or `error` and toasts it.
- */
 const PAGE = "/admin/settings/integrations";
 
 function back(search: Record<string, string>): Response {
@@ -29,7 +23,6 @@ function back(search: Record<string, string>): Response {
 	});
 }
 
-/** The address behind a grant, checked against the product it was granted for. */
 async function granteeEmail(provider: Provider, accessToken: string) {
 	switch (provider) {
 		case "gmail":
@@ -52,8 +45,6 @@ export const Route = createFileRoute("/api/integrations/$provider/callback")({
 				const url = new URL(request.url);
 
 				if (url.searchParams.get("error")) {
-					// `access_denied` is them pressing Cancel; anything else is
-					// Google's own code, which the toast shows as-is.
 					return back({ error: url.searchParams.get("error") ?? "denied" });
 				}
 

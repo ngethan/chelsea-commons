@@ -11,7 +11,7 @@ import {
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { authClient } from "@/lib/auth-client";
-import { type Role, canManageUsers } from "@/lib/roles";
+import { type Role, isAdmin } from "@/lib/roles";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { LogOut, Search, Settings } from "lucide-react";
 
@@ -23,10 +23,6 @@ type Viewer = {
 	role: Role;
 };
 
-/**
- * The bar across the top of the content: search on the left, the account
- * on the right, and the page starts under it with room to breathe.
- */
 export function Topbar({
 	user,
 	onSearch,
@@ -42,16 +38,11 @@ export function Topbar({
 	}
 
 	return (
-		// h-14 matches the rail's own header, so one rule crosses both panes
-		// rather than two that nearly line up.
 		<header className="grid h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-b border-border px-4 md:px-8">
-			{/* The rail is a sheet on a phone, and this is its handle. */}
 			<div>
 				<SidebarTrigger className="-ml-1.5 md:hidden" />
 			</div>
 
-			{/* Centred in the bar, and the one rounded control on the page: it
-			    is the door to a floating surface rather than a field in one. */}
 			<button
 				type="button"
 				onClick={onSearch}
@@ -82,7 +73,7 @@ export function Topbar({
 							</div>
 						</DropdownMenuLabel>
 						<DropdownMenuSeparator />
-						{canManageUsers(user.role) && (
+						{isAdmin(user.role) && (
 							<DropdownMenuItem asChild>
 								<Link to="/admin/settings" className="no-underline">
 									<Settings />

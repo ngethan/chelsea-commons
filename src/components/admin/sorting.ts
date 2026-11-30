@@ -1,15 +1,3 @@
-import { useNavigate, useSearch } from "@tanstack/react-router";
-
-/**
- * Sorting a list by one of its date or number columns.
- *
- * The choice lives in the URL as `sort=<key>:<dir>`, beside the filters, so
- * a reload keeps it and a link carries it. Clicking a head goes newest or
- * largest first, then the other way, then back to the list's own order:
- * for a date or a count, "most" is the question being asked far more often
- * than "least", so it comes first.
- */
-
 export type SortDir = "asc" | "desc";
 export type Sort = { key: string; dir: SortDir } | null;
 
@@ -26,30 +14,24 @@ export function encodeSort(sort: Sort): string | undefined {
 	return sort ? `${sort.key}:${sort.dir}` : undefined;
 }
 
-/** What the next click on `key` does: none → desc → asc → none. */
 export function nextSort(current: Sort, key: string): Sort {
 	if (current?.key !== key) return { key, dir: "desc" };
 	return current.dir === "desc" ? { key, dir: "asc" } : null;
 }
 
-/** The `sort` search param, and a way to cycle it for a column. */
-export function useSort() {
-	const navigate = useNavigate();
-	const search = useSearch({ strict: false }) as Record<string, unknown>;
-	const raw = search.sort;
-	const sort = parseSort(typeof raw === "string" ? raw : undefined);
+export function sortControl(
+	raw: string | undefined,
+	write: (raw: string | undefined) => void,
+	fallback?: string,
+) {
+	const sort = parseSort(raw) ?? parseSort(fallback);
+	const toggle = (key: string) => {
+		const next =
+			nextSort(sort, key) ?? (fallback ? { key, dir: "desc" } : null);
+		const encoded = encodeSort(next);
+		write(encoded === fallback ? undefined : encoded);
+	};
 
-	const toggle = (key: string) =>
-		navigate({
-			to: ".",
-			search: (prev: Record<string, unknown>) => ({
-				...prev,
-				sort: encodeSort(nextSort(sort, key)),
-			}),
-			replace: true,
-		});
-
-	/** For a head: where this column stands, and what a click does. */
 	const on = (key: string) => ({
 		dir: sort?.key === key ? sort.dir : null,
 		onToggle: () => toggle(key),
@@ -58,13 +40,10 @@ export function useSort() {
 	return { sort, toggle, on };
 }
 
-type Sortable = number | string | Date | null | undefined;
+export type SortState = ReturnType<typeof sortControl>;
 
-/**
- * The rows in `sort`'s order, or as given when there is none. Empty values
- * go last either way: a person never touched is not "least recently
- * touched", they are off the scale.
- */
+export type Sortable = number | string | Date | null | undefined;
+
 export function sortRows<T>(
 	rows: T[],
 	sort: Sort,

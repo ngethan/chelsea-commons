@@ -2,14 +2,6 @@ export type Recipient = { email: string; name: string | null };
 
 const EMAIL_RE = /^[^\s@,<>]+@[^\s@,<>]+\.[^\s@,<>]+$/;
 
-/**
- * Accepts the three shapes people actually paste out of a spreadsheet or an
- * address book, one per line:
- *   jane@example.com
- *   Jane Doe <jane@example.com>
- *   Jane Doe, jane@example.com
- * Later duplicates of the same address are dropped so nobody gets two copies.
- */
 export function parseRecipients(input: string): {
 	recipients: Recipient[];
 	invalid: string[];

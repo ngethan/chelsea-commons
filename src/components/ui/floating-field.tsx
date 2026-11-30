@@ -28,28 +28,9 @@ import { Select as SelectPrimitive } from "radix-ui";
 import type * as React from "react";
 import { useId, useState } from "react";
 
-/**
- * The form field, from berth: the label lives inside the box and rises out
- * of the way once the field is focused or holds something. There is no
- * label stacked above a field anywhere in the admin, and no primitive here
- * to build one with, which is what keeps the convention when a form is
- * added in six months.
- *
- * Still a real `<label for>`, so it reads to assistive tech exactly as a
- * stacked label would. Two things are load-bearing: `placeholder=" "` is set
- * here and omitted from the type, because `:placeholder-shown` is the
- * emptiness test (see `styles.css`); and the label follows the control in
- * the DOM, because the CSS uses a sibling combinator.
- *
- * The select and the combobox have no placeholder to test, so they set
- * `.fl-up` on the label by hand while they hold a value or are open.
- */
-
-/** The box every field shares. Square, one border, brighter edge on focus. */
 const box =
 	"relative flex w-full min-w-0 items-center rounded-none border border-input bg-card transition-colors has-[:focus-visible]:border-input-focus has-[[aria-invalid=true]]:border-destructive data-[open=true]:border-input-focus";
 
-/** The field's own text area: room at the top for the floated label. */
 const control =
 	"fl-input peer h-14 w-full bg-transparent px-3.5 pt-5 pb-1.5 text-[14px] text-foreground outline-none disabled:cursor-not-allowed disabled:opacity-60";
 
@@ -60,7 +41,6 @@ type FloatingInputProps = Omit<
 	label: string;
 	error?: string | null;
 	className?: string;
-	/** Something at the trailing edge, inside the box: an eye, a unit. */
 	trailing?: React.ReactNode;
 };
 
@@ -106,15 +86,10 @@ export function FloatingInput({
 }
 
 type FloatingPasswordProps = Omit<FloatingInputProps, "type" | "trailing"> & {
-	/** Hand the eye to the parent, so two fields can show and hide together. */
 	shown?: boolean;
 	onShownChange?: (shown: boolean) => void;
 };
 
-/**
- * A password field with an eye at its trailing edge. Uncontrolled by
- * default; pass `shown` and `onShownChange` to run several from one eye.
- */
 export function FloatingPassword({
 	shown,
 	onShownChange,
@@ -190,18 +165,52 @@ export function FloatingTextarea({
 	);
 }
 
+export function FieldButton({
+	label,
+	floated,
+	open,
+	className,
+	children,
+	...props
+}: React.ComponentProps<"div"> & {
+	label: string;
+	floated: boolean;
+	open: boolean;
+}) {
+	return (
+		// biome-ignore lint/a11y/useSemanticElements: see above; the nested remove buttons rule out a <button> here.
+		<div
+			role="button"
+			tabIndex={0}
+			{...props}
+			aria-haspopup="listbox"
+			aria-expanded={open}
+			data-open={open}
+			onKeyDown={(e) => {
+				if (e.key === "Enter" || e.key === " ") {
+					e.preventDefault();
+					if (!open) e.currentTarget.click();
+				}
+			}}
+			className={cn(
+				box,
+				"h-14 cursor-pointer px-3.5 pt-5 pb-1.5 text-left outline-none focus-visible:border-input-focus",
+				className,
+			)}
+		>
+			{children}
+			<span className={cn("fl-label", floated && "fl-up")}>{label}</span>
+		</div>
+	);
+}
+
 export type FieldOption = {
 	value: string;
 	label: string;
-	/** Shown after the label in mono, for a domain or an address. */
 	hint?: string | null;
 };
 
-/**
- * A closed list, for a handful of fixed choices. Anything that grows (an
- * organization, a person) is `FloatingCombobox`, which can be searched.
- */
-export function FloatingSelect({
+export function FloatingSelect<V extends string>({
 	label,
 	value,
 	onChange,
@@ -210,9 +219,9 @@ export function FloatingSelect({
 	disabled,
 }: {
 	label: string;
-	value: string;
-	onChange: (value: string) => void;
-	options: FieldOption[];
+	value: V;
+	onChange: (value: V) => void;
+	options: Array<FieldOption & { value: V }>;
 	className?: string;
 	disabled?: boolean;
 }) {
@@ -222,7 +231,7 @@ export function FloatingSelect({
 	return (
 		<SelectPrimitive.Root
 			value={value}
-			onValueChange={onChange}
+			onValueChange={(next) => onChange(next as V)}
 			open={open}
 			onOpenChange={setOpen}
 			disabled={disabled}
@@ -255,11 +264,6 @@ export function FloatingSelect({
 	);
 }
 
-/**
- * A searchable list. Opens a palette-shaped popover the width of the field:
- * type to narrow, enter to pick. `null` is a real choice when `clearLabel`
- * is given, and it is the first row so it is never hidden by a search.
- */
 export function FloatingCombobox({
 	label,
 	value,
@@ -268,19 +272,16 @@ export function FloatingCombobox({
 	clearLabel,
 	searchPlaceholder = "Search",
 	onCreate,
+	disabled,
 	className,
 }: {
 	label: string;
 	value: string | null;
 	onChange: (value: string | null) => void;
 	options: FieldOption[];
-	/** Offer "nothing" as a choice, worded like this. */
+	disabled?: boolean;
 	clearLabel?: string;
 	searchPlaceholder?: string;
-	/**
-	 * Offer to make what was typed when nothing matches it exactly. The
-	 * caller creates the thing and then sets the value itself.
-	 */
 	onCreate?: (text: string) => void;
 	className?: string;
 }) {
@@ -311,6 +312,7 @@ export function FloatingCombobox({
 					aria-haspopup="listbox"
 					aria-expanded={open}
 					data-open={open}
+					disabled={disabled}
 					className={cn(
 						box,
 						"h-14 cursor-pointer justify-between px-3.5 pt-5 pb-1.5 text-left text-[14px] text-foreground outline-none",
@@ -337,8 +339,6 @@ export function FloatingCombobox({
 						<CommandGroup>
 							{onCreate && typed && !exact && (
 								<CommandItem
-									// cmdk filters by value; the typed text is in it so this
-									// row survives the filter that hides everything else.
 									value={`create ${typed}`}
 									onSelect={() => {
 										onCreate(typed);

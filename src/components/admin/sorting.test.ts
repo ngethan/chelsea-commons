@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { encodeSort, nextSort, parseSort, sortRows } from "./sorting";
+import {
+	encodeSort,
+	nextSort,
+	parseSort,
+	sortControl,
+	sortRows,
+} from "./sorting";
 
 describe("sort param", () => {
 	it("round-trips", () => {
@@ -23,8 +29,44 @@ describe("sort param", () => {
 		const second = nextSort(first, "people");
 		expect(second).toEqual({ key: "people", dir: "asc" });
 		expect(nextSort(second, "people")).toBeNull();
-		// Another column starts its own cycle rather than continuing this one.
 		expect(nextSort(second, "added")).toEqual({ key: "added", dir: "desc" });
+	});
+});
+
+describe("sortControl with a fallback", () => {
+	const click = (raw: string | undefined, key: string) => {
+		let written: string | undefined = "unwritten";
+		sortControl(
+			raw,
+			(next) => {
+				written = next;
+			},
+			"people:desc",
+		).toggle(key);
+		return written;
+	};
+
+	it("starts on the fallback and writes nothing for it", () => {
+		expect(sortControl(undefined, () => {}, "people:desc").sort).toEqual({
+			key: "people",
+			dir: "desc",
+		});
+		expect(click(undefined, "people")).toBe("people:asc");
+		expect(click("people:asc", "people")).toBeUndefined();
+	});
+
+	it("cycles a column between its two directions and stays on it", () => {
+		expect(click(undefined, "current")).toBe("current:desc");
+		expect(click("current:desc", "current")).toBe("current:asc");
+		expect(click("current:asc", "current")).toBe("current:desc");
+	});
+
+	it("leaves a list without a fallback cycling to off", () => {
+		let written: string | undefined = "unwritten";
+		sortControl("current:asc", (next) => {
+			written = next;
+		}).toggle("current");
+		expect(written).toBeUndefined();
 	});
 });
 

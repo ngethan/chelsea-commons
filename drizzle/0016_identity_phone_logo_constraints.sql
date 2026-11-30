@@ -1,0 +1,3 @@
+CREATE UNIQUE INDEX "one_contact_per_linkedin" ON "contact" USING btree ("linkedin_url") WHERE "contact"."deleted_at" is null and "contact"."linkedin_url" like 'https://www.linkedin.com/in/%';--> statement-breakpoint
+ALTER TABLE "contact" ADD CONSTRAINT "contact_phone_pair" CHECK ("contact"."phone" is null or "contact"."phone_unverified" is null);--> statement-breakpoint
+ALTER TABLE "organization" ADD CONSTRAINT "organization_logo_together" CHECK (("organization"."logo_url" is null) = ("organization"."logo_style" is null) and ("organization"."logo_url" is null) = ("organization"."logo_original_url" is null));

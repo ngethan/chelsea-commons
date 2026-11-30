@@ -1,40 +1,13 @@
-const rawSiteUrl = (
-	import.meta.env.VITE_SITE_URL as string | undefined
-)?.replace(/\/$/, "");
-
-const resolveRuntimeOrigin = () => {
-	if (typeof document !== "undefined" && document.location?.origin) {
-		return document.location.origin;
-	}
-
-	if (typeof window !== "undefined" && window.location?.origin) {
-		return window.location.origin;
-	}
-
-	if (
-		typeof globalThis !== "undefined" &&
-		(globalThis as typeof globalThis & { location?: { origin: string } })
-			.location?.origin
-	) {
-		return (globalThis as typeof globalThis & { location: { origin: string } })
-			.location.origin;
-	}
-
-	return "";
-};
-
-const getBaseUrl = () => rawSiteUrl ?? resolveRuntimeOrigin() ?? "";
+const SITE_URL = (
+	(import.meta.env.VITE_SITE_URL as string | undefined) ||
+	"https://chelseacommons.co"
+).replace(/\/$/, "");
 
 export const siteConfig = {
 	name: "Chelsea Commons",
 	shortName: "Chelsea Commons",
-	/** Cream (--background); duplicated here for pre-hydration paint (html/body
-	 * inline styles, theme-color, load splash) where CSS tokens can't be read. */
 	themeColor: "#f2f1e8",
-	description:
-		"A community of young, ambitious builders, operators, and founders in New York.",
-	url: getBaseUrl(),
-	twitterHandle: "",
+	url: SITE_URL,
 	defaultOgImagePath: "/og.png",
 	locale: "en_US",
 };
@@ -46,32 +19,13 @@ export const buildCanonicalUrl = (path = "/") => {
 	const withSlash = ensureLeadingSlash(path);
 	const trimmed =
 		withSlash.length > 1 ? withSlash.replace(/\/+$/, "") : withSlash;
-	const baseUrl = getBaseUrl();
-
-	if (!baseUrl) {
-		return trimmed;
-	}
-
-	return trimmed === "/" ? `${baseUrl}/` : `${baseUrl}${trimmed}`;
+	return trimmed === "/" ? `${SITE_URL}/` : `${SITE_URL}${trimmed}`;
 };
 
-export const toAbsoluteUrl = (maybeRelative: string) => {
-	if (!maybeRelative) {
-		return buildCanonicalUrl("/");
-	}
-
-	if (/^https?:\/\//i.test(maybeRelative)) {
-		return maybeRelative;
-	}
-
-	const baseUrl = getBaseUrl();
-
-	if (!baseUrl) {
-		return ensureLeadingSlash(maybeRelative);
-	}
-
-	return `${baseUrl}${ensureLeadingSlash(maybeRelative)}`;
-};
+const toAbsoluteUrl = (maybeRelative: string) =>
+	/^https?:\/\//i.test(maybeRelative)
+		? maybeRelative
+		: `${SITE_URL}${ensureLeadingSlash(maybeRelative)}`;
 
 type SeoInput = {
 	title: string;
@@ -92,10 +46,7 @@ export const buildSeoTags = ({
 	const image = toAbsoluteUrl(imagePath ?? siteConfig.defaultOgImagePath);
 
 	return {
-		title,
 		meta: [
-			// The document title. `head` has no top-level `title` of its own:
-			// the router reads it from `meta`, and the deepest route's wins.
 			{ title },
 			{
 				name: "description",
@@ -153,14 +104,6 @@ export const buildSeoTags = ({
 			{
 				name: "twitter:image",
 				content: image,
-			},
-			{
-				name: "twitter:site",
-				content: siteConfig.twitterHandle,
-			},
-			{
-				name: "twitter:creator",
-				content: siteConfig.twitterHandle,
 			},
 		],
 		links: [

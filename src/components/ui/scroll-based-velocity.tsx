@@ -7,8 +7,8 @@ import {
 	useTransform,
 	useVelocity,
 } from "motion/react";
-import type { MotionValue } from "motion/react";
-import React, { useContext, useEffect, useRef, useState } from "react";
+import type React from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -16,24 +16,22 @@ interface ScrollVelocityRowProps extends React.HTMLAttributes<HTMLDivElement> {
 	children: React.ReactNode;
 	baseVelocity?: number;
 	direction?: 1 | -1;
-	/** Keep scrolling in `direction` regardless of page scroll direction */
 	lockDirection?: boolean;
 }
 
-export const wrap = (min: number, max: number, v: number) => {
+const wrap = (min: number, max: number, v: number) => {
 	const rangeSize = max - min;
 	return ((((v - min) % rangeSize) + rangeSize) % rangeSize) + min;
 };
 
-const ScrollVelocityContext = React.createContext<MotionValue<number> | null>(
-	null,
-);
-
-export function ScrollVelocityContainer({
+export function ScrollVelocityRow({
 	children,
+	baseVelocity = 5,
+	direction = 1,
+	lockDirection = false,
 	className,
 	...props
-}: React.HTMLAttributes<HTMLDivElement>) {
+}: ScrollVelocityRowProps) {
 	const { scrollY } = useScroll();
 	const scrollVelocity = useVelocity(scrollY);
 	const smoothVelocity = useSpring(scrollVelocity, {
@@ -45,39 +43,6 @@ export function ScrollVelocityContainer({
 		const magnitude = Math.min(5, (Math.abs(v) / 1000) * 5);
 		return sign * magnitude;
 	});
-
-	return (
-		<ScrollVelocityContext.Provider value={velocityFactor}>
-			<div className={cn("relative w-full", className)} {...props}>
-				{children}
-			</div>
-		</ScrollVelocityContext.Provider>
-	);
-}
-
-export function ScrollVelocityRow(props: ScrollVelocityRowProps) {
-	const sharedVelocityFactor = useContext(ScrollVelocityContext);
-	if (sharedVelocityFactor) {
-		return (
-			<ScrollVelocityRowImpl {...props} velocityFactor={sharedVelocityFactor} />
-		);
-	}
-	return <ScrollVelocityRowLocal {...props} />;
-}
-
-interface ScrollVelocityRowImplProps extends ScrollVelocityRowProps {
-	velocityFactor: MotionValue<number>;
-}
-
-function ScrollVelocityRowImpl({
-	children,
-	baseVelocity = 5,
-	direction = 1,
-	lockDirection = false,
-	className,
-	velocityFactor,
-	...props
-}: ScrollVelocityRowImplProps) {
 	const containerRef = useRef<HTMLDivElement>(null);
 	const blockRef = useRef<HTMLDivElement>(null);
 	const [numCopies, setNumCopies] = useState(1);
@@ -145,7 +110,6 @@ function ScrollVelocityRowImpl({
 	});
 
 	useAnimationFrame((_, delta) => {
-		// Reduced motion: the row renders static, no drift at all
 		if (prefersReducedMotionRef.current) return;
 		if (!isInViewRef.current || !isPageVisibleRef.current) return;
 		const dt = delta / 1000;
@@ -188,22 +152,5 @@ function ScrollVelocityRowImpl({
 				))}
 			</motion.div>
 		</div>
-	);
-}
-
-function ScrollVelocityRowLocal(props: ScrollVelocityRowProps) {
-	const { scrollY } = useScroll();
-	const localVelocity = useVelocity(scrollY);
-	const localSmoothVelocity = useSpring(localVelocity, {
-		damping: 50,
-		stiffness: 400,
-	});
-	const localVelocityFactor = useTransform(localSmoothVelocity, (v) => {
-		const sign = v < 0 ? -1 : 1;
-		const magnitude = Math.min(5, (Math.abs(v) / 1000) * 5);
-		return sign * magnitude;
-	});
-	return (
-		<ScrollVelocityRowImpl {...props} velocityFactor={localVelocityFactor} />
 	);
 }

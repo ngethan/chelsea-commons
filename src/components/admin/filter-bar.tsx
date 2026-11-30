@@ -20,19 +20,12 @@ import { useEffect, useRef, useState } from "react";
 export type FilterDef = {
 	key: string;
 	label: string;
-	/** On the chip, before the label. A generic filter glyph otherwise. */
 	icon?: LucideIcon;
 	options: Array<{ value: string; label: string }>;
-	/** Several at once; empty means the filter is off. */
 	value: string[];
 	onChange: (values: string[]) => void;
 };
 
-/**
- * The organization filter, built the same way wherever a contact list is
- * shown: one option per organization anybody in the list belongs to, by
- * id, sorted by name.
- */
 export function organizationFilter(
 	rows: Array<{
 		organizationId: string | null;
@@ -57,28 +50,12 @@ export function organizationFilter(
 	};
 }
 
-/** Comma-joined in the URL, an array in the code. */
 export const csv = {
 	parse: (raw: string | undefined) =>
 		raw ? raw.split(",").filter(Boolean) : [],
 	format: (values: string[]) => (values.length ? values.join(",") : undefined),
 };
 
-/**
- * "Search or filter", after Ramp: a real text field that narrows the list
- * as you type, and a panel under it, opened by focusing the field, that
- * holds the filters. The panel never takes the keyboard: focus stays in
- * the field, arrow-down steps into the panel, escape closes it.
- *
- * The panel has two pages: the filters, and one filter's options. On the
- * second page the field changes job: what is typed searches that filter's
- * options rather than the list, Enter ticks the first match, and Backspace
- * on an empty field goes back. Options tick on and off without closing, so
- * "Committed and In conversation" is two clicks. A filter with four options
- * and one with a hundred organizations are the same control, and the search
- * never lives inside the panel. Applied filters become chips beside the
- * field, and a chip's cross is the only way to clear one.
- */
 export function FilterBar({
 	q,
 	onQ,
@@ -94,20 +71,13 @@ export function FilterBar({
 }) {
 	const [open, setOpen] = useState(false);
 	const [pageKey, setPageKey] = useState<string | null>(null);
-	/** What is typed while a filter's options are showing. */
 	const [optionText, setOptionText] = useState("");
 	const inputRef = useRef<HTMLInputElement>(null);
 	const panelRef = useRef<HTMLDivElement>(null);
 
-	// The field owns what is typed; `q` (the URL) follows it. Binding the
-	// input straight to the URL made every keystroke wait on a navigation
-	// before it showed, and fast typing lost letters to the round trip.
 	const [text, setText] = useState(q);
 	const sent = useRef(q);
 	useEffect(() => {
-		// Only an outside change (a chip cleared, the back button) resets the
-		// field. The URL echoing back what was typed a moment ago must not,
-		// or a fast second keystroke is overwritten by the first's echo.
 		if (q !== sent.current) {
 			sent.current = q;
 			setText(q);
@@ -120,8 +90,6 @@ export function FilterBar({
 		onQ(next);
 	}
 
-	// Looked up by key on every render, so a filter whose options or value
-	// changed under us (a tick, a refetch) is the current one, not a copy.
 	const page = filters.find((f) => f.key === pageKey) ?? null;
 	const applied = filters.filter((f) => f.value.length > 0);
 	const hasPanel = filters.length > 0;
@@ -202,7 +170,6 @@ export function FilterBar({
 								} else if (e.key === "ArrowDown" && hasPanel) {
 									e.preventDefault();
 									setOpen(true);
-									// The panel mounts on the next frame when it was closed.
 									requestAnimationFrame(focusPanel);
 								}
 							}}
@@ -229,8 +196,6 @@ export function FilterBar({
 				<PopoverContent
 					ref={panelRef}
 					className="w-[var(--radix-popover-trigger-width)] p-1"
-					// Focus stays in the field: the panel is something you glance
-					// at while typing, not a place the caret goes.
 					onOpenAutoFocus={(e) => e.preventDefault()}
 					onCloseAutoFocus={(e) => e.preventDefault()}
 					onInteractOutside={(e) => {
@@ -290,8 +255,6 @@ export function FilterBar({
 									Nothing matches.
 								</div>
 							)}
-							{/* A long list is scrolled, not truncated, with the match
-							    typed in the field above narrowing it. */}
 							<div className="max-h-[280px] overflow-y-auto">
 								{options.map((option) => (
 									<Row
@@ -352,7 +315,6 @@ function Row({
 }: {
 	children: React.ReactNode;
 	onClick: () => void;
-	/** Shows a check at the trailing edge; `true` fills it. */
 	checked?: boolean;
 }) {
 	return (
@@ -363,8 +325,6 @@ function Row({
 			className="flex w-full cursor-pointer items-center gap-2.5 rounded-none px-2.5 py-2 text-left text-[13px] text-foreground outline-none transition-colors hover:bg-hover-accent focus-visible:bg-hover-accent"
 		>
 			{children}
-			{/* At the trailing edge, so the label starts where every other
-			    row's does and an unchecked row is not indented for nothing. */}
 			{checked !== undefined && (
 				<Check
 					className={cn(

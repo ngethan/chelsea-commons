@@ -3,20 +3,6 @@ import { createTRPCContext } from "@/server/trpc/init";
 import { createFileRoute } from "@tanstack/react-router";
 import { type HandleUploadBody, handleUpload } from "@vercel/blob/client";
 
-/**
- * Issues the token a photo is uploaded with. The bytes never come here.
- *
- * A serverless function's request body is capped at 4.5MB, which is smaller
- * than a photo off a phone, so a route that took the file itself could not
- * accept the thing it exists for. The browser uploads straight to Blob
- * instead, and this says whether it may and on what terms.
- *
- * Two callers, and only one of them is a person. `onBeforeGenerateToken` runs
- * for the browser asking permission, and that is where the session is checked.
- * `onUploadCompleted` is Vercel calling back afterwards, server to server,
- * carrying no cookie: a check at the top of this handler would refuse it. The
- * callback is signed and `handleUpload` verifies it.
- */
 const MAX_BYTES = 25_000_000;
 
 const TYPES = [
@@ -53,11 +39,7 @@ async function POST({ request }: { request: Request }) {
 					addRandomSuffix: true,
 				};
 			},
-			onUploadCompleted: async () => {
-				// Nothing to record: the URL is written into the post's document
-				// by the editor, and a blob nothing references is a blob nothing
-				// shows.
-			},
+			onUploadCompleted: async () => {},
 		});
 
 		return Response.json(result);

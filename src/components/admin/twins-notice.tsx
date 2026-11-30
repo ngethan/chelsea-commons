@@ -1,32 +1,37 @@
 import { PersonAvatar } from "@/components/admin/person-avatar";
 import { Button } from "@/components/ui/button";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { linkedinProfile } from "@/lib/linkedin";
 import { trpc } from "@/trpc/client";
 
-/**
- * "This may already be somebody on the list", for the Add sheet while a
- * name is typed and for a drawer's own record. One line per candidate, a
- * face and a way to look, never a block: two people can share a
- * name, and the person reading can tell.
- */
 export function TwinsNotice({
 	name,
 	email,
+	linkedinUrl = "",
 	exceptId,
 	onView,
 }: {
 	name: string;
 	email: string;
+	linkedinUrl?: string;
 	exceptId?: string;
 	onView: (id: string) => void;
 }) {
-	// A pause in typing, not every keystroke: each check is a query.
 	const settledName = useDebouncedValue(name.trim(), 300);
 	const settledEmail = useDebouncedValue(email.trim(), 300);
+	const settledProfile = useDebouncedValue(linkedinUrl.trim(), 300);
 	const twins = trpc.contacts.twins.useQuery(
-		{ name: settledName, email: settledEmail, exceptId },
 		{
-			enabled: settledName.length >= 3 || settledEmail.includes("@"),
+			name: settledName,
+			email: settledEmail,
+			linkedinUrl: settledProfile || undefined,
+			exceptId,
+		},
+		{
+			enabled:
+				settledName.length >= 3 ||
+				settledEmail.includes("@") ||
+				Boolean(linkedinProfile(settledProfile)),
 			staleTime: 30_000,
 		},
 	);

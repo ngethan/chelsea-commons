@@ -1,8 +1,4 @@
-interface Heading {
-	id: string;
-	text: string;
-	level: number;
-}
+import type { Heading } from "./post-body";
 
 interface TableOfContentsProps {
 	headings: Heading[];

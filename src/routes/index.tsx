@@ -1,14 +1,21 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight } from "lucide-react";
-import { motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import {
+	motion,
+	useAnimationFrame,
+	useMotionValueEvent,
+	useReducedMotion,
+	useScroll,
+} from "motion/react";
+import { useRef, useState } from "react";
 import { EventPhotos } from "../components/EventPhotos";
 import { Footer } from "../components/Footer";
-import { LogoStrip } from "../components/LogoStrip";
+import {
+	LogoMarquee,
+	MEMBER_COMPANIES,
+	PARTNERS,
+} from "../components/LogoMarquee";
 import { Navbar } from "../components/Navbar";
-import { PartnersStrip } from "../components/PartnersStrip";
 import {
 	Accordion,
 	AccordionContent,
@@ -18,19 +25,13 @@ import {
 import { buildSeoTags } from "../site-config";
 
 export const Route = createFileRoute("/")({
-	head: () => {
-		const seo = buildSeoTags({
+	head: () =>
+		buildSeoTags({
 			title: "Chelsea Commons",
 			description:
 				"A community of young, ambitious builders, operators, and founders in New York.",
 			path: "/",
-		});
-		return {
-			title: seo.title,
-			meta: seo.meta,
-			links: seo.links,
-		};
-	},
+		}),
 	component: App,
 });
 
@@ -87,40 +88,26 @@ const FAQS = [
 	},
 ];
 
-/** The hero asterisk: spins with scroll velocity and coasts to a stop. */
 function ScrollSpinGlyph() {
 	const ref = useRef<HTMLSpanElement>(null);
+	const reduced = useReducedMotion();
+	const { scrollY } = useScroll();
+	const rotation = useRef(0);
+	const spin = useRef(0);
 
-	useEffect(() => {
+	useMotionValueEvent(scrollY, "change", () => {
+		const v = scrollY.getVelocity() * 0.35;
+		spin.current = Math.max(-1440, Math.min(1440, v));
+	});
+
+	useAnimationFrame((_, delta) => {
 		const el = ref.current;
-		if (!el) return;
-		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-		gsap.registerPlugin(ScrollTrigger);
-
-		let rotation = 0;
-		let spin = 0; // deg/sec, fed by scroll velocity
-
-		const trigger = ScrollTrigger.create({
-			onUpdate: (self) => {
-				// px/sec -> deg/sec; fast flicks read as a full whirl
-				spin = gsap.utils.clamp(-1440, 1440, self.getVelocity() * 0.35);
-			},
-		});
-
-		const tick = (_time: number, deltaTime: number) => {
-			const dt = deltaTime / 1000;
-			rotation = (rotation + spin * dt) % 360;
-			spin *= Math.exp(-2.5 * dt); // friction: coast down after scrolling stops
-			el.style.transform = `rotate(${rotation}deg)`;
-		};
-		gsap.ticker.add(tick);
-
-		return () => {
-			trigger.kill();
-			gsap.ticker.remove(tick);
-		};
-	}, []);
+		if (!el || reduced) return;
+		const dt = delta / 1000;
+		rotation.current = (rotation.current + spin.current * dt) % 360;
+		spin.current *= Math.exp(-2.5 * dt);
+		el.style.transform = `rotate(${rotation.current}deg)`;
+	});
 
 	return (
 		<span
@@ -186,8 +173,6 @@ function FAQSection() {
 function App() {
 	return (
 		<div className="relative z-10">
-			{/* Announcement banner. Its h-10 (2.5rem) is counted in the hero
-			    height calc below; take it out of there if this goes away again. */}
 			<Link to="/fall2026" className="block bg-foreground text-background">
 				<div className="h-10 px-6 md:px-12 flex items-center justify-center gap-2 md:gap-4 text-center">
 					<span aria-hidden="true" className="text-xs">
@@ -209,7 +194,6 @@ function App() {
 			<Navbar />
 
 			<main>
-				{/* Full-viewport hero, minus the sticky navbar's height */}
 				<section className="relative flex flex-col h-[calc(var(--stable-vh,100svh)-8.25rem)] md:h-[calc(var(--stable-vh,100svh)-7.75rem)] min-h-[34rem] overflow-hidden">
 					<motion.div
 						initial={{ opacity: 0 }}
@@ -224,9 +208,6 @@ function App() {
 								className="absolute inset-0 h-full w-full object-cover"
 							/>
 						</div>
-						{/* Scrims: keep the headline and logo strip legible over the image.
-						    Below lg the copy stacks and reaches much further down, so the
-						    top scrim is taller and denser there. */}
 						<div className="absolute inset-x-0 top-0 h-3/4 lg:h-1/2 bg-gradient-to-b from-background via-background/85 to-transparent lg:via-background/70 pointer-events-none" />
 						<div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-background via-background/60 to-transparent pointer-events-none" />
 					</motion.div>
@@ -282,14 +263,19 @@ function App() {
 						transition={{ duration: 0.4, ease: "easeOut", delay: 0.25 }}
 						className="relative z-10 mt-auto"
 					>
-						<PartnersStrip overlay />
+						<LogoMarquee
+							label="In partnership with"
+							logos={PARTNERS}
+							overlay
+							fade
+						/>
 					</motion.div>
 				</section>
 			</main>
 
 			<EventPhotos />
 
-			<LogoStrip />
+			<LogoMarquee label="Our members work at" logos={MEMBER_COMPANIES} />
 
 			<FAQSection />
 

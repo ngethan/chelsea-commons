@@ -10,21 +10,14 @@ import {
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { AnimatePresence, MotionConfig } from "motion/react";
+import { MotionConfig } from "motion/react";
 import type React from "react";
-import { useEffect } from "react";
 import type { makeVanillaClient } from "../trpc/client";
 
 import { ADMIN_GROUND, isAdminPath } from "../lib/admin-theme";
-import { buildSeoTags, siteConfig } from "../site-config";
+import { siteConfig } from "../site-config";
 import appCss from "../styles.css?url";
 
-/**
- * `api` is a plain tRPC caller for the places React hooks cannot reach, which
- * in practice means `beforeLoad` deciding whether to redirect to sign-in.
- */
 export type RouterContext = {
 	queryClient: QueryClient;
 	api: ReturnType<typeof makeVanillaClient>;
@@ -32,14 +25,7 @@ export type RouterContext = {
 
 export const Route = createRootRouteWithContext<RouterContext>()({
 	head: () => {
-		const baseSeo = buildSeoTags({
-			title: siteConfig.name,
-			description: siteConfig.description,
-			path: "/",
-		});
-
 		return {
-			title: baseSeo.title,
 			meta: [
 				{
 					charSet: "utf-8",
@@ -48,7 +34,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 					name: "viewport",
 					content: "width=device-width, initial-scale=1, viewport-fit=cover",
 				},
-				...baseSeo.meta,
+				{ title: siteConfig.name },
 				{
 					name: "application-name",
 					content: siteConfig.shortName,
@@ -67,7 +53,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 					rel: "stylesheet",
 					href: appCss,
 				},
-				...baseSeo.links,
 				{
 					rel: "icon",
 					type: "image/png",
@@ -102,15 +87,9 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 });
 
 function RootComponent() {
-	useEffect(() => {
-		gsap.registerPlugin(ScrollTrigger);
-	}, []);
-
 	return (
 		<MotionConfig reducedMotion="user">
-			<AnimatePresence mode="wait">
-				<Outlet />
-			</AnimatePresence>
+			<Outlet />
 		</MotionConfig>
 	);
 }
@@ -118,9 +97,6 @@ function RootComponent() {
 function RootDocument({ children }: { children: React.ReactNode }) {
 	const pathname = useRouterState({ select: (s) => s.location.pathname });
 	const isBoardCapture = pathname.startsWith("/brand/board");
-	// The admin is the dark half of the site. The class carries the palette
-	// and the inline colours paint the ground before the stylesheet arrives,
-	// so a reload never flashes cream behind a dark screen.
 	const dark = isAdminPath(pathname);
 	const ground = dark ? ADMIN_GROUND : siteConfig.themeColor;
 	const structuredData = {
@@ -169,15 +145,6 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 					dangerouslySetInnerHTML={{
 						__html: `
 							(function() {
-								// Arc mobile draws its own bottom bar without reporting it into
-								// WebKit's viewport-unit math, so CSS units alone still reflow
-								// mid-scroll there. Pin the viewport height in a custom property
-								// instead: measured before first paint, re-measured only when
-								// the width changes (rotation), never on height-only resizes
-								// (browser bar hiding). Take the smaller of innerHeight and a
-								// real 100svh probe: iOS can report the large viewport as
-								// innerHeight at load, and Arc misreports svh — the min is
-								// right in both.
 								var width = window.innerWidth;
 								function set() {
 									var probe = document.createElement('div');
@@ -222,14 +189,12 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 								window.addEventListener('load', function() {
 									setTimeout(dismiss, 100);
 								});
-								// Never hold the page hostage to a slow asset
 								setTimeout(dismiss, 4000);
 							})();
 						`,
 					}}
 				/>
 				{children}
-				{/* Keep devtools out of /brand/board/* so artboard captures stay clean */}
 				{process.env.NODE_ENV === "development" && !isBoardCapture && (
 					<TanStackDevtools
 						config={{

@@ -1,8 +1,3 @@
-/**
- * A user agent string, said in three words: the browser and the device,
- * which is what somebody reading a list of opens wants to know. The full
- * string stays on the row as a tooltip for the day the guess is wrong.
- */
 const BROWSERS: Array<[RegExp, string]> = [
 	[/edg(e|a|ios)?\//i, "Edge"],
 	[/opr\/|opera/i, "Opera"],

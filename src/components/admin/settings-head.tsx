@@ -1,18 +1,11 @@
 import { PageHead } from "@/components/admin/primitives";
-import { canManageUsers } from "@/lib/roles";
+import { isAdmin } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 import { Link, useRouteContext } from "@tanstack/react-router";
 import type * as React from "react";
 
-/**
- * The settings are one page with sections: the roster, for those who can
- * open it, and each person's own integrations. The head is the title and
- * the section's own control (Invite, Connect); the pills under the title
- * choose the section, the way a filter row sits under a list's, and only
- * show when the reader has more than one to choose between.
- */
 const SECTIONS = [
-	{ label: "Users", to: "/admin/settings/users", show: canManageUsers },
+	{ label: "Users", to: "/admin/settings/users", show: isAdmin },
 	{
 		label: "Integrations",
 		to: "/admin/settings/integrations",

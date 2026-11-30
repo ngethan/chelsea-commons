@@ -11,7 +11,6 @@
 			"location": "Berkeley, CA",
 			"image": "https://images.lumacdn.com/uploads/ja/51437847-81e1-4388-a492-2a7ffa8594d3.png",
 			"rsvpUrl": "https://luma.com/8zovoi55",
-			"status": "upcoming",
 			"lumaEventApiId": "evt-AXiiC9QNN4cyupM",
 			"hosts": [
 				{
@@ -46,7 +45,6 @@
 			"location": "Berkeley, CA",
 			"image": "https://images.lumacdn.com/uploads/pl/3f5bca2c-52f9-4ee0-8e09-70ea872eec1d.png",
 			"rsvpUrl": "https://luma.com/pibqw6aa",
-			"status": "upcoming",
 			"lumaEventApiId": "evt-LgvlgPjXx5xUDRA",
 			"hosts": [
 				{
@@ -81,7 +79,6 @@
 			"location": "Stanford, CA",
 			"image": "https://images.lumacdn.com/uploads/wq/5f6efc3a-359f-4a0c-85be-144c1e0ac6e4.png",
 			"rsvpUrl": "https://luma.com/8whv00js",
-			"status": "upcoming",
 			"lumaEventApiId": "evt-YUHhCTFJ1hdAcFB",
 			"hosts": [
 				{
@@ -102,7 +99,6 @@
 			"address": "Barcelona Wine Bar, 240 N Highland Ave NE, Atlanta, GA 30307, USA",
 			"image": "https://images.lumacdn.com/uploads/h9/c2d8119d-40bc-4596-9256-9bf933e7afe8.jpg",
 			"rsvpUrl": "https://luma.com/89vv12wm",
-			"status": "past",
 			"lumaEventApiId": "evt-it0eF5Zw2r88A7T",
 			"hosts": [
 				{
@@ -138,7 +134,6 @@
 			"address": "Abigail's Kitchen, 193 Henry St, New York, NY 10002, USA",
 			"image": "https://images.lumacdn.com/uploads/n1/db52150f-c044-4b7e-9c13-d808c6931847.png",
 			"rsvpUrl": "https://luma.com/v79ae6hy",
-			"status": "past",
 			"lumaEventApiId": "evt-1UVmNApCVrD7UVp",
 			"hosts": [
 				{
@@ -179,7 +174,6 @@
 			"address": "Cooks & Soldiers, 691 14th St NW, Atlanta, GA 30318, USA",
 			"image": "https://images.lumacdn.com/uploads/ls/e9dae370-c761-497a-bee3-8357ba2c8a30.jpg",
 			"rsvpUrl": "https://luma.com/xx8ilixq",
-			"status": "past",
 			"lumaEventApiId": "evt-4FpSKuBc2q6fXSl",
 			"hosts": [
 				{
@@ -210,7 +204,6 @@
 			"address": "The Stanford Faculty Club, 439 Lagunita Dr, Stanford, CA 94305, USA",
 			"image": "https://images.lumacdn.com/uploads/gd/d53b7a05-259f-4867-a70d-c3cc1fe89af5.png",
 			"rsvpUrl": "https://luma.com/qmv8v3lz",
-			"status": "past",
 			"lumaEventApiId": "evt-TDhoEkUFWBLqbSd",
 			"hosts": [
 				{
@@ -241,7 +234,6 @@
 			"address": "Twenty First, 1602 21st Ave S #101, Nashville, TN 37212, USA",
 			"image": "https://images.lumacdn.com/uploads/16/628e628c-e149-4d95-81c5-6a7855333b42.png",
 			"rsvpUrl": "https://luma.com/3mczoysb",
-			"status": "past",
 			"lumaEventApiId": "evt-XMpdv2gioHLIfp6",
 			"hosts": [
 				{
@@ -267,7 +259,6 @@
 			"address": "Pier 61 Chelsea Piers, 111C 11th Ave, New York, NY 10011, USA",
 			"image": "https://images.lumacdn.com/uploads/ve/6b31a347-df24-477b-b2ba-6e1cd55546f9.png",
 			"rsvpUrl": "https://luma.com/9fiw8f43",
-			"status": "past",
 			"lumaEventApiId": "evt-n7THY1fymEJcwoZ",
 			"lumaCalendarEventApiId": "calev-QX4g9lB3GZ9Ho4r",
 			"hosts": [
@@ -308,7 +299,6 @@
 			"location": "Manhattan",
 			"image": "https://images.lumacdn.com/uploads/il/db47556d-f262-4774-8929-4257583f72a7.png",
 			"rsvpUrl": "https://luma.com/pg0du82x",
-			"status": "past",
 			"lumaEventApiId": "evt-TliRp8FZCQsFmnN",
 			"lumaCalendarEventApiId": "calev-qfVtQQq0qZxilMl",
 			"hosts": [
@@ -339,7 +329,6 @@
 			"location": "Manhattan",
 			"image": "https://images.lumacdn.com/uploads/po/43384c9e-8f56-4d56-be1a-3b41075ef7cb.png",
 			"rsvpUrl": "https://luma.com/zxcggiex",
-			"status": "past",
 			"lumaEventApiId": "evt-aTmcAfiVGQ1E8mv",
 			"lumaCalendarEventApiId": "calev-v5ZOMeN5ZI1EDWe",
 			"hosts": [
@@ -366,7 +355,6 @@
 			"address": "Mezcali, 83 Maiden Ln, New York, NY 10038, USA",
 			"image": "https://images.lumacdn.com/uploads/sc/2c7b0925-6336-4ee7-843f-242e6b1a5873.png",
 			"rsvpUrl": "https://luma.com/pm7ju8nh",
-			"status": "past",
 			"lumaEventApiId": "evt-TeQttNAyS54QRRv",
 			"lumaCalendarEventApiId": "calev-jkYXHfekVljygFu",
 			"hosts": [
@@ -398,7 +386,6 @@
 			"address": "Abigail's Kitchen, 193 Henry St, New York, NY 10002, USA",
 			"image": "https://images.lumacdn.com/uploads/ec/b61e61d1-0b07-4637-b1da-e91715f97805.png",
 			"rsvpUrl": "https://luma.com/jxxvlz64",
-			"status": "past",
 			"lumaEventApiId": "evt-ZEWq8PZaSWclwKP",
 			"lumaCalendarEventApiId": "calev-wAO4JXgNtJxvDQI",
 			"hosts": [
@@ -440,7 +427,6 @@
 			"address": "Upland, 345 Park Ave S, New York, NY 10010, USA",
 			"image": "https://images.lumacdn.com/uploads/5g/69a4f5fb-6bca-4634-9a35-0e6708de7b75.png",
 			"rsvpUrl": "https://luma.com/e2h3zs8j",
-			"status": "past",
 			"lumaEventApiId": "evt-sjJMDtndGtMzFCc",
 			"lumaCalendarEventApiId": "calev-1amH4nfCHx5XVvl",
 			"hosts": [
@@ -470,7 +456,6 @@
 			"location": "Manhattan",
 			"image": "https://images.lumacdn.com/uploads/t7/47da0f7c-b739-40d7-be66-b66fc1128864.jpg",
 			"rsvpUrl": "https://luma.com/nrletiv9",
-			"status": "past",
 			"lumaEventApiId": "evt-LlhzMiRMdutkcUe",
 			"lumaCalendarEventApiId": "calev-4qpwyGrLUYZP4EU",
 			"hosts": [
@@ -507,7 +492,6 @@
 			"address": "Momoya SoHo, 47 Prince St, New York, NY 10012, USA",
 			"image": "https://images.lumacdn.com/uploads/sk/c717012f-6202-4bd0-b50d-6b1a112544a0.png",
 			"rsvpUrl": "https://luma.com/ir6ssuak",
-			"status": "past",
 			"lumaEventApiId": "evt-yPhlgDgw6Lh0q2V",
 			"lumaCalendarEventApiId": "calev-W4CZuJ1zVy5b0eR",
 			"hosts": [
@@ -529,7 +513,6 @@
 			"address": "148 Lafayette St, New York, NY 10013, USA",
 			"image": "https://images.lumacdn.com/uploads/bv/b1d7a017-76fc-4523-af7f-82b89eb9425e.png",
 			"rsvpUrl": "https://luma.com/mu0akf9q",
-			"status": "past",
 			"lumaEventApiId": "evt-qiCYjYkAVa5ZmyN",
 			"lumaCalendarEventApiId": "calev-W51t4GYKYl1MQoH",
 			"hosts": [
@@ -556,7 +539,6 @@
 			"address": "Pasquale Jones, 187 Mulberry St, New York, NY 10012, USA",
 			"image": "https://images.lumacdn.com/uploads/9t/042e6b6a-bab8-4bdb-8ccd-7ce1bf275a3c.png",
 			"rsvpUrl": "https://luma.com/7z6dr7uw",
-			"status": "past",
 			"lumaEventApiId": "evt-6hsXNT4qMg87BnZ",
 			"lumaCalendarEventApiId": "calev-ddkggaUq3qdSn9c",
 			"hosts": [
@@ -608,7 +590,6 @@
 			"address": "6 Bond St, New York, NY 10012, USA",
 			"image": "https://images.lumacdn.com/uploads/y9/d0bc24b6-275c-442f-be51-d1f200f9775c.png",
 			"rsvpUrl": "https://luma.com/tdxwxj1w",
-			"status": "past",
 			"lumaEventApiId": "evt-CMIXnepsUdBsPmg",
 			"lumaCalendarEventApiId": "calev-2ZMl3xAb5vb20Tv",
 			"hosts": [
@@ -639,7 +620,6 @@
 			"address": "abc kitchen, 35 E 18th St, New York, NY 10003, USA",
 			"image": "https://images.lumacdn.com/uploads/s6/16a73773-033d-4c42-945f-9a33ed672811.png",
 			"rsvpUrl": "https://luma.com/p1tqv9u2",
-			"status": "past",
 			"lumaEventApiId": "evt-IjCPMKqAHfVFWQe",
 			"lumaCalendarEventApiId": "calev-DKq7zO8ELlGyPR1",
 			"hosts": [
@@ -680,7 +660,6 @@
 			"location": "SoHo",
 			"image": "https://images.lumacdn.com/uploads/2y/31be70fa-56d5-4179-adec-14b331fb0046.png",
 			"rsvpUrl": "https://luma.com/31s59mlz",
-			"status": "past",
 			"lumaEventApiId": "evt-XfpiS0p4fs6gqa5",
 			"lumaCalendarEventApiId": "calev-Pz0PeLVOGQwCFiU",
 			"hosts": [
@@ -716,7 +695,6 @@
 			"location": "Meatpacking District",
 			"image": "https://images.lumacdn.com/uploads/vy/91039a05-0b74-4d66-976d-ea2bbc5870ff.png",
 			"rsvpUrl": "https://luma.com/xokyiili",
-			"status": "past",
 			"lumaEventApiId": "evt-RA0AIzpeuBBsBMI",
 			"lumaCalendarEventApiId": "calev-SCvhOiJmAhdyoWm",
 			"hosts": [
@@ -748,7 +726,6 @@
 			"address": "SAINT RESTAURANT BAR & SPEAKEASY, 136 2nd Ave, New York, NY 10003, USA",
 			"image": "https://images.lumacdn.com/uploads/a6/a1b452c5-1495-4804-a051-af48962e2571.png",
 			"rsvpUrl": "https://luma.com/8i0goieb",
-			"status": "past",
 			"lumaEventApiId": "evt-6pRAiTP7McCvaHq",
 			"lumaCalendarEventApiId": "calev-E7XLXuxwv1GJjqn",
 			"hosts": [
@@ -774,7 +751,6 @@
 			"location": "Gramercy Park",
 			"image": "https://images.lumacdn.com/uploads/8b/ceba6830-a5f2-465e-a163-8f1b706787b1.png",
 			"rsvpUrl": "https://luma.com/dsysfoju",
-			"status": "past",
 			"lumaEventApiId": "evt-7ZojBlmi917ho1c",
 			"lumaCalendarEventApiId": "calev-cFrGFqUqbA6rpdW",
 			"hosts": [

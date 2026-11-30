@@ -2,21 +2,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-/**
- * The app's whole authorization model is "everything is `protectedProcedure`,
- * `adminProcedure` or `ownerProcedure`", so the failure mode is somebody adding an endpoint
- * and reaching for the wrong one. That is a one-word mistake in a file nobody reads twice, and it
- * exposes a list of investors to the internet.
- *
- * This reads the source rather than the router object because the router's
- * runtime shape does not say which procedure built it.
- */
 const ROUTERS = join(import.meta.dirname, "routers");
 
-/**
- * The public procedures, and the argument for each. Adding to this list should
- * feel like a decision, which is the point of the list existing.
- */
 const ALLOWED_PUBLIC = new Map([
 	[
 		"auth.ts:session",
@@ -24,7 +11,6 @@ const ALLOWED_PUBLIC = new Map([
 	],
 ]);
 
-/** `\tname: someProcedure` at the top level of a router literal. */
 const PROCEDURE = /^\t(\w+): (\w+Procedure)\b/gm;
 
 function procedures() {
@@ -42,8 +28,6 @@ function procedures() {
 
 describe("tRPC procedures", () => {
 	it("finds the routers at all", () => {
-		// Guards against the regex quietly matching nothing after a refactor,
-		// which would make every assertion below pass for the wrong reason.
 		expect(procedures().length).toBeGreaterThan(10);
 	});
 

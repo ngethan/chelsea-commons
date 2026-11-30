@@ -13,19 +13,13 @@ import {
 import { buildSeoTags } from "../site-config";
 
 export const Route = createFileRoute("/about")({
-	head: () => {
-		const seo = buildSeoTags({
+	head: () =>
+		buildSeoTags({
 			title: "About - Chelsea Commons",
 			description:
 				"Learn more about why we're building Chelsea Commons and meet our first summer cohort: ambitious builders, operators, and founders at companies like Ramp, JPMorgan, and BlackRock.",
 			path: "/about",
-		});
-		return {
-			title: seo.title,
-			meta: seo.meta,
-			links: seo.links,
-		};
-	},
+		}),
 	component: About,
 });
 
@@ -269,7 +263,6 @@ function About() {
 		<div className="min-h-svh relative z-10">
 			<Navbar />
 			<main className="px-6 md:px-12">
-				{/* Vision Section */}
 				<section className="min-h-[50vh] md:h-[calc(var(--stable-vh,100svh)-110px)] flex flex-col justify-between relative">
 					<div className="max-w-3xl py-12">
 						<motion.p
@@ -328,7 +321,7 @@ function About() {
 								onClick={() =>
 									peopleRef.current?.scrollIntoView({ behavior: "smooth" })
 								}
-								className={`text-foreground flex items-center gap-2 tracking-widest uppercase transition-all duration-500 cursor-pointer hover:opacity-60 ${
+								className={`text-foreground flex items-center gap-2 uppercase transition-all duration-500 cursor-pointer hover:opacity-60 ${
 									showScrollHint
 										? "opacity-100"
 										: "opacity-0 pointer-events-none"
@@ -342,7 +335,6 @@ function About() {
 					</div>
 				</section>
 
-				{/* People Section */}
 				<section ref={peopleRef} className="py-24">
 					<motion.div
 						initial={{ opacity: 0, y: 15 }}

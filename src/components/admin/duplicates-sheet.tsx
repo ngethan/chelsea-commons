@@ -1,5 +1,6 @@
 import { PersonAvatar } from "@/components/admin/person-avatar";
 import { Empty, Mono } from "@/components/admin/primitives";
+import { refreshPeople } from "@/components/admin/refresh";
 import { Button } from "@/components/ui/button";
 import {
 	Sheet,
@@ -10,75 +11,59 @@ import {
 	SheetTitle,
 } from "@/components/ui/sheet";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import { formatDate } from "@/lib/format";
 import { toast } from "@/lib/toast";
+import type { DuplicateReason } from "@/server/duplicates";
 import { trpc } from "@/trpc/client";
 import { useState } from "react";
 
-const day = (value: Date | string) =>
-	new Date(value).toLocaleDateString("en-US", {
-		month: "short",
-		day: "numeric",
-		year: "numeric",
-	});
+const REASON_LABEL: Record<DuplicateReason, string> = {
+	linkedin: "Same LinkedIn",
+	address: "Same address",
+	phone: "Same phone",
+	name: "Same name",
+	"similar name": "Similar name",
+	"similar name, same company": "Similar name, same company",
+	"similar name, same university": "Similar name, same university",
+};
 
-/**
- * People who may be one person, and two ways out per group: keep one of
- * them (the others fold into it), or say they are different and stop being
- * asked. Nothing here is automatic, and merging is a soft delete of the
- * rows folded in, so it can be undone by hand like any other delete.
- */
 export function DuplicatesSheet({
 	onClose,
 	onView,
 }: {
 	onClose: () => void;
-	/** Open one of the people, so they can be looked at before deciding. */
 	onView: (id: string) => void;
 }) {
 	const utils = trpc.useUtils();
 	const groups = trpc.contacts.duplicates.useQuery();
-	const [busy, setBusy] = useState<string | null>(null);
+	const [dismissing, setDismissing] = useState<string | null>(null);
+	const [choosing, setChoosing] = useState<string | null>(null);
 
-	const refresh = () =>
-		Promise.all([
-			utils.contacts.duplicates.invalidate(),
-			utils.contacts.list.invalidate(),
-		]);
-
-	const merge = trpc.contacts.merge.useMutation({
-		onError: (err) => toast.error(err.message),
+	const merge = trpc.contacts.mergeMany.useMutation({
+		onSuccess: async (_result, { dropIds }) => {
+			await refreshPeople(utils);
+			toast.success(
+				dropIds.length === 1 ? "Merged." : `Merged ${dropIds.length}.`,
+			);
+		},
 	});
-	const dismiss = trpc.contacts.dismissDuplicate.useMutation({
-		onError: (err) => toast.error(err.message),
-	});
-
-	async function keep(keepId: string, ids: string[]) {
-		setBusy(keepId);
-		try {
-			let folded = 0;
-			for (const dropId of ids) {
-				if (dropId === keepId) continue;
-				await merge.mutateAsync({ keepId, dropId });
-				folded += 1;
-			}
-			await refresh();
-			toast.success(folded === 1 ? "Merged." : `Merged ${folded}.`);
-		} finally {
-			setBusy(null);
-		}
-	}
+	const dismiss = trpc.contacts.dismissDuplicate.useMutation();
 
 	async function notSame(ids: string[]) {
-		setBusy(ids.join(":"));
+		setDismissing(ids.join(":"));
 		try {
 			for (let i = 0; i < ids.length; i++)
 				for (let j = i + 1; j < ids.length; j++)
 					await dismiss.mutateAsync({ a: ids[i], b: ids[j] });
-			await refresh();
+		} catch {
 		} finally {
-			setBusy(null);
+			await refreshPeople(utils);
+			setDismissing(null);
 		}
 	}
+
+	const keeping = merge.isPending ? merge.variables?.keepId : null;
+	const busy = merge.isPending || dismissing !== null;
 
 	const rows = groups.data ?? [];
 
@@ -102,8 +87,15 @@ export function DuplicatesSheet({
 					{rows.map((group) => {
 						const ids = group.contacts.map((c) => c.id);
 						const key = ids.join(":");
+						const picking = choosing === key;
 						return (
 							<section key={key} className="border border-border">
+								{picking && (
+									<p className="border-b border-border px-3 py-2 text-[13px]">
+										Which address should receive mail? The other is kept on the
+										same person.
+									</p>
+								)}
 								<Table>
 									<TableBody>
 										{group.contacts.map((c) => (
@@ -126,32 +118,65 @@ export function DuplicatesSheet({
 																·
 															</span>
 														)}
-														<span>{day(c.createdAt)}</span>
+														<span>{formatDate(c.createdAt)}</span>
 													</div>
 												</TableCell>
-												<TableCell className="w-[110px] align-middle text-right">
-													<Button
-														variant="outline"
-														size="sm"
-														disabled={busy !== null}
-														onClick={() => keep(c.id, ids)}
-													>
-														{busy === c.id ? "Merging" : "Keep this"}
-													</Button>
-												</TableCell>
+												{picking && (
+													<TableCell className="w-[110px] align-middle text-right">
+														<Button
+															variant="outline"
+															size="sm"
+															disabled={busy}
+															onClick={() =>
+																merge.mutate({
+																	keepId: c.id,
+																	dropIds: ids.filter(
+																		(other) => other !== c.id,
+																	),
+																})
+															}
+														>
+															{keeping === c.id ? "Merging" : "This one"}
+														</Button>
+													</TableCell>
+												)}
 											</TableRow>
 										))}
 									</TableBody>
 								</Table>
-								<div className="flex justify-end border-t border-border px-3 py-2">
-									<Button
-										variant="text"
-										size="xs"
-										disabled={busy !== null}
-										onClick={() => notSame(ids)}
-									>
-										Not the same person
-									</Button>
+								<div className="flex items-center justify-between gap-3 border-t border-border px-3 py-2">
+									<span className="truncate text-[12.5px] text-muted-foreground">
+										{group.reasons.map((r) => REASON_LABEL[r]).join(" · ")}
+									</span>
+									{picking ? (
+										<Button
+											variant="text"
+											size="xs"
+											disabled={busy}
+											onClick={() => setChoosing(null)}
+										>
+											Back
+										</Button>
+									) : (
+										<div className="flex shrink-0 items-center gap-1">
+											<Button
+												variant="text"
+												size="xs"
+												disabled={busy}
+												onClick={() => notSame(ids)}
+											>
+												Not the same person
+											</Button>
+											<Button
+												variant="outline"
+												size="xs"
+												disabled={busy}
+												onClick={() => setChoosing(key)}
+											>
+												Same person
+											</Button>
+										</div>
+									)}
 								</div>
 							</section>
 						);

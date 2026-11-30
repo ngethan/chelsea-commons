@@ -1,10 +1,6 @@
+import type { ContentBlock } from "@/components/admin/ask/ask-state";
 import { ProposalCard } from "@/components/admin/ask/proposal-card";
-import type {
-	ContentBlock,
-	ProposalState,
-	ToolOutcome,
-	useAsk,
-} from "@/components/admin/ask/use-ask";
+import type { useAsk } from "@/components/admin/ask/use-ask";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,8 +9,14 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from "@/components/ui/sheet";
-import type { TranscriptMessage } from "@/lib/ai-protocol";
+import type {
+	Card,
+	Step as StepRow,
+	TranscriptMessage,
+} from "@/lib/ai-protocol";
 import { cn } from "@/lib/utils";
+import type { PROPOSE } from "@/server/ai/chat";
+import type { ReadToolName } from "@/server/ai/read-tools";
 import { trpc } from "@/trpc/client";
 import {
 	ArrowUp,
@@ -29,6 +31,7 @@ import {
 	Plus,
 	Search,
 	Square,
+	Tag,
 	Trash2,
 	UserRound,
 	Users,
@@ -43,17 +46,6 @@ import {
 	useState,
 } from "react";
 import { Streamdown } from "streamdown";
-
-/**
- * The conversation, as a drawer over whatever page you were on.
- *
- * One column, the width of a letter. The person's messages sit to the right
- * in a quiet block; the assistant's answers are plain prose on the left with
- * no bubble, because a bubble around three paragraphs and a table is a
- * frame around a page. Between them, the steps the model took are a short
- * indented list that reads as a receipt: what it looked at, and how much it
- * found. Each opens to the raw result if you want to check its work.
- */
 
 const SUGGESTIONS: Array<{
 	label: string;
@@ -93,10 +85,6 @@ const SUGGESTIONS: Array<{
 		icon: Search,
 	},
 ];
-
-/* -------------------------------------------------------------------------- *
- * Prose
- * -------------------------------------------------------------------------- */
 
 const prose = {
 	p: ({ children }: { children?: ReactNode }) => (
@@ -203,70 +191,24 @@ function Prose({ text, streaming }: { text: string; streaming: boolean }) {
 	);
 }
 
-/* -------------------------------------------------------------------------- *
- * Steps
- * -------------------------------------------------------------------------- */
-
-const STEP_ICON: Record<string, typeof Users> = {
+const STEP_ICON: Record<ReadToolName | typeof PROPOSE, typeof Users> = {
 	get_stats: BarChart3,
 	list_contacts: Users,
 	get_contact: UserRound,
 	list_organizations: Building2,
 	get_organization: Building2,
-	list_updates: FileText,
-	get_update: FileText,
 	list_posts: FileText,
+	get_post: FileText,
 	list_access: KeyRound,
+	list_tags: Tag,
 	search_records: Search,
 	parse_contact_list: ClipboardPaste,
 	propose_changes: CreativeCommons,
 };
 
-/** What the row says. Past tense: by the time you read it, it has happened. */
-function describeStep(name: string, input: Record<string, unknown>) {
-	const q = (key: string) =>
-		typeof input[key] === "string" && (input[key] as string).trim()
-			? (input[key] as string).trim()
-			: null;
-	switch (name) {
-		case "get_stats":
-			return "Gathered the numbers";
-		case "list_contacts": {
-			const parts = [
-				q("status"),
-				q("tag") && `tag ${q("tag")}`,
-				q("organization"),
-				q("query") && `"${q("query")}"`,
-			]
-				.filter(Boolean)
-				.join(", ");
-			return parts ? `Listed contacts: ${parts}` : "Listed contacts";
-		}
-		case "get_contact":
-			return `Looked up ${q("email") ?? "a contact"}`;
-		case "list_organizations":
-			return q("query")
-				? `Listed organizations: "${q("query")}"`
-				: "Listed organizations";
-		case "get_organization":
-			return `Looked up ${q("name") ?? "an organization"}`;
-		case "list_updates":
-			return "Listed updates";
-		case "get_update":
-			return "Opened an update";
-		case "list_posts":
-			return "Listed posts";
-		case "list_access":
-			return "Listed who can sign in";
-		case "search_records":
-			return `Searched "${q("query") ?? ""}"`;
-		case "parse_contact_list":
-			return "Read the pasted list";
-		case "propose_changes":
-			return "Drafted changes";
-		default:
-			return name;
-	}
+function stepIcon(name: string) {
+	const icons: Record<string, typeof Users | undefined> = STEP_ICON;
+	return icons[name] ?? Search;
 }
 
 function pretty(content: string) {
@@ -279,14 +221,15 @@ function pretty(content: string) {
 
 function Step({
 	block,
-	outcome,
+	step,
 }: {
-	block: Extract<ContentBlock, { type: "tool_use" }>;
-	outcome: ToolOutcome | undefined;
+	block: ToolUse;
+	step: StepRow | undefined;
 }) {
 	const [open, setOpen] = useState(false);
-	const Icon = STEP_ICON[block.name] ?? Search;
+	const Icon = stepIcon(block.name);
 	const input = (block.input ?? {}) as Record<string, unknown>;
+	const outcome = step?.result;
 
 	return (
 		<motion.li
@@ -301,9 +244,7 @@ function Step({
 				className="group/step flex w-full cursor-pointer items-center gap-2 py-1 text-left text-[12.5px] text-muted-foreground hover:text-foreground"
 			>
 				<Icon className="size-3.5 shrink-0" />
-				<span className="min-w-0 truncate">
-					{describeStep(block.name, input)}
-				</span>
+				<span className="min-w-0 truncate">{step?.label || block.name}</span>
 				{outcome ? (
 					<span
 						className={cn(
@@ -354,10 +295,6 @@ function Step({
 	);
 }
 
-/* -------------------------------------------------------------------------- *
- * Messages
- * -------------------------------------------------------------------------- */
-
 function Thinking({ text, live }: { text: string; live: boolean }) {
 	const [open, setOpen] = useState(false);
 	if (!text.trim()) return null;
@@ -390,28 +327,29 @@ function Thinking({ text, live }: { text: string; live: boolean }) {
 	);
 }
 
-/** Consecutive tool calls share one indented list, so a five-step lookup is one receipt. */
+type ToolUse = Extract<ContentBlock, { type: "tool_use" }>;
+
 function group(blocks: ContentBlock[]) {
-	const out: Array<ContentBlock | ContentBlock[]> = [];
+	const out: Array<ContentBlock | ToolUse[]> = [];
 	for (const block of blocks) {
 		const last = out[out.length - 1];
-		const isTool = block.type === "tool_use";
-		if (isTool && Array.isArray(last)) last.push(block);
-		else out.push(isTool ? [block] : block);
+		if (block.type !== "tool_use") out.push(block);
+		else if (Array.isArray(last)) last.push(block);
+		else out.push([block]);
 	}
 	return out;
 }
 
 function AssistantMessage({
 	blocks,
-	outcomes,
-	proposals,
+	steps,
+	cards,
 	streaming,
 	onDecide,
 }: {
 	blocks: ContentBlock[];
-	outcomes: Record<string, ToolOutcome>;
-	proposals: Record<string, ProposalState>;
+	steps: Record<string, StepRow>;
+	cards: Record<string, Card>;
 	streaming: boolean;
 	onDecide: (id: string, decision: "apply" | "discard") => void;
 }) {
@@ -421,28 +359,28 @@ function AssistantMessage({
 			{grouped.map((item, index) => {
 				const last = index === grouped.length - 1;
 				if (Array.isArray(item)) {
-					const cards = item.filter(
-						(b) => b.type === "tool_use" && proposals[b.id],
-					) as Array<Extract<ContentBlock, { type: "tool_use" }>>;
-					const steps = item.filter(
-						(b) => b.type === "tool_use" && !proposals[b.id],
-					) as Array<Extract<ContentBlock, { type: "tool_use" }>>;
+					const calls = item.filter((b) => !cards[b.id]);
 					return (
 						<div key={`g${index}`}>
-							{steps.length > 0 && (
+							{calls.length > 0 && (
 								<ul className="my-2 flex flex-col border-l border-border pl-3">
-									{steps.map((b) => (
-										<Step key={b.id} block={b} outcome={outcomes[b.id]} />
+									{calls.map((b) => (
+										<Step key={b.id} block={b} step={steps[b.id]} />
 									))}
 								</ul>
 							)}
-							{cards.map((b) => (
-								<ProposalCard
-									key={b.id}
-									entry={proposals[b.id]}
-									onDecide={(decision) => onDecide(b.id, decision)}
-								/>
-							))}
+							{item.flatMap((b) => {
+								const card = cards[b.id];
+								return card
+									? [
+											<ProposalCard
+												key={b.id}
+												card={card}
+												onDecide={(decision) => onDecide(b.id, decision)}
+											/>,
+										]
+									: [];
+							})}
 						</div>
 					);
 				}
@@ -487,16 +425,13 @@ function userTexts(message: TranscriptMessage) {
 		.map((b) => (b as { text: string }).text);
 }
 
-/* -------------------------------------------------------------------------- *
- * Composer
- * -------------------------------------------------------------------------- */
-
 function Composer({
 	value,
 	onChange,
 	onSend,
 	onStop,
 	streaming,
+	busy,
 	inputRef,
 }: {
 	value: string;
@@ -504,10 +439,9 @@ function Composer({
 	onSend: () => void;
 	onStop: () => void;
 	streaming: boolean;
+	busy: boolean;
 	inputRef: React.RefObject<HTMLTextAreaElement | null>;
 }) {
-	// Grows with the text up to about nine lines, then scrolls. A paste of
-	// forty addresses should be visible, not a one-line slot you scroll in.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: the height is a function of the text, which is `value`; the effect reads it off the DOM rather than the prop.
 	useLayoutEffect(() => {
 		const el = inputRef.current;
@@ -516,7 +450,7 @@ function Composer({
 		el.style.height = `${Math.min(el.scrollHeight, 220)}px`;
 	}, [value, inputRef]);
 
-	const canSend = value.trim().length > 0 && !streaming;
+	const canSend = value.trim().length > 0 && !busy;
 
 	return (
 		<div className="shrink-0 border-t border-border">
@@ -574,11 +508,6 @@ function Composer({
 	);
 }
 
-/* -------------------------------------------------------------------------- *
- * History
- * -------------------------------------------------------------------------- */
-
-/** "2m", "3h", "4d", then a date. Short, because the column is narrow. */
 function ago(value: Date | string) {
 	const ms = Date.now() - new Date(value).getTime();
 	const minutes = Math.round(ms / 60_000);
@@ -667,11 +596,6 @@ function HistoryPanel({
 	);
 }
 
-/* -------------------------------------------------------------------------- *
- * The drawer
- * -------------------------------------------------------------------------- */
-
-/** cmd+J / ctrl+J opens it from anywhere in the admin. */
 export function useAskShortcut(onOpen: () => void) {
 	useEffect(() => {
 		function onKeyDown(event: KeyboardEvent) {
@@ -684,11 +608,6 @@ export function useAskShortcut(onOpen: () => void) {
 	}, [onOpen]);
 }
 
-/**
- * The state comes from the shell, not from in here: the sheet unmounts its
- * contents when it closes, and a turn that is half way through a lookup
- * should not die because somebody closed the drawer to check the table.
- */
 export function AskDrawer({
 	open,
 	onOpenChange,
@@ -698,13 +617,21 @@ export function AskDrawer({
 	onOpenChange: (open: boolean) => void;
 	ask: ReturnType<typeof useAsk>;
 }) {
-	const { state, conversationId, send, decide, stop, reset, load, remove } =
-		ask;
+	const {
+		state,
+		busy,
+		conversationId,
+		send,
+		decide,
+		stop,
+		reset,
+		load,
+		remove,
+	} = ask;
 	const status = trpc.ai.status.useQuery(undefined, { enabled: open });
 	const [value, setValue] = useState("");
 	const [view, setView] = useState<"chat" | "history">("chat");
 
-	// The list is a detour; closing the drawer ends it.
 	useEffect(() => {
 		if (!open) setView("chat");
 	}, [open]);
@@ -712,9 +639,6 @@ export function AskDrawer({
 	const scrollRef = useRef<HTMLDivElement | null>(null);
 	const stuckRef = useRef(true);
 
-	// Follows the stream only while the reader is at the bottom. Scrolling up
-	// to re-read something is a choice, and a panel that yanks you back down
-	// on every token overrides it.
 	const onScroll = useCallback(() => {
 		const el = scrollRef.current;
 		if (!el) return;
@@ -727,6 +651,7 @@ export function AskDrawer({
 	});
 
 	const submit = () => {
+		if (busy) return;
 		send(value);
 		setValue("");
 		stuckRef.current = true;
@@ -738,7 +663,6 @@ export function AskDrawer({
 			const el = inputRef.current;
 			if (!el) return;
 			el.focus();
-			// Templates carry a gap to fill; put the caret in it.
 			const gap = prompt.indexOf("  ");
 			const at = gap >= 0 ? gap + 1 : prompt.length;
 			el.setSelectionRange(at, at);
@@ -754,14 +678,10 @@ export function AskDrawer({
 				className="max-w-[760px]"
 				aria-describedby={undefined}
 				onOpenAutoFocus={(event) => {
-					// Straight into the field, not onto the close button.
 					event.preventDefault();
 					inputRef.current?.focus();
 				}}
 			>
-				{/* The same header every drawer has. "New" sits beside the close
-				    button, which the sheet places itself, so the two read as one
-				    pair of controls rather than a title with things stuck to it. */}
 				<SheetHeader>
 					<SheetTitle>{view === "history" ? "History" : "Ask AI"}</SheetTitle>
 					<div className="absolute top-6 right-16 flex items-center gap-1">
@@ -862,8 +782,8 @@ export function AskDrawer({
 									<AssistantMessage
 										key={`a${index}`}
 										blocks={blocks}
-										outcomes={state.outcomes}
-										proposals={state.proposals}
+										steps={state.steps}
+										cards={state.cards}
 										streaming={false}
 										onDecide={decide}
 									/>
@@ -873,8 +793,8 @@ export function AskDrawer({
 							{state.streaming && state.draft && state.draft.length > 0 && (
 								<AssistantMessage
 									blocks={state.draft}
-									outcomes={state.outcomes}
-									proposals={state.proposals}
+									steps={state.steps}
+									cards={state.cards}
 									streaming
 									onDecide={decide}
 								/>
@@ -903,6 +823,7 @@ export function AskDrawer({
 						onSend={submit}
 						onStop={stop}
 						streaming={state.streaming}
+						busy={busy}
 						inputRef={inputRef}
 					/>
 				)}

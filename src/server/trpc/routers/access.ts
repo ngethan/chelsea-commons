@@ -1,7 +1,9 @@
+import { violates } from "@/db";
 import { invitedUser, session, user } from "@/db/schema";
+import { emailAddress as email } from "@/lib/email";
 import { DEFAULT_ROLE, ROLES, assignableRoles } from "@/lib/roles";
 import { TRPCError } from "@trpc/server";
-import { asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { logActivity } from "../activity";
 import {
@@ -11,25 +13,9 @@ import {
 	protectedProcedure,
 } from "../init";
 
-const email = z.email("That is not an email address.").trim().toLowerCase();
 const role = z.enum(ROLES);
 
-/**
- * Who can sign in, and as what.
- *
- * The roster is `invited_user`: one live row per address, carrying a role.
- * Reading it is for everybody (the POC picker and the assistant need the
- * names). Inviting is for owners and admins, and an admin can only hand out
- * member or viewer. Changing somebody already on it (their role, their
- * access) is for owners. Two rules keep the house from locking itself out:
- * nobody can revoke their own row, and nobody can change their own role, so
- * the owner doing the editing is still an owner afterwards.
- */
 export const accessRouter = createTRPCRouter({
-	/**
-	 * Everybody with an account, for anything that points at a person in the
-	 * house rather than a contact: the POC picker, the assistant's roster.
-	 */
 	users: protectedProcedure.query(async ({ ctx }) => {
 		return ctx.db
 			.select({
@@ -42,12 +28,6 @@ export const accessRouter = createTRPCRouter({
 			.orderBy(asc(user.name));
 	}),
 
-	/**
-	 * The roster, newest first. `signedInAt` is null for somebody invited
-	 * who has never used the link, which is a state worth being able to see:
-	 * it is the difference between "they cannot get in" and "they have not
-	 * tried".
-	 */
 	list: protectedProcedure.query(async ({ ctx }) => {
 		const rows = await ctx.db
 			.select({
@@ -84,21 +64,34 @@ export const accessRouter = createTRPCRouter({
 				});
 			}
 
-			// Re-inviting somebody withdrawn is ordinary, and the partial unique
-			// index only covers live rows, so clear the old one rather than
-			// leaving two rows for one address.
-			await ctx.db
-				.delete(invitedUser)
-				.where(eq(sql`lower(${invitedUser.email})`, input.email));
-
-			const [row] = await ctx.db
-				.insert(invitedUser)
-				.values({
-					email: input.email,
-					role: input.role,
-					invitedBy: ctx.user.id,
-				})
-				.returning();
+			const [, [row]] = await ctx.db
+				.batch([
+					ctx.db
+						.delete(invitedUser)
+						.where(
+							and(
+								eq(sql`lower(${invitedUser.email})`, input.email),
+								isNotNull(invitedUser.revokedAt),
+							),
+						),
+					ctx.db
+						.insert(invitedUser)
+						.values({
+							email: input.email,
+							role: input.role,
+							invitedBy: ctx.user.id,
+						})
+						.returning(),
+				])
+				.catch((err: unknown) => {
+					if (violates(err, "one_invite_per_email")) {
+						throw new TRPCError({
+							code: "CONFLICT",
+							message: "That address is already on the list.",
+						});
+					}
+					throw err;
+				});
 
 			await logActivity({
 				actorUserId: ctx.user.id,
@@ -111,10 +104,6 @@ export const accessRouter = createTRPCRouter({
 			return row;
 		}),
 
-	/**
-	 * Changes what somebody can do, from their next request. The role is read
-	 * from this row on every call, so there is no session to refresh.
-	 */
 	setRole: ownerProcedure
 		.input(z.object({ id: z.uuid(), role }))
 		.mutation(async ({ ctx, input }) => {
@@ -156,10 +145,6 @@ export const accessRouter = createTRPCRouter({
 			return updated;
 		}),
 
-	/**
-	 * Withdraws access and ends any session that address is holding, so it
-	 * takes effect now rather than whenever the cookie would have expired.
-	 */
 	revoke: ownerProcedure
 		.input(z.object({ id: z.uuid() }))
 		.mutation(async ({ ctx, input }) => {

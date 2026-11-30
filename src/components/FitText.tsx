@@ -1,8 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 
-/** Scales a single line of text so it exactly fills its container's width.
- *  Measures a hidden clone at 10px and derives the real font-size from the
- *  ratio, re-running on resize and after fonts load. */
 export function FitText({
 	children,
 	className,

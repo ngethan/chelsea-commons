@@ -12,9 +12,6 @@ export const Route = createFileRoute("/writing/")({
 			description: DESCRIPTION,
 			path: "/writing",
 		}),
-	// Only public posts, and only their summary fields. Goes through a server
-	// function so no post content reaches the browser bundle; see
-	// src/lib/posts-server.ts.
 	loader: async () => await fetchPublicPosts(),
 	component: BlogIndex,
 });

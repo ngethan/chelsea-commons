@@ -5,11 +5,6 @@ import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { Select as SelectPrimitive } from "radix-ui";
 import type * as React from "react";
 
-/**
- * The trigger is a field, and the list is drawn like one too: square, the
- * field's own border, so it reads as the field opening rather than as a
- * menu arriving from somewhere else.
- */
 function Select({
 	...props
 }: React.ComponentProps<typeof SelectPrimitive.Root>) {

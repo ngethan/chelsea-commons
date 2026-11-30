@@ -5,11 +5,6 @@ import type * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-/**
- * Square by default. A popover here is nearly always a field opening (a
- * select, a combobox, the search-or-filter box), and it should read as the
- * field continuing rather than as a menu arriving from somewhere else.
- */
 function Popover({
 	...props
 }: React.ComponentProps<typeof PopoverPrimitive.Root>) {

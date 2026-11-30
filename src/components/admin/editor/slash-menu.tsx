@@ -15,21 +15,9 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-/**
- * Type `/` on an empty line and pick a block.
- *
- * This is what the assistant was wanted for: "make this a quote", "put a
- * photo here". Deterministic, instant, and it cannot be wrong about where the
- * cursor is.
- *
- * Every row carries the markdown that does the same thing, because the menu
- * is how you learn there is a faster way. The hints are the editor's real
- * input rules, not a second list that drifts from them.
- */
 type Item = {
 	label: string;
 	icon: typeof Type;
-	/** The markdown that does this, shown on the row. */
 	hint?: string;
 	keywords: string;
 	run: (editor: Editor) => void;
@@ -118,14 +106,8 @@ const ITEMS: Item[] = [
 	},
 ];
 
-/** `/` at the start of a block, or after a space, and whatever follows it. */
 const TRIGGER = /(?:^|\s)\/([\w-]*)$/;
 
-/**
- * The thing that scrolls under the editor. Found by walking up rather than
- * named, so this does not have to know that the page is built out of
- * `PageScroll`, and keeps working if it ever is not.
- */
 function scrollParent(node: HTMLElement | null): HTMLElement | null {
 	let el = node?.parentElement ?? null;
 	while (el) {
@@ -141,17 +123,18 @@ function scrollParent(node: HTMLElement | null): HTMLElement | null {
 	return null;
 }
 
-/**
- * The menu's box. Fixed rather than grown to fit, so the list scrolls instead
- * of running off the bottom of a long document, and so its height is known
- * before it is painted: the decision to open upwards has to be made in the
- * same frame, or the menu appears in the wrong place and then jumps.
- */
 const MAX_HEIGHT = 288;
 const ROW = 30;
 const PADDING = 8;
 const GAP = 6;
 const WIDTH = 280;
+
+function itemsFor(query: string) {
+	const needle = query.toLowerCase();
+	return ITEMS.filter((item) =>
+		`${item.label} ${item.keywords}`.toLowerCase().includes(needle),
+	);
+}
 
 export function SlashMenu({ editor }: { editor: Editor }) {
 	const [state, setState] = useState<{
@@ -163,16 +146,8 @@ export function SlashMenu({ editor }: { editor: Editor }) {
 	} | null>(null);
 	const [active, setActive] = useState(0);
 
-	const items = state
-		? ITEMS.filter((item) =>
-				`${item.label} ${item.keywords}`
-					.toLowerCase()
-					.includes(state.query.toLowerCase()),
-			)
-		: [];
+	const items = state ? itemsFor(state.query) : [];
 
-	// Where the menu opens is decided from the document, not from a keypress:
-	// the caret can also arrive at a slash by clicking, or by undo.
 	useEffect(() => {
 		const update = () => {
 			const { $from, empty } = editor.state.selection;
@@ -188,25 +163,13 @@ export function SlashMenu({ editor }: { editor: Editor }) {
 			if (!match) return setState(null);
 
 			const query = match[1];
-			const showing = ITEMS.filter((item) =>
-				`${item.label} ${item.keywords}`
-					.toLowerCase()
-					.includes(query.toLowerCase()),
-			).length;
+			const showing = itemsFor(query).length;
 			if (showing === 0) return setState(null);
 
 			const height = Math.min(showing * ROW + PADDING, MAX_HEIGHT);
 
-			// Viewport coordinates, used as-is: the menu is positioned `fixed`,
-			// because the editor sits inside the page's scroll container and
-			// anything absolute in there is clipped at its edge. A menu that
-			// opens upward has to be able to cross the page head, and no
-			// z-index escapes an overflow.
 			const coords = editor.view.coordsAtPos($from.pos);
 
-			// Above the caret, bottom edge on the line being typed, so the list
-			// grows away from the text instead of burying what comes next. It
-			// drops below only when there is no room up there.
 			const above = coords.top - height - GAP >= 8;
 
 			setState({
@@ -225,9 +188,6 @@ export function SlashMenu({ editor }: { editor: Editor }) {
 		editor.on("selectionUpdate", update);
 		editor.on("update", update);
 
-		// The page is held still while the menu is open, so scroll should not
-		// fire at all. This is the case where nothing scrollable was found to
-		// hold, plus a window that resizes under an open menu.
 		window.addEventListener("scroll", update, true);
 		window.addEventListener("resize", update);
 
@@ -239,14 +199,6 @@ export function SlashMenu({ editor }: { editor: Editor }) {
 		};
 	}, [editor]);
 
-	/**
-	 * Keys are taken on the document, in the capture phase, because ProseMirror
-	 * listens on the editor's own node: a listener added there runs after its,
-	 * and by then Enter has already split the block. Capturing on an ancestor
-	 * is the only place that reliably runs first.
-	 *
-	 * The caret stays in the text throughout, so what is typed keeps filtering.
-	 */
 	const chosen = useRef<(item: Item) => void>(() => {});
 	chosen.current = choose;
 	const open = Boolean(state) && items.length > 0;
@@ -285,17 +237,6 @@ export function SlashMenu({ editor }: { editor: Editor }) {
 		return () => document.removeEventListener("keydown", onKey, true);
 	}, [open]);
 
-	/**
-	 * The page holds still while the menu is open.
-	 *
-	 * The menu is positioned `fixed` against the caret, so a page that scrolls
-	 * underneath it slides the text away from the list that belongs to it. The
-	 * list itself still scrolls: it is its own overflow, and `overscroll-contain`
-	 * stops that reaching the page when it hits either end.
-	 *
-	 * The scrollbar's width is handed back as padding, so locking does not
-	 * shift the column sideways on a platform that reserves space for one.
-	 */
 	useEffect(() => {
 		if (!open) return;
 
@@ -336,9 +277,6 @@ export function SlashMenu({ editor }: { editor: Editor }) {
 				"fade-in-0 zoom-in-95 animate-in duration-100",
 				state.above ? "slide-in-from-bottom-1" : "slide-in-from-top-1",
 			)}
-			// The height is set, not left to the content, so that opening above
-			// puts the bottom edge exactly on the caret: a box measured one way
-			// and positioned another lands wherever the difference falls.
 			style={{ top: state.top, left: state.left, height: state.height }}
 		>
 			{items.map((item, i) => (

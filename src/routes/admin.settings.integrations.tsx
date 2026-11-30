@@ -8,8 +8,8 @@ import {
 	Tinted,
 } from "@/components/admin/primitives";
 import { RowMenu } from "@/components/admin/row-menu";
+import { useSearchState } from "@/components/admin/search-state";
 import { SettingsHead } from "@/components/admin/settings-head";
-import { useDrawerParam } from "@/components/admin/use-drawer-param";
 import { ConfirmButton } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,6 +29,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
+import { formatDate } from "@/lib/format";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { AppRouter } from "@/server/trpc/root";
@@ -39,11 +40,6 @@ import { Plug, Unplug } from "lucide-react";
 import { useEffect } from "react";
 import { z } from "zod";
 
-/**
- * Each person's own Google grants. Connecting leaves the app for Google's
- * consent screen (`/api/integrations/<provider>/start`) and comes back here
- * with `connected` or `error` in the URL, which is toasted once and cleared.
- */
 export const Route = createFileRoute("/admin/settings/integrations")({
 	head: () => ({ meta: [{ title: "Admin | Settings" }] }),
 	validateSearch: z.object({
@@ -58,13 +54,8 @@ type Row = inferRouterOutputs<AppRouter>["integrations"]["list"][number];
 
 const LOGO = { gmail: "/integrations/gmail.svg" } as const;
 
-/** The one control column: 160px, its content centred, the gutter overridden. */
 const ACTION_COL = "w-40 px-0! text-center";
 
-/**
- * The product's own mark in a circle, at the sizes a face takes in the same
- * places (`PersonAvatar` md beside a two-line row, xl in a drawer head).
- */
 function Logo({ row, size }: { row: Row; size: "md" | "xl" }) {
 	return (
 		<span
@@ -93,20 +84,12 @@ function connect(provider: string) {
 	window.location.assign(`/api/integrations/${provider}/start`);
 }
 
-const day = (value: Date | string) =>
-	new Date(value).toLocaleDateString("en-US", {
-		month: "short",
-		day: "numeric",
-		year: "numeric",
-	});
-
 function State({ row }: { row: Row }) {
 	if (!row.connectedAt) return <Tinted tone="neutral">Not connected</Tinted>;
 	if (row.stale) return <Tinted tone="warning">Reconnect</Tinted>;
 	return <Tinted tone="success">Connected</Tinted>;
 }
 
-/** Disconnect, shared by the row, the row menu and the drawer. */
 function useDisconnect(onDone?: () => void) {
 	const utils = trpc.useUtils();
 	return trpc.integrations.disconnect.useMutation({
@@ -115,7 +98,6 @@ function useDisconnect(onDone?: () => void) {
 			toast.success("Disconnected.");
 			onDone?.();
 		},
-		onError: (err) => toast.error(err.message),
 	});
 }
 
@@ -127,9 +109,10 @@ const disconnectCopy = (label: string) => ({
 });
 
 function IntegrationsPage() {
-	const { connected, error } = Route.useSearch();
+	const search = Route.useSearch();
+	const { connected, error } = search;
 	const navigate = useNavigate();
-	const sheet = useDrawerParam("sheet");
+	const sheet = useSearchState(search).drawer("sheet");
 	const list = trpc.integrations.list.useQuery();
 	const rows = list.data ?? [];
 	const live = rows.filter((row) => row.connectedAt && !row.stale);
@@ -142,7 +125,6 @@ function IntegrationsPage() {
 			toast.success(`${label ?? "Integration"} connected.`);
 		}
 		if (error) toast.error(messageFor(error));
-		// Clear it, so a refresh does not re-announce a result from earlier.
 		navigate({ to: ".", search: {}, replace: true });
 	}, [connected, error, rows, navigate]);
 
@@ -155,7 +137,6 @@ function IntegrationsPage() {
 					<TableHeader>
 						<TableRow>
 							<TableHead>Integration</TableHead>
-							{/* Fixed and centred: a control, not text, so no grip and no gutter. */}
 							<TableHead className={ACTION_COL}>Action</TableHead>
 						</TableRow>
 					</TableHeader>
@@ -244,11 +225,6 @@ function IntegrationsPage() {
 	);
 }
 
-/**
- * One integration: which account granted, what it may read, and since
- * when. Nothing here is typed, so the footer is the whole of what can
- * happen to it: connect again, or take it away.
- */
 function IntegrationSheet({
 	row,
 	onClose,
@@ -306,7 +282,7 @@ function IntegrationSheet({
 											Connected
 										</TableCell>
 										<TableCell className="tabular-nums">
-											{row.connectedAt ? day(row.connectedAt) : "Never"}
+											{row.connectedAt ? formatDate(row.connectedAt) : "Never"}
 										</TableCell>
 									</TableRow>
 								</TableBody>

@@ -1,10 +1,26 @@
+import type { Answer, ApplicationStage } from "@/lib/application";
+import type {
+	CampaignStatus,
+	RecipientFilter,
+	RecipientStatus,
+} from "@/lib/campaign";
+import type { ExperienceKind } from "@/lib/experience";
+import type { LinkedInOutcome, TregResponse } from "@/lib/linkedin-profile";
+import type { LogoStyle, OrganizationKind } from "@/lib/organization-kind";
+import type { PostDoc } from "@/lib/post-doc";
 import type { PostKind, PostStatus, PostVisibility } from "@/lib/post-state";
 import type { Role } from "@/lib/roles";
+import type { Segment } from "@/lib/segment";
+import type { ContactStatus } from "@/lib/status";
+import type { Outgoing } from "@/server/resend";
 import { relations, sql } from "drizzle-orm";
 import {
 	bigserial,
 	boolean,
+	check,
+	doublePrecision,
 	index,
+	integer,
 	jsonb,
 	pgTable,
 	text,
@@ -14,27 +30,11 @@ import {
 	vector,
 } from "drizzle-orm/pg-core";
 
-/**
- * Semantic search. Every searchable table carries the same pair: the vector,
- * and the exact text it was computed from. The text is what makes reindexing
- * cheap: a row whose document has not changed is skipped without a call to
- * the embedding API, and a row that has is visibly stale rather than silently
- * wrong. 1536 is `text-embedding-3-small`'s width; see `src/server/search`.
- */
 export const EMBEDDING_DIMENSIONS = 1536;
 const embeddingColumns = {
 	embedding: vector("embedding", { dimensions: EMBEDDING_DIMENSIONS }),
 	embeddingText: text("embedding_text"),
 };
-
-/* -------------------------------------------------------------------------- *
- * Better Auth
- *
- * Property keys are Better Auth's own field names and are not ours to rename:
- * the Drizzle adapter resolves `schema[model][fieldName]`, so `emailVerified`
- * has to be spelled that way here even though the column underneath is
- * snake_case. Only the column names in the string arguments are a choice.
- * -------------------------------------------------------------------------- */
 
 export const user = pgTable("user", {
 	id: text("id").primaryKey(),
@@ -114,19 +114,6 @@ export const verification = pgTable("verification", {
 		.defaultNow(),
 });
 
-/* -------------------------------------------------------------------------- *
- * Access
- * -------------------------------------------------------------------------- */
-
-/**
- * The roster. Signing in with Google succeeds only if a live row here matches
- * the address, so this table is the whole of "signups are disabled".
- *
- * Deliberately not Better Auth's `user` table: that one is the library's to
- * shape, and pre-writing rows into it would mean inventing a placeholder name
- * that shows in the UI until the person first signs in. Keeping the roster
- * separate also makes "invited but never signed in" a state we can render.
- */
 export const invitedUser = pgTable(
 	"invited_user",
 	{
@@ -135,46 +122,32 @@ export const invitedUser = pgTable(
 		invitedBy: text("invited_by").references(() => user.id, {
 			onDelete: "set null",
 		}),
-		/**
-		 * One of `ROLES` in `src/lib/roles.ts`. It lives on the invite rather
-		 * than the user because the invite exists first, and because it is
-		 * the row an admin edits: the user row belongs to Better Auth.
-		 */
 		role: text("role").$type<Role>().notNull().default("member"),
 		createdAt: timestamp("created_at", { withTimezone: true })
 			.notNull()
 			.defaultNow(),
-		/** Withdrawn. A timestamp rather than a delete, so the log still reads. */
 		revokedAt: timestamp("revoked_at", { withTimezone: true }),
 	},
 	(t) => [
-		/**
-		 * Case-insensitive, and only over live rows: withdrawing an invite and
-		 * later sending a new one to the same address has to be allowed, and a
-		 * plain unique index would refuse it forever.
-		 */
 		uniqueIndex("one_invite_per_email")
 			.on(sql`lower(${t.email})`)
 			.where(sql`${t.revokedAt} is null`),
 	],
 );
 
-/* -------------------------------------------------------------------------- *
- * CRM
- * -------------------------------------------------------------------------- */
-
 export const organization = pgTable(
 	"organization",
 	{
 		id: uuid("id").primaryKey().defaultRandom(),
 		name: text("name").notNull(),
-		/**
-		 * Earns its place beyond display: pasting a block of addresses matches
-		 * `@example.com` against this and suggests the organization, instead of
-		 * setting it by hand on fourteen rows.
-		 */
 		domain: text("domain"),
 		notes: text("notes"),
+		kind: text("kind").$type<OrganizationKind>().notNull().default("company"),
+		aliases: text("aliases").array().notNull().default([]),
+		logoUrl: text("logo_url"),
+		logoStyle: text("logo_style").$type<LogoStyle>(),
+		logoOriginalUrl: text("logo_original_url"),
+		linkedinUrl: text("linkedin_url"),
 		createdAt: timestamp("created_at", { withTimezone: true })
 			.notNull()
 			.defaultNow(),
@@ -184,6 +157,12 @@ export const organization = pgTable(
 		...embeddingColumns,
 	},
 	(t) => [
+		index("organization_kind_idx").on(t.kind),
+		index("organization_linkedin_idx").on(t.linkedinUrl),
+		check(
+			"organization_logo_together",
+			sql`(${t.logoUrl} is null) = (${t.logoStyle} is null) and (${t.logoUrl} is null) = (${t.logoOriginalUrl} is null)`,
+		),
 		index("organization_embedding_idx").using(
 			"hnsw",
 			t.embedding.op("vector_cosine_ops"),
@@ -196,33 +175,32 @@ export const contact = pgTable(
 	{
 		id: uuid("id").primaryKey().defaultRandom(),
 		name: text("name"),
-		/**
-		 * Optional: half the people worth remembering were met at a dinner and
-		 * never wrote down an address. A row needs a name or an email, which
-		 * the router enforces; the database only insists that an address, when
-		 * there is one, is held by one live contact.
-		 */
 		email: text("email"),
-		/** Their role, when it is worth more than the organization: "Principal". */
 		title: text("title"),
-		/**
-		 * Old work addresses. No uniqueness and no primary flag: these exist so
-		 * a paste-import can recognise somebody already on the list, not so a
-		 * message can be addressed to one of them.
-		 */
 		alternateEmails: text("alternate_emails").array().notNull().default([]),
 		phone: text("phone"),
+		phoneUnverified: text("phone_unverified"),
 		organizationId: uuid("organization_id").references(() => organization.id, {
 			onDelete: "set null",
 		}),
-		/** Pipeline position only. What somebody *is* lives in `tags`. */
-		status: text("status").notNull().default("prospect"),
+		company: text("company"),
+		status: text("status").$type<ContactStatus>().notNull().default("prospect"),
+		segment: text("segment").$type<Segment>().notNull().default("network"),
+		university: text("university"),
+		universityId: uuid("university_id").references(() => organization.id, {
+			onDelete: "set null",
+		}),
+		linkedinUrl: text("linkedin_url"),
+		image: text("image"),
+		linkedinCheckedAt: timestamp("linkedin_checked_at", { withTimezone: true }),
+		linkedinOutcome: text("linkedin_outcome").$type<LinkedInOutcome>(),
+		unsubscribeToken: text("unsubscribe_token")
+			.notNull()
+			.default(
+				sql`replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')`,
+			),
+		unsubscribedAt: timestamp("unsubscribed_at", { withTimezone: true }),
 		tags: text("tags").array().notNull().default([]),
-		/**
-		 * Who in the house holds the relationship. Names, and more than one,
-		 * because "Will's podcast guest whom Sachin then pitched" is two people
-		 * and neither of them is a user of this admin.
-		 */
 		pocs: text("pocs").array().notNull().default([]),
 		notes: text("notes"),
 		createdAt: timestamp("created_at", { withTimezone: true })
@@ -235,16 +213,27 @@ export const contact = pgTable(
 		...embeddingColumns,
 	},
 	(t) => [
-		/**
-		 * One live contact per address, matched case-insensitively. Partial over
-		 * `deleted_at is null` for the same reason as invites: a soft delete
-		 * must not lock the address out of the list permanently.
-		 */
 		uniqueIndex("one_contact_per_email")
 			.on(sql`lower(${t.email})`)
 			.where(sql`${t.deletedAt} is null`),
 		index("contact_organization_idx").on(t.organizationId),
+		index("contact_university_idx").on(t.universityId),
 		index("contact_status_idx").on(t.status),
+		index("contact_segment_idx").on(t.segment),
+		index("contact_linkedin_idx")
+			.on(t.linkedinUrl)
+			.where(sql`${t.deletedAt} is null`),
+		uniqueIndex("one_contact_per_linkedin")
+			.on(t.linkedinUrl)
+			.where(
+				sql`${t.deletedAt} is null and ${t.linkedinUrl} like 'https://www.linkedin.com/in/%'`,
+			),
+		uniqueIndex("one_unsubscribe_token").on(t.unsubscribeToken),
+		check("contact_phone_e164", sql`${t.phone} ~ '^\\+[1-9][0-9]{6,14}$'`),
+		check(
+			"contact_phone_pair",
+			sql`${t.phone} is null or ${t.phoneUnverified} is null`,
+		),
 		index("contact_embedding_idx").using(
 			"hnsw",
 			t.embedding.op("vector_cosine_ops"),
@@ -252,13 +241,78 @@ export const contact = pgTable(
 	],
 );
 
-/**
- * The tags that exist. A contact's tags are still the names in its `tags`
- * array, which is what every list, filter and embedding reads; this table
- * is the registry behind the picker, so a tag can be made before anybody
- * has it, and renamed or deleted in one place with the arrays following.
- * Names are unique case-insensitively and kept in the spelling first used.
- */
+export const experience = pgTable(
+	"experience",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		contactId: uuid("contact_id")
+			.notNull()
+			.references(() => contact.id, { onDelete: "cascade" }),
+		kind: text("kind").$type<ExperienceKind>().notNull(),
+		organizationId: uuid("organization_id").references(() => organization.id, {
+			onDelete: "set null",
+		}),
+		name: text("name"),
+		title: text("title"),
+		startOn: text("start_on"),
+		endOn: text("end_on"),
+		program: text("program"),
+		cycle: text("cycle"),
+		listed: integer("listed"),
+		createdAt: timestamp("created_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+		updatedAt: timestamp("updated_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+	},
+	(t) => [
+		index("experience_contact_idx").on(t.contactId, t.kind),
+		index("experience_organization_idx").on(t.organizationId),
+		uniqueIndex("one_experience_per_cycle")
+			.on(
+				t.contactId,
+				t.kind,
+				sql`coalesce(${t.organizationId}::text, lower(${t.name}), '')`,
+				sql`lower(coalesce(${t.title}, ''))`,
+				t.program,
+				t.cycle,
+			)
+			.where(sql`${t.cycle} is not null`),
+		check("experience_kind", sql`${t.kind} in ('work', 'education')`),
+		check(
+			"experience_dates",
+			sql`${t.startOn} ~ '^[0-9]{4}(-(0[1-9]|1[0-2]))?$' and ${t.endOn} ~ '^[0-9]{4}(-(0[1-9]|1[0-2]))?$'`,
+		),
+	],
+);
+
+export const profileSnapshot = pgTable(
+	"profile_snapshot",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		contactId: uuid("contact_id")
+			.notNull()
+			.references(() => contact.id, { onDelete: "cascade" }),
+		provider: text("provider").notNull(),
+		url: text("url").notNull(),
+		fetchedAt: timestamp("fetched_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+		checkedAt: timestamp("checked_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+		outcome: text("outcome").$type<LinkedInOutcome>().notNull(),
+		raw: jsonb("raw").$type<TregResponse>().notNull(),
+		contentHash: text("content_hash").notNull(),
+		costUsd: doublePrecision("cost_usd").notNull().default(0),
+		ingestedAt: timestamp("ingested_at", { withTimezone: true }),
+	},
+	(t) => [
+		index("profile_snapshot_contact_idx").on(t.contactId, t.fetchedAt.desc()),
+	],
+);
+
 export const tag = pgTable(
 	"tag",
 	{
@@ -274,13 +328,6 @@ export const tag = pgTable(
 	(t) => [uniqueIndex("one_tag_per_name").on(sql`lower(${t.name})`)],
 );
 
-/**
- * What we did with somebody, when. Written by a person (or proposed by the
- * assistant and applied by a person), never by the system: the system's own
- * record of edits and clicks is `activity`. One row per touchpoint, so
- * "shared the update, asked about a venue" in June and "had a call" in July
- * are two rows rather than one overwritten note.
- */
 export const interaction = pgTable(
 	"interaction",
 	{
@@ -291,7 +338,6 @@ export const interaction = pgTable(
 		occurredAt: timestamp("occurred_at", { withTimezone: true })
 			.notNull()
 			.defaultNow(),
-		/** A short category: "Investor update outreach", "Meeting". Free text. */
 		topic: text("topic"),
 		summary: text("summary").notNull(),
 		createdBy: text("created_by").references(() => user.id, {
@@ -309,12 +355,6 @@ export const interaction = pgTable(
 	],
 );
 
-/**
- * Two contacts somebody looked at and said are not the same person.
- * Duplicate candidates are computed on read (same name, same phone, an
- * address that is another row's alternate), so the only thing worth storing
- * is the decision to stop asking. `a` sorts before `b` so a pair is one row.
- */
 export const duplicateDismissal = pgTable(
 	"duplicate_dismissal",
 	{
@@ -335,57 +375,120 @@ export const duplicateDismissal = pgTable(
 	(t) => [uniqueIndex("one_dismissal_per_pair").on(t.contactA, t.contactB)],
 );
 
-/* -------------------------------------------------------------------------- *
- * Updates and tracked links
- * -------------------------------------------------------------------------- */
+export const application = pgTable(
+	"application",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		contactId: uuid("contact_id")
+			.notNull()
+			.references(() => contact.id, { onDelete: "cascade" }),
+		program: text("program").notNull(),
+		cycle: text("cycle").notNull(),
+		stage: text("stage").$type<ApplicationStage>().notNull().default("applied"),
+		answers: jsonb("answers").$type<Answer[]>().notNull().default([]),
+		submittedAt: timestamp("submitted_at", { withTimezone: true }),
+		createdAt: timestamp("created_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+		updatedAt: timestamp("updated_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+	},
+	(t) => [
+		uniqueIndex("one_application_per_cycle").on(
+			t.contactId,
+			t.program,
+			t.cycle,
+		),
+		index("application_review_idx").on(t.program, t.cycle, t.stage),
+	],
+);
 
-/* -------------------------------------------------------------------------- *
- * Writing
- * -------------------------------------------------------------------------- */
+export const campaign = pgTable("campaign", {
+	id: uuid("id").primaryKey().defaultRandom(),
+	name: text("name").notNull(),
+	subject: text("subject").notNull().default(""),
+	body: text("body").notNull().default(""),
+	filter: jsonb("filter").$type<RecipientFilter>(),
+	status: text("status").$type<CampaignStatus>().notNull().default("draft"),
+	createdBy: text("created_by").references(() => user.id, {
+		onDelete: "set null",
+	}),
+	createdAt: timestamp("created_at", { withTimezone: true })
+		.notNull()
+		.defaultNow(),
+	updatedAt: timestamp("updated_at", { withTimezone: true })
+		.notNull()
+		.defaultNow(),
+	sentAt: timestamp("sent_at", { withTimezone: true }),
+});
 
-/**
- * One piece of writing: a blog post at `/writing/<slug>`, or a letter sent to
- * named people, which is the same row with `kind` set and links minted off it.
- *
- * `doc` is a ProseMirror document, not markdown. The editor and the public
- * renderer both walk that tree, so there is no serialization step between
- * writing something and reading it, and nothing to round-trip through.
- *
- * `status`, `visibility` and `kind` are three questions, not one; the argument
- * for keeping them apart is in `src/lib/post-state.ts`. All three default to
- * the closed answer, the way the frontmatter parser this replaces did: a post
- * nobody has published is not readable, and a post nobody has listed is not
- * listed.
- */
+export const campaignBatch = pgTable(
+	"campaign_batch",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		campaignId: uuid("campaign_id")
+			.notNull()
+			.references(() => campaign.id, { onDelete: "cascade" }),
+		payload: jsonb("payload").$type<Outgoing[]>().notNull(),
+		recipientIds: uuid("recipient_ids").array().notNull(),
+		attempts: integer("attempts").notNull().default(0),
+		attemptedAt: timestamp("attempted_at", { withTimezone: true }),
+		error: text("error"),
+		settledAt: timestamp("settled_at", { withTimezone: true }),
+		createdAt: timestamp("created_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+	},
+	(t) => [index("campaign_batch_open_idx").on(t.campaignId, t.settledAt)],
+);
+
+export const campaignRecipient = pgTable(
+	"campaign_recipient",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		campaignId: uuid("campaign_id")
+			.notNull()
+			.references(() => campaign.id, { onDelete: "cascade" }),
+		contactId: uuid("contact_id")
+			.notNull()
+			.references(() => contact.id, { onDelete: "cascade" }),
+		email: text("email").notNull(),
+		status: text("status").$type<RecipientStatus>().notNull().default("queued"),
+		batchId: uuid("batch_id").references(() => campaignBatch.id, {
+			onDelete: "set null",
+		}),
+		resendId: text("resend_id"),
+		error: text("error"),
+		sentAt: timestamp("sent_at", { withTimezone: true }),
+		createdAt: timestamp("created_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+	},
+	(t) => [
+		uniqueIndex("one_recipient_per_campaign").on(t.campaignId, t.contactId),
+		index("campaign_recipient_status_idx").on(t.campaignId, t.status),
+		index("campaign_recipient_batch_idx").on(t.batchId),
+		index("campaign_recipient_resend_idx").on(t.resendId),
+	],
+);
+
 export const post = pgTable(
 	"post",
 	{
 		id: uuid("id").primaryKey().defaultRandom(),
-		/**
-		 * Follows the title while the post is a draft and freezes on publish.
-		 * It is the URL, and the URL is in somebody's inbox: renaming the post
-		 * later moves the title everywhere and leaves this alone.
-		 */
 		slug: text("slug").notNull().unique(),
 		name: text("name").notNull(),
-		/** The index blurb and the meta description. Falls back to the opening prose. */
 		description: text("description"),
-		/** The small caps line under a letter's title. */
 		subtitle: text("subtitle"),
-		doc: jsonb("doc").notNull(),
+		doc: jsonb("doc").$type<PostDoc>().notNull(),
 		status: text("status").$type<PostStatus>().notNull().default("draft"),
 		visibility: text("visibility")
 			.$type<PostVisibility>()
 			.notNull()
 			.default("private"),
 		kind: text("kind").$type<PostKind>().notNull().default("post"),
-		/** Null while a draft. Editable afterwards, so a date got wrong can be fixed. */
 		publishedAt: timestamp("published_at", { withTimezone: true }),
-		/**
-		 * Overrides the rendered date when set. The letters are dated "Sep 2026"
-		 * as often as "Sep 10, 2026", and which one a post wants is a choice
-		 * about the writing rather than a fact about the timestamp.
-		 */
 		dateLabel: text("date_label"),
 		createdBy: text("created_by").references(() => user.id, {
 			onDelete: "set null",
@@ -403,19 +506,10 @@ export const post = pgTable(
 			"hnsw",
 			t.embedding.op("vector_cosine_ops"),
 		),
-		/** The list orders by this, and `/writing` orders by `published_at`. */
 		index("post_updated_idx").on(t.updatedAt.desc()),
 	],
 );
 
-/**
- * The document as it stood before something hard to undo. Written on publish
- * and nowhere else: autosave is continuous and cheap to lose a second of,
- * publishing is the moment the text stops being yours alone.
- *
- * A handful of rows per post rather than one per keystroke, which is why this
- * can hold the whole document instead of a diff.
- */
 export const postRevision = pgTable(
 	"post_revision",
 	{
@@ -423,7 +517,6 @@ export const postRevision = pgTable(
 		postId: uuid("post_id")
 			.notNull()
 			.references(() => post.id, { onDelete: "cascade" }),
-		/** The name at the time, so a restored revision restores its title too. */
 		name: text("name").notNull(),
 		doc: jsonb("doc").notNull(),
 		createdBy: text("created_by").references(() => user.id, {
@@ -444,11 +537,6 @@ export const link = pgTable(
 		contactId: uuid("contact_id")
 			.notNull()
 			.references(() => contact.id, { onDelete: "cascade" }),
-		/**
-		 * `restrict`, not `cascade`: a post somebody has been sent cannot be
-		 * deleted out from under the clicks it collected. The admin turns the
-		 * refusal into a sentence rather than offering the delete at all.
-		 */
 		postId: uuid("post_id")
 			.notNull()
 			.references(() => post.id, { onDelete: "restrict" }),
@@ -461,11 +549,6 @@ export const link = pgTable(
 		revokedAt: timestamp("revoked_at", { withTimezone: true }),
 	},
 	(t) => [
-		/**
-		 * One ref per person per post. Two refs would split one reader's
-		 * history in half, and the halves look like ordinary numbers, so
-		 * nothing would ever tell you it had happened.
-		 */
 		uniqueIndex("one_link_per_contact_per_post").on(t.contactId, t.postId),
 		index("link_post_idx").on(t.postId),
 	],
@@ -488,30 +571,6 @@ export const linkEvent = pgTable(
 	(t) => [index("link_event_ref_idx").on(t.ref, t.createdAt.desc())],
 );
 
-/* -------------------------------------------------------------------------- *
- * Activity
- * -------------------------------------------------------------------------- */
-
-/**
- * Who changed what, when. Written explicitly by the mutations that change
- * something, rather than diffed automatically underneath Drizzle: a generic
- * differ produces `updated_at changed from X to Y` and you spend the rest of
- * the project filtering its own noise back out.
- *
- * `entityId` is text rather than a uuid so one table covers every entity
- * without a column per foreign key, and rows survive their subject.
- */
-/**
- * A Google grant somebody in the house made for one integration, kept apart
- * from Better Auth's `account` row on purpose. Signing in with Google
- * rewrites that row's tokens and scope every time, so a mailbox grant held
- * there would be overwritten by the next sign-in. This row is written only
- * by the integration's own callback, and read only by its sync.
- *
- * `scopes` is what Google actually granted, which is compared with what the
- * integration asks for today: widen the list in `src/server/integrations`
- * and every existing row shows as needing a reconnect.
- */
 export const integration = pgTable(
 	"integration",
 	{
@@ -519,9 +578,7 @@ export const integration = pgTable(
 		userId: text("user_id")
 			.notNull()
 			.references(() => user.id, { onDelete: "cascade" }),
-		/** `gmail` today; see `INTEGRATIONS`. */
 		provider: text("provider").notNull(),
-		/** The address of the account that granted, which need not be the sign-in address. */
 		email: text("email").notNull(),
 		scopes: text("scopes").array().notNull().default([]),
 		refreshToken: text("refresh_token").notNull(),
@@ -565,22 +622,6 @@ export const activity = pgTable(
 	],
 );
 
-/* -------------------------------------------------------------------------- *
- * Ask AI
- * -------------------------------------------------------------------------- */
-
-/**
- * One conversation with the assistant, kept so it can be reopened later.
- *
- * `state` is the browser's whole picture in one document: the transcript in
- * the API's own message shape, what each tool call returned, and each
- * proposal with what the person did about it. One column rather than a
- * table per part because it is only ever read and written whole, by one
- * person, and the shape belongs to the client code that renders it.
- *
- * Scoped to the person who had it: a conversation is a train of thought,
- * not a record, and somebody else's half-finished paste is noise.
- */
 export const aiConversation = pgTable(
 	"ai_conversation",
 	{
@@ -588,7 +629,6 @@ export const aiConversation = pgTable(
 		userId: text("user_id")
 			.notNull()
 			.references(() => user.id, { onDelete: "cascade" }),
-		/** The first thing the person said, cut short. */
 		title: text("title").notNull(),
 		state: jsonb("state").notNull(),
 		createdAt: timestamp("created_at", { withTimezone: true })
@@ -601,22 +641,65 @@ export const aiConversation = pgTable(
 	(t) => [index("ai_conversation_user_idx").on(t.userId, t.updatedAt.desc())],
 );
 
-/* -------------------------------------------------------------------------- *
- * Relations
- * -------------------------------------------------------------------------- */
-
 export const organizationRelations = relations(organization, ({ many }) => ({
-	contacts: many(contact),
+	contacts: many(contact, { relationName: "organization" }),
+	students: many(contact, { relationName: "university" }),
 }));
 
 export const contactRelations = relations(contact, ({ one, many }) => ({
 	organization: one(organization, {
 		fields: [contact.organizationId],
 		references: [organization.id],
+		relationName: "organization",
+	}),
+	university: one(organization, {
+		fields: [contact.universityId],
+		references: [organization.id],
+		relationName: "university",
 	}),
 	links: many(link),
 	interactions: many(interaction),
+	applications: many(application),
+	campaigns: many(campaignRecipient),
+	experiences: many(experience),
 }));
+
+export const experienceRelations = relations(experience, ({ one }) => ({
+	contact: one(contact, {
+		fields: [experience.contactId],
+		references: [contact.id],
+	}),
+	organization: one(organization, {
+		fields: [experience.organizationId],
+		references: [organization.id],
+	}),
+}));
+
+export const applicationRelations = relations(application, ({ one }) => ({
+	contact: one(contact, {
+		fields: [application.contactId],
+		references: [contact.id],
+	}),
+}));
+
+export const campaignRelations = relations(campaign, ({ many }) => ({
+	recipients: many(campaignRecipient),
+	batches: many(campaignBatch),
+}));
+
+export const campaignRecipientRelations = relations(
+	campaignRecipient,
+	({ one }) => ({
+		campaign: one(campaign, {
+			fields: [campaignRecipient.campaignId],
+			references: [campaign.id],
+		}),
+		contact: one(contact, {
+			fields: [campaignRecipient.contactId],
+			references: [contact.id],
+		}),
+	}),
+);
 
 export const interactionRelations = relations(interaction, ({ one }) => ({
 	contact: one(contact, {

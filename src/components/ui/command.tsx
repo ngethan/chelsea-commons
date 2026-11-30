@@ -8,12 +8,6 @@ import * as React from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
-/**
- * The palette. Sized here, on the components, rather than by the block of
- * `[&_[cmdk-*]]` overrides shadcn ships on the dialog: those re-size the
- * palette from the outside at marketing-page proportions, and fought every
- * size set on the pieces themselves.
- */
 const Command = React.forwardRef<
 	React.ElementRef<typeof CommandPrimitive>,
 	React.ComponentPropsWithoutRef<typeof CommandPrimitive>
@@ -29,13 +23,6 @@ const Command = React.forwardRef<
 ));
 Command.displayName = CommandPrimitive.displayName;
 
-/**
- * `shouldFilter`, `filter` and `loop` belong to the `Command` inside, not to
- * the `Dialog` the rest of the props go to. Passed at the top level they
- * would be forwarded to Radix and dropped on the floor, which leaves cmdk's
- * fuzzy default running underneath a server search that already did the
- * work, hiding half of its results.
- */
 const CommandDialog = ({
 	children,
 	className,
@@ -53,8 +40,6 @@ const CommandDialog = ({
 		<Dialog {...props}>
 			<DialogContent
 				showCloseButton={false}
-				// High on the screen, like a spotlight, and wider than a dialog: a
-				// row here carries a name, an address and a status side by side.
 				className={cn(
 					"top-[14vh] translate-y-0 gap-0 overflow-hidden rounded-lg border-border bg-popover p-0 sm:max-w-[640px]",
 					className,
@@ -76,7 +61,6 @@ const CommandDialog = ({
 const CommandInput = React.forwardRef<
 	React.ElementRef<typeof CommandPrimitive.Input>,
 	React.ComponentPropsWithoutRef<typeof CommandPrimitive.Input> & {
-		/** Swaps the glass for a spinner while a request is out. */
 		loading?: boolean;
 	}
 >(({ className, loading, ...props }, ref) => (
@@ -165,8 +149,6 @@ const CommandItem = React.forwardRef<
 	<CommandPrimitive.Item
 		ref={ref}
 		className={cn(
-			// Square inside a field's popover (a select, a combobox), rounded
-			// like a rail row inside the palette, which is a menu, not a field.
 			"relative flex cursor-pointer select-none items-center gap-2.5 rounded-none px-2.5 py-2 text-[13px] outline-none [[data-palette]_&]:rounded-md",
 			"data-[selected=true]:bg-hover-accent data-[selected=true]:text-foreground",
 			"data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
@@ -194,7 +176,6 @@ const CommandShortcut = ({
 };
 CommandShortcut.displayName = "CommandShortcut";
 
-/** The strip under the list: key hints on the left, whatever else on the right. */
 function CommandFooter({ className, ...props }: React.ComponentProps<"div">) {
 	return (
 		<div

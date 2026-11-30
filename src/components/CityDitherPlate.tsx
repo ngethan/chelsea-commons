@@ -1,32 +1,14 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { ShaderBoundary } from "./shader-boundary";
 
-// WebGL canvas — must never evaluate during prerender, so the module is
-// loaded lazily and only after the client has mounted.
 const ImageDithering = lazy(() =>
 	import("@paper-design/shaders-react").then((m) => ({
 		default: m.ImageDithering,
 	})),
 );
 
-/**
- * Ink stands in for the pure black of the shader playground's defaults, since
- * the site never uses it. With `originalColors` on, the shader samples the
- * photograph itself and the front/highlight pair goes unused, so only the
- * backdrop is worth naming.
- */
 export const DITHER_BACK = "#2b2b2b";
 
-/**
- * Decoded photographs, held for the life of the page.
- *
- * The retention is the point. Preloading with a bare `new Image()` keeps
- * nothing alive, so the browser is free to collect it the moment the function
- * returns, and a phone under memory pressure does exactly that: by the time
- * you scrolled to a city its photograph had to be fetched and decoded all over
- * again, and the plate sat empty while it did. Holding the promise here keeps
- * the element reachable, so each photograph is fetched and decoded once.
- */
 const decodedImages = new Map<string, Promise<HTMLImageElement>>();
 
 export function loadCityImage(src: string): Promise<HTMLImageElement> {
@@ -36,8 +18,6 @@ export function loadCityImage(src: string): Promise<HTMLImageElement> {
 	const pending = new Promise<HTMLImageElement>((resolve) => {
 		const img = new Image();
 		img.decoding = "async";
-		// Resolve on any terminal outcome. A failed decode still resolves, so a
-		// broken photograph can never wedge the crossfade that waits on this.
 		const done = () => resolve(img);
 		img.addEventListener("load", done, { once: true });
 		img.addEventListener("error", done, { once: true });
@@ -49,11 +29,6 @@ export function loadCityImage(src: string): Promise<HTMLImageElement> {
 	return pending;
 }
 
-/**
- * One city photograph, dithered. The fallback (no WebGL, or the shader module
- * failing to load) is the photo under a filter that lands in roughly the same
- * two-tone place, so the plate never renders as a hole in the page.
- */
 export function CityDitherPlate({
 	image,
 	alt,
@@ -64,7 +39,6 @@ export function CityDitherPlate({
 	image: string;
 	alt: string;
 	className?: string;
-	/** Where the subject sits in the photograph, 0 to 1 from the left/top. */
 	focusX?: number;
 	focusY?: number;
 }) {
@@ -72,8 +46,6 @@ export function CityDitherPlate({
 	const [box, setBox] = useState<{ w: number; h: number } | null>(null);
 	const boxRef = useRef<HTMLDivElement>(null);
 
-	// Hand the shader a decoded element rather than a URL, so it uploads the
-	// texture straight from memory instead of starting its own fetch.
 	useEffect(() => {
 		let cancelled = false;
 		loadCityImage(image).then((img) => {
@@ -94,18 +66,6 @@ export function CityDitherPlate({
 		return () => observer.disconnect();
 	}, []);
 
-	/**
-	 * `fit: cover` crops whichever axis has spare image, and it crops around the
-	 * middle, which throws the subject away: on a portrait phone the Golden Gate
-	 * tower and One World Trade both fell outside the visible slice. Pan the
-	 * crop onto the subject instead.
-	 *
-	 * The shader adds `vec2(-offsetX, offsetY)` to a centred UV that is later
-	 * shifted by .5 (and flipped in Y), so the middle of the visible window sits
-	 * at `0.5 - offset` in texture space, hence `offset = 0.5 - focus`. Only the
-	 * cropped axis is panned, and the focus is clamped to half the visible
-	 * fraction so the crop can never run off the edge of the picture.
-	 */
 	const offset = useMemo(() => {
 		const w = element?.naturalWidth ?? 0;
 		const h = element?.naturalHeight ?? 0;
@@ -124,9 +84,6 @@ export function CityDitherPlate({
 		return { x: 0, y: 0.5 - centre(focusY, imageAspect / boxAspect) };
 	}, [element, box, focusX, focusY]);
 
-	// Only for an actual shader failure (no WebGL, module won't load). Pointedly
-	// not the loading state: showing the raw photograph and then swapping it for
-	// the dithered one is a worse flash than a beat of empty ink.
 	const fallback = (
 		<img
 			src={image}
@@ -144,13 +101,10 @@ export function CityDitherPlate({
 			{element ? (
 				<ShaderBoundary fallback={fallback}>
 					<Suspense fallback={null}>
-						{/* Fades in on mount, which is after the lazy module resolves,
-						    covering the shader's first paint. */}
 						<div className="absolute inset-0 animate-in fade-in duration-500">
 							<ImageDithering
 								image={element}
 								colorBack={DITHER_BACK}
-								// The photograph keeps its own colors.
 								originalColors={true}
 								inverted={false}
 								type="random"
@@ -160,8 +114,6 @@ export function CityDitherPlate({
 								fit="cover"
 								offsetX={offset.x}
 								offsetY={offset.y}
-								// Static grain: the dither pattern shouldn't shimmer while
-								// you read the city name.
 								speed={0}
 								minPixelRatio={1}
 								maxPixelCount={1920 * 1080}

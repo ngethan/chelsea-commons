@@ -6,15 +6,6 @@ import { upload } from "@vercel/blob/client";
 import { ImagePlus, Trash2, X } from "lucide-react";
 import { useRef, useState } from "react";
 
-/**
- * Straight from the browser to Blob, with `/api/upload` only saying whether
- * this person may and on what terms. A serverless function's request body is
- * capped at 4.5MB, so sending the bytes through one would refuse most photos
- * taken on a phone.
- *
- * `multipart` past 5MB: the file goes up in parts, in parallel, and a part
- * that fails is retried rather than the whole upload starting again.
- */
 async function send(file: File): Promise<string> {
 	const blob = await upload(`writing/${file.name}`, file, {
 		access: "public",
@@ -24,13 +15,6 @@ async function send(file: File): Promise<string> {
 	return blob.url;
 }
 
-/**
- * The grid, editable in place.
- *
- * It renders the same columns the reader gets (`photoColumns`), so arranging
- * four photos here is arranging them there. The alt field sits under each one
- * rather than behind a dialog: an alt nobody can see is an alt nobody writes.
- */
 export function PhotosView({
 	node,
 	updateAttributes,

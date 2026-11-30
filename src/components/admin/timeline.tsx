@@ -1,11 +1,6 @@
 import { cn } from "@/lib/utils";
 import type * as React from "react";
 
-/**
- * The rail is drawn by the items rather than by the container: each row owns
- * the segment of line above its own marker, so the line stops exactly at the
- * last marker instead of running past it.
- */
 export function Timeline({ className, children }: React.ComponentProps<"ol">) {
 	return <ol className={cn("relative", className)}>{children}</ol>;
 }
@@ -19,7 +14,6 @@ export function TimelineItem({
 }: {
 	title: React.ReactNode;
 	at?: string;
-	/** Dimmed rather than hidden: a scanner's hit is evidence, not a click. */
 	muted?: boolean;
 	last?: boolean;
 	children?: React.ReactNode;

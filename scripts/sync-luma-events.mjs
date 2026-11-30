@@ -1,13 +1,4 @@
 #!/usr/bin/env node
-/**
- * Sync Chelsea Commons events from the Luma calendar API into
- * src/data/luma-events.generated.json.
- *
- * Runs server-side only (build time). The browser never talks to api.luma.com.
- * When the calendar API refuses (it rate-limits with 429s), falls back to the
- * calendar's public iCal feed for the event list and each event's public page
- * for details.
- */
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -15,9 +6,15 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
-const OUTPUT_PATH = path.join(ROOT, "src", "data", "luma-events.generated.json");
+const OUTPUT_PATH = path.join(
+	ROOT,
+	"src",
+	"data",
+	"luma-events.generated.json",
+);
 
-const CALENDAR_API_ID = process.env.LUMA_CALENDAR_API_ID || "cal-Ab7IiaASyPX2MKb";
+const CALENDAR_API_ID =
+	process.env.LUMA_CALENDAR_API_ID || "cal-Ab7IiaASyPX2MKb";
 const API_BASE = "https://api.luma.com";
 const PAGINATION_LIMIT = 50;
 const DETAIL_CONCURRENCY = 4;
@@ -31,16 +28,18 @@ const LUMA_HEADERS = {
 async function lumaFetch(pathname, params) {
 	const url = new URL(pathname, API_BASE);
 	for (const [k, v] of Object.entries(params)) {
-		if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, String(v));
+		if (v !== undefined && v !== null && v !== "")
+			url.searchParams.set(k, String(v));
 	}
 	const res = await fetch(url, { headers: LUMA_HEADERS });
 	if (!res.ok) {
-		throw new Error(`Luma API ${url.pathname} returned ${res.status} ${res.statusText}`);
+		throw new Error(
+			`Luma API ${url.pathname} returned ${res.status} ${res.statusText}`,
+		);
 	}
 	return res.json();
 }
 
-/** Fetch all calendar entries for a given period, following cursor pagination. */
 async function fetchAllEntries(period) {
 	const entries = [];
 	let cursor;
@@ -62,7 +61,6 @@ async function fetchAllEntries(period) {
 	return entries;
 }
 
-/** Convert Luma's ProseMirror-like description_mirror JSON to plain text. */
 function descriptionMirrorToText(node) {
 	if (!node || typeof node !== "object") return "";
 	if (node.type === "text") return node.text ?? "";
@@ -72,12 +70,13 @@ function descriptionMirrorToText(node) {
 	if (node.type === "doc") {
 		return childText.filter((t) => t.trim().length > 0).join("\n\n");
 	}
-	// Paragraph-like blocks: return inline-joined content; doc joins blocks.
 	return childText.join("");
 }
 
 function extractDescription(mirror) {
-	const text = descriptionMirrorToText(mirror).replace(/\n{3,}/g, "\n\n").trim();
+	const text = descriptionMirrorToText(mirror)
+		.replace(/\n{3,}/g, "\n\n")
+		.trim();
 	return text.length > 0 ? text : undefined;
 }
 
@@ -103,12 +102,13 @@ function getFormatters(timezone) {
 }
 
 function formatDate(iso, timezone) {
-	return getFormatters(timezone).date.format(new Date(iso)); // en-CA -> YYYY-MM-DD
+	return getFormatters(timezone).date.format(new Date(iso));
 }
 
 function formatTime(iso, timezone) {
-	// Normalize narrow no-break spaces some ICU versions emit before AM/PM.
-	return getFormatters(timezone).time.format(new Date(iso)).replace(/[\u202f\u00a0]/g, " ");
+	return getFormatters(timezone)
+		.time.format(new Date(iso))
+		.replace(/[\u202f\u00a0]/g, " ");
 }
 
 function normalizeLocation(geo) {
@@ -153,7 +153,6 @@ function normalizeEntry(entry, status) {
 	};
 }
 
-/** Run tasks with limited concurrency. */
 async function mapWithConcurrency(items, limit, fn) {
 	const results = new Array(items.length);
 	let nextIndex = 0;
@@ -164,48 +163,64 @@ async function mapWithConcurrency(items, limit, fn) {
 			results[i] = await fn(items[i], i);
 		}
 	}
-	await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+	await Promise.all(
+		Array.from({ length: Math.min(limit, items.length) }, worker),
+	);
 	return results;
 }
 
 async function attachDescriptions(events) {
 	await mapWithConcurrency(events, DETAIL_CONCURRENCY, async (event) => {
 		try {
-			const data = await lumaFetch("/event/get", { event_api_id: event.lumaEventApiId });
+			const data = await lumaFetch("/event/get", {
+				event_api_id: event.lumaEventApiId,
+			});
 			const description = extractDescription(data?.description_mirror);
 			if (description) event.description = description;
 		} catch (err) {
-			console.warn(`warn: failed to fetch details for ${event.lumaEventApiId}: ${err.message}`);
+			console.warn(
+				`warn: failed to fetch details for ${event.lumaEventApiId}: ${err.message}`,
+			);
 		}
 	});
 }
 
-/** Each iCal VEVENT's luma.com slug and end time. */
 function parseIcs(ics) {
 	const unfolded = ics.replace(/\r?\n[ \t]/g, "");
 	return unfolded
 		.split("BEGIN:VEVENT")
 		.slice(1)
 		.map((block) => {
-			const slug = block.match(/information at: https:\/\/luma\.com\/([\w-]+)/)?.[1];
+			const slug = block.match(
+				/information at: https:\/\/luma\.com\/([\w-]+)/,
+			)?.[1];
 			const stamp = (block.match(/^DTEND[^:]*:(\d{8}T\d{6}Z)/m) ??
 				block.match(/^DTSTART[^:]*:(\d{8}T\d{6}Z)/m))?.[1];
 			if (!slug || !stamp) return null;
 			const endAt = new Date(
-				stamp.replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/, "$1-$2-$3T$4:$5:$6Z"),
+				stamp.replace(
+					/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/,
+					"$1-$2-$3T$4:$5:$6Z",
+				),
 			);
 			return { slug, endAt };
 		})
 		.filter(Boolean);
 }
 
-/** The event data luma.com server-renders into an event's public page. */
 async function fetchEventPage(slug) {
 	const res = await fetch(`https://luma.com/${slug}`);
-	if (!res.ok) throw new Error(`luma.com/${slug} returned ${res.status} ${res.statusText}`);
+	if (!res.ok)
+		throw new Error(
+			`luma.com/${slug} returned ${res.status} ${res.statusText}`,
+		);
 	const html = await res.text();
-	const json = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/)?.[1];
-	const data = json ? JSON.parse(json).props?.pageProps?.initialData?.data : undefined;
+	const json = html.match(
+		/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/,
+	)?.[1];
+	const data = json
+		? JSON.parse(json).props?.pageProps?.initialData?.data
+		: undefined;
 	if (!data?.event) throw new Error(`no event data on luma.com/${slug}`);
 	return data;
 }
@@ -215,7 +230,9 @@ async function fetchFromApi() {
 		fetchAllEntries("past"),
 		fetchAllEntries("future"),
 	]);
-	console.log(`Fetched ${pastEntries.length} past, ${futureEntries.length} future entries.`);
+	console.log(
+		`Fetched ${pastEntries.length} past, ${futureEntries.length} future entries.`,
+	);
 
 	const lumaEvents = [
 		...pastEntries.map((e) => normalizeEntry(e, "past")),
@@ -225,10 +242,12 @@ async function fetchFromApi() {
 	return lumaEvents;
 }
 
-/** Events already in the generated file are reused; only new ones hit luma.com. */
 async function fetchFromIcs() {
-	const res = await fetch(`${API_BASE}/ics/get?entity=calendar&id=${CALENDAR_API_ID}`);
-	if (!res.ok) throw new Error(`Luma iCal feed returned ${res.status} ${res.statusText}`);
+	const res = await fetch(
+		`${API_BASE}/ics/get?entity=calendar&id=${CALENDAR_API_ID}`,
+	);
+	if (!res.ok)
+		throw new Error(`Luma iCal feed returned ${res.status} ${res.statusText}`);
 	const items = parseIcs(await res.text());
 
 	const existing = existsSync(OUTPUT_PATH)
@@ -238,17 +257,26 @@ async function fetchFromIcs() {
 	const now = new Date();
 	let fetched = 0;
 
-	const lumaEvents = await mapWithConcurrency(items, DETAIL_CONCURRENCY, async ({ slug, endAt }) => {
-		const status = endAt < now ? "past" : "upcoming";
-		const known = byId.get(slug);
-		if (known) return { ...known, status };
-		const data = await fetchEventPage(slug);
-		fetched++;
-		const event = normalizeEntry({ event: data.event, hosts: data.hosts }, status);
-		event.description = extractDescription(data.description_mirror);
-		return event;
-	});
-	console.log(`iCal feed listed ${items.length} events; fetched ${fetched} new event pages.`);
+	const lumaEvents = await mapWithConcurrency(
+		items,
+		DETAIL_CONCURRENCY,
+		async ({ slug, endAt }) => {
+			const status = endAt < now ? "past" : "upcoming";
+			const known = byId.get(slug);
+			if (known) return { ...known, status };
+			const data = await fetchEventPage(slug);
+			fetched++;
+			const event = normalizeEntry(
+				{ event: data.event, hosts: data.hosts },
+				status,
+			);
+			event.description = extractDescription(data.description_mirror);
+			return event;
+		},
+	);
+	console.log(
+		`iCal feed listed ${items.length} events; fetched ${fetched} new event pages.`,
+	);
 	return lumaEvents;
 }
 
@@ -277,19 +305,27 @@ async function main() {
 	const output = {
 		generatedAt: new Date().toISOString(),
 		calendarApiId: CALENDAR_API_ID,
-		events: [...upcoming, ...past].map((e) =>
+		events: [...upcoming, ...past].map(({ status, ...e }) =>
 			Object.fromEntries(Object.entries(e).filter(([, v]) => v !== undefined)),
 		),
 	};
 
-	await writeFile(OUTPUT_PATH, `${JSON.stringify(output, null, "\t")}\n`, "utf8");
-	console.log(`Wrote ${output.events.length} events to ${path.relative(ROOT, OUTPUT_PATH)}`);
+	await writeFile(
+		OUTPUT_PATH,
+		`${JSON.stringify(output, null, "\t")}\n`,
+		"utf8",
+	);
+	console.log(
+		`Wrote ${output.events.length} events to ${path.relative(ROOT, OUTPUT_PATH)}`,
+	);
 }
 
 main().catch((err) => {
 	console.error(`error: Luma sync failed: ${err.message}`);
 	if (existsSync(OUTPUT_PATH)) {
-		console.error("Keeping existing generated file; not overwriting with partial data.");
+		console.error(
+			"Keeping existing generated file; not overwriting with partial data.",
+		);
 		process.exit(0);
 	}
 	console.error("No existing generated file found; failing the build.");

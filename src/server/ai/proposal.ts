@@ -3,80 +3,56 @@ import {
 	type EnrichedOperation,
 	type Operation,
 	type Proposal,
+	contactValues,
 	isDestructive,
 	proposalInputSchema,
 } from "@/lib/ai-operations";
-import { eq, isNull, sql } from "drizzle-orm";
+import { linkedinProfile } from "@/lib/linkedin";
+import { keyIndex, organizationKey } from "@/lib/organization-key";
+import { KIND_OF_ENTRY, type OrganizationKind } from "@/lib/organization-kind";
+import {
+	holdsIdentity,
+	ownersByAddress,
+	ownersByLinkedin,
+} from "@/server/contacts-by-address";
+import { findTwins } from "@/server/duplicates";
+import { eq } from "drizzle-orm";
 import type { ToolContext } from "./read-tools";
-
-/**
- * Turns the model's `propose_changes` input into a card, or into a list of
- * reasons it cannot be one.
- *
- * Two jobs, on purpose in one pass. First, catch what would fail on apply
- * (an id that is nobody, an address already on the list, a post that
- * still has links out) and send it back to the model as an error, so the
- * person is never shown a card whose Apply button cannot work. Second,
- * fetch what each row looks like now, so the card can show the change as a
- * change, "Prospect → Committed", rather than as a bare new value.
- *
- * Nothing here writes.
- */
 
 export type ValidationOutcome =
 	| { ok: true; proposal: Proposal }
 	| { ok: false; errors: string[] };
 
 class Lookups {
-	constructor(private tc: ToolContext) {}
+	constructor(
+		private tc: ToolContext,
+		readonly owners: Map<string, { id: string; name: string | null }>,
+		readonly profiles: Map<string, { id: string; name: string | null }>,
+		readonly twins: Map<Operation, Awaited<ReturnType<typeof findTwins>>>,
+	) {}
 
 	private contactsPromise?: ReturnType<
-		ToolContext["caller"]["contacts"]["list"]
+		ToolContext["caller"]["contacts"]["all"]
 	>;
 	contacts() {
-		this.contactsPromise ??= this.tc.caller.contacts.list();
+		this.contactsPromise ??= this.tc.caller.contacts.all();
 		return this.contactsPromise;
 	}
 
-	private alternatesPromise?: Promise<Map<string, string>>;
-	/** Old addresses → the contact that owns them, lower-cased. */
-	alternates() {
-		this.alternatesPromise ??= this.tc.ctx.db
-			.select({ id: contact.id, alternateEmails: contact.alternateEmails })
-			.from(contact)
-			.where(isNull(contact.deletedAt))
-			.then((rows) => {
-				const map = new Map<string, string>();
-				for (const row of rows)
-					for (const alt of row.alternateEmails)
-						map.set(alt.toLowerCase(), row.id);
-				return map;
-			});
-		return this.alternatesPromise;
-	}
-
-	async contactByEmail(email: string) {
-		const needle = email.toLowerCase();
-		const rows = await this.contacts();
-		const direct = rows.find((r) => r.email?.toLowerCase() === needle);
-		if (direct) return direct;
-		const viaAlternate = (await this.alternates()).get(needle);
-		return viaAlternate ? rows.find((r) => r.id === viaAlternate) : undefined;
-	}
-
 	private organizationsPromise?: ReturnType<
-		ToolContext["caller"]["organizations"]["list"]
+		ToolContext["caller"]["organizations"]["all"]
 	>;
 	organizations() {
-		this.organizationsPromise ??= this.tc.caller.organizations.list();
+		this.organizationsPromise ??= this.tc.caller.organizations.all();
 		return this.organizationsPromise;
 	}
 
-	async organizationByName(name: string) {
-		const needle = name.trim().toLowerCase();
-		return (await this.organizations()).find(
-			(o) => o.name.toLowerCase() === needle,
+	async organizationByName(name: string, kind: OrganizationKind = "company") {
+		const companies = (await this.organizations()).filter(
+			(o) => o.kind === kind,
 		);
+		const id = keyIndex(companies).get(organizationKey(name));
+		return companies.find((o) => o.id === id);
 	}
 
 	private postsPromise?: ReturnType<ToolContext["caller"]["posts"]["list"]>;
@@ -107,14 +83,54 @@ export async function validateProposal(
 		};
 	}
 
-	const lookups = new Lookups(tc);
+	const { summary, operations } = parsed.data;
+	const addresses = operations.flatMap((o) =>
+		(o.op === "create_contact" || o.op === "update_contact") && o.email
+			? [o.email]
+			: [],
+	);
+	const profiles = operations.flatMap((o) =>
+		(o.op === "create_contact" || o.op === "update_contact") && o.linkedinUrl
+			? [o.linkedinUrl]
+			: [],
+	);
+	const creates = operations.filter((o) => o.op === "create_contact");
+	const [holders, twins] = await Promise.all([
+		addresses.length || profiles.length
+			? tc.ctx.db
+					.select({
+						id: contact.id,
+						name: contact.name,
+						email: contact.email,
+						alternateEmails: contact.alternateEmails,
+						linkedinUrl: contact.linkedinUrl,
+						createdAt: contact.createdAt,
+					})
+					.from(contact)
+					.where(holdsIdentity({ addresses, linkedin: profiles }))
+			: [],
+		Promise.all(
+			creates.map((o) =>
+				findTwins(tc.ctx.db, {
+					name: o.name ?? undefined,
+					email: o.email ?? undefined,
+					linkedinUrl: o.linkedinUrl ?? undefined,
+				}),
+			),
+		),
+	]);
+	const lookups = new Lookups(
+		tc,
+		ownersByAddress(holders),
+		ownersByLinkedin(holders),
+		new Map(creates.map((o, i) => [o, twins[i]])),
+	);
 	const errors: string[] = [];
-	const operations: EnrichedOperation[] = [];
-	/** Addresses and names this proposal itself introduces, to catch repeats. */
+	const cards: EnrichedOperation[] = [];
 	const introducedEmails = new Set<string>();
 	const introducedOrganizations = new Set<string>();
 
-	for (const [index, operation] of parsed.data.operations.entries()) {
+	for (const [index, operation] of operations.entries()) {
 		const fail = (message: string) =>
 			errors.push(`operation ${index + 1} (${operation.op}): ${message}`);
 		try {
@@ -125,7 +141,7 @@ export async function validateProposal(
 				introducedOrganizations,
 			});
 			if (typeof enriched === "string") fail(enriched);
-			else operations.push(enriched);
+			else cards.push(enriched);
 		} catch (err) {
 			fail(err instanceof Error ? err.message : String(err));
 		}
@@ -137,9 +153,9 @@ export async function validateProposal(
 		ok: true,
 		proposal: {
 			id,
-			summary: parsed.data.summary,
-			operations,
-			destructive: operations.some((o) => isDestructive(o.operation)),
+			summary,
+			operations: cards,
+			destructive: cards.some((o) => isDestructive(o.operation)),
 		},
 	};
 }
@@ -151,13 +167,10 @@ type EnrichContext = {
 	introducedOrganizations: Set<string>;
 };
 
-/**
- * Resolves an organization reference to what the card should say about it.
- * Returns a string on failure, like `enrich`.
- */
 async function resolveOrganization(
 	ref: { id: string } | { name: string } | null | undefined,
 	{ lookups, introducedOrganizations }: EnrichContext,
+	kind: OrganizationKind = "company",
 ): Promise<
 	| { organization: { id: string; name: string } | null; warnings: string[] }
 	| string
@@ -168,10 +181,10 @@ async function resolveOrganization(
 		if (!found) return `no organization has the id ${ref.id}`;
 		return { organization: { id: found.id, name: found.name }, warnings: [] };
 	}
-	const found = await lookups.organizationByName(ref.name);
+	const found = await lookups.organizationByName(ref.name, kind);
 	if (found)
 		return { organization: { id: found.id, name: found.name }, warnings: [] };
-	if (introducedOrganizations.has(ref.name.trim().toLowerCase()))
+	if (introducedOrganizations.has(organizationKey(ref.name)))
 		return { organization: null, warnings: [] };
 	return {
 		organization: null,
@@ -188,48 +201,24 @@ async function enrich(
 	switch (operation.op) {
 		case "create_contact": {
 			const warnings: string[] = [];
-			const email = operation.email?.toLowerCase() ?? null;
+			const email = operation.email;
 			if (email) {
 				if (ec.introducedEmails.has(email))
 					return `${email} appears twice in this proposal`;
-				const existing = await lookups.contactByEmail(email);
+				const existing = lookups.owners.get(email);
 				if (existing)
 					return `${email} is already on the list (id ${existing.id}, ${existing.name ?? "no name"}); use update_contact if something about them should change`;
 				ec.introducedEmails.add(email);
-			} else {
-				// No address to match on, so a name is the only guard against a
-				// second row for one person. A warning, not a refusal: two people
-				// can share a name, and the person applying can tell. Nearly the
-				// same name counts too, so a misspelling does not slip past.
-				const name = (operation.name ?? "").trim().toLowerCase();
-				const exact = (await lookups.contacts()).find(
-					(r) => r.name?.trim().toLowerCase() === name,
-				);
-				if (exact) {
-					warnings.push(
-						`Somebody named ${exact.name} is already on the list (${exact.email ?? "no email"}); this adds a second`,
-					);
-				} else if (name.length >= 3) {
-					const near = await tc.ctx.db
-						.select({
-							name: contact.name,
-							email: contact.email,
-							similarity: sql<number>`similarity(lower(${contact.name}), ${name})`,
-						})
-						.from(contact)
-						.where(
-							sql`${contact.deletedAt} is null and lower(${contact.name}) % ${name} and similarity(lower(${contact.name}), ${name}) >= 0.7`,
-						)
-						.limit(5);
-					const twin = [...near].sort(
-						(x, y) => Number(y.similarity) - Number(x.similarity),
-					)[0];
-					if (twin)
-						warnings.push(
-							`${twin.name} (${twin.email ?? "no email"}) is already on the list and the names are nearly the same; this adds a second`,
-						);
-				}
 			}
+			const profile = linkedinProfile(operation.linkedinUrl);
+			const holder = profile ? lookups.profiles.get(profile) : undefined;
+			if (holder)
+				return `${profile} is already on the list (id ${holder.id}, ${holder.name ?? "no name"}); use update_contact if something about them should change`;
+			const [twin] = lookups.twins.get(operation) ?? [];
+			if (twin)
+				warnings.push(
+					`${twin.name ?? twin.email} (${twin.email ?? "no email"}) may be the same person; this adds a second`,
+				);
 			const org = await resolveOrganization(operation.organization, ec);
 			if (typeof org === "string") return org;
 			warnings.push(...org.warnings);
@@ -261,12 +250,9 @@ async function enrich(
 			if (!row) return `no contact has the id ${operation.id}`;
 			const warnings: string[] = [];
 			if (operation.email) {
-				const email = operation.email.toLowerCase();
-				if (email !== row.email?.toLowerCase()) {
-					const taken = await lookups.contactByEmail(email);
-					if (taken && taken.id !== row.id)
-						return `${email} already belongs to ${taken.name ?? taken.email} (id ${taken.id})`;
-				}
+				const taken = lookups.owners.get(operation.email);
+				if (taken && taken.id !== row.id)
+					return `${operation.email} already belongs to ${taken.name ?? operation.email} (id ${taken.id})`;
 			}
 			if (
 				(operation.name === null ||
@@ -281,27 +267,32 @@ async function enrich(
 					operation.tags.every((t) => row.tags.includes(t));
 				if (same) warnings.push("Tags are already exactly this");
 			}
-			const org = await resolveOrganization(operation.organization, ec);
-			if (typeof org === "string") return org;
-			warnings.push(...org.warnings);
 			const full = await tc.caller.contacts.byId({ id: row.id });
 			return {
 				operation,
 				label: row.name || row.email || "Unnamed",
-				before: {
-					name: row.name,
-					email: row.email,
-					title: full.contact.title,
-					phone: row.phone,
-					status: row.status,
-					tags: row.tags,
-					pocs: full.contact.pocs,
-					notes: full.contact.notes,
-					alternateEmails: full.contact.alternateEmails,
-					organization: row.organizationName,
-				},
-				organization: org.organization,
+				before: contactValues(full.contact),
 				warnings,
+			};
+		}
+
+		case "add_experience": {
+			const row = (await lookups.contacts()).find(
+				(r) => r.id === operation.contactId,
+			);
+			if (!row) return `no live contact has the id ${operation.contactId}`;
+			const org = await resolveOrganization(
+				operation.organization,
+				ec,
+				KIND_OF_ENTRY[operation.kind],
+			);
+			if (typeof org === "string") return org;
+			return {
+				operation,
+				label: row.name || row.email || "Unnamed",
+				before: null,
+				organization: org.organization,
+				warnings: org.warnings,
 			};
 		}
 
@@ -322,7 +313,7 @@ async function enrich(
 		}
 
 		case "create_organization": {
-			const key = operation.name.trim().toLowerCase();
+			const key = organizationKey(operation.name);
 			if (ec.introducedOrganizations.has(key))
 				return `"${operation.name}" appears twice in this proposal`;
 			const existing = await lookups.organizationByName(operation.name);
@@ -339,7 +330,7 @@ async function enrich(
 			if (!row) return `no organization has the id ${operation.id}`;
 			if (
 				operation.name &&
-				operation.name.toLowerCase() !== row.name.toLowerCase()
+				organizationKey(operation.name) !== organizationKey(row.name)
 			) {
 				const clash = await lookups.organizationByName(operation.name);
 				if (clash) return `"${clash.name}" already exists (id ${clash.id})`;

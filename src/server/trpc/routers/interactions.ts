@@ -13,11 +13,6 @@ const optionalText = z
 	.nullish()
 	.transform((v) => v || null);
 
-/**
- * The interaction log: what we did with somebody, when. See the table's
- * note in `schema.ts`. Every change re-embeds the contact, because the
- * log is part of what makes "who did we ask about a venue" findable.
- */
 export const interactionsRouter = createTRPCRouter({
 	byContact: protectedProcedure
 		.input(z.object({ contactId: z.uuid() }))
@@ -58,15 +53,6 @@ export const interactionsRouter = createTRPCRouter({
 					createdBy: ctx.user.id,
 				})
 				.returning();
-
-			await logActivity({
-				actorUserId: ctx.user.id,
-				entityType: "contact",
-				entityId: input.contactId,
-				verb: "logged",
-				field: input.topic,
-				newValue: input.summary,
-			});
 
 			await reindexQuietly(() => indexContacts({ ids: [input.contactId] }));
 

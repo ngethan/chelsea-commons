@@ -10,17 +10,13 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WritingRouteImport } from './routes/writing'
-import { Route as V2RouteImport } from './routes/v2'
-import { Route as TestRouteImport } from './routes/test'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as RsvpRouteImport } from './routes/rsvp'
 import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as MicrographicsRouteImport } from './routes/micrographics'
 import { Route as Fall2026RouteImport } from './routes/fall2026'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as BuildRouteImport } from './routes/build'
-import { Route as BlankRouteImport } from './routes/blank'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as SplatRouteImport } from './routes/$'
@@ -28,19 +24,25 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as WritingIndexRouteImport } from './routes/writing.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as WritingSlugRouteImport } from './routes/writing.$slug'
+import { Route as UnsubscribeTokenRouteImport } from './routes/unsubscribe.$token'
 import { Route as URefRouteImport } from './routes/u.$ref'
 import { Route as ApiUploadRouteImport } from './routes/api.upload'
 import { Route as AdminWritingRouteImport } from './routes/admin.writing'
 import { Route as AdminOrganizationsRouteImport } from './routes/admin.organizations'
 import { Route as AdminContactsRouteImport } from './routes/admin.contacts'
+import { Route as AdminCampaignsRouteImport } from './routes/admin.campaigns'
+import { Route as AdminApplicationsRouteImport } from './routes/admin.applications'
 import { Route as AdminSettingsIndexRouteImport } from './routes/admin.settings.index'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
+import { Route as ApiResendWebhookRouteImport } from './routes/api.resend.webhook'
 import { Route as ApiCronSyncEventsRouteImport } from './routes/api.cron.sync-events'
 import { Route as ApiAuthSplatRouteImport } from './routes/api.auth.$'
 import { Route as ApiAiChatRouteImport } from './routes/api.ai.chat'
 import { Route as AdminWritingIdRouteImport } from './routes/admin.writing.$id'
 import { Route as AdminSettingsUsersRouteImport } from './routes/admin.settings.users'
 import { Route as AdminSettingsIntegrationsRouteImport } from './routes/admin.settings.integrations'
+import { Route as AdminOrganizationsIdRouteImport } from './routes/admin.organizations.$id'
+import { Route as AdminCampaignsIdRouteImport } from './routes/admin.campaigns.$id'
 import { Route as AdminWritingIdIndexRouteImport } from './routes/admin.writing.$id.index'
 import { Route as ApiIntegrationsProviderStartRouteImport } from './routes/api.integrations.$provider.start'
 import { Route as ApiIntegrationsProviderCallbackRouteImport } from './routes/api.integrations.$provider.callback'
@@ -50,16 +52,6 @@ import { Route as AdminWritingIdRecipientsRouteImport } from './routes/admin.wri
 const WritingRoute = WritingRouteImport.update({
   id: '/writing',
   path: '/writing',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const V2Route = V2RouteImport.update({
-  id: '/v2',
-  path: '/v2',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TestRoute = TestRouteImport.update({
-  id: '/test',
-  path: '/test',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -82,11 +74,6 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MicrographicsRoute = MicrographicsRouteImport.update({
-  id: '/micrographics',
-  path: '/micrographics',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const Fall2026Route = Fall2026RouteImport.update({
   id: '/fall2026',
   path: '/fall2026',
@@ -100,11 +87,6 @@ const EventsRoute = EventsRouteImport.update({
 const BuildRoute = BuildRouteImport.update({
   id: '/build',
   path: '/build',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BlankRoute = BlankRouteImport.update({
-  id: '/blank',
-  path: '/blank',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -142,6 +124,11 @@ const WritingSlugRoute = WritingSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => WritingRoute,
 } as any)
+const UnsubscribeTokenRoute = UnsubscribeTokenRouteImport.update({
+  id: '/unsubscribe/$token',
+  path: '/unsubscribe/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const URefRoute = URefRouteImport.update({
   id: '/u/$ref',
   path: '/u/$ref',
@@ -167,6 +154,16 @@ const AdminContactsRoute = AdminContactsRouteImport.update({
   path: '/contacts',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminCampaignsRoute = AdminCampaignsRouteImport.update({
+  id: '/campaigns',
+  path: '/campaigns',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminApplicationsRoute = AdminApplicationsRouteImport.update({
+  id: '/applications',
+  path: '/applications',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminSettingsIndexRoute = AdminSettingsIndexRouteImport.update({
   id: '/settings/',
   path: '/settings/',
@@ -175,6 +172,11 @@ const AdminSettingsIndexRoute = AdminSettingsIndexRouteImport.update({
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
   path: '/api/trpc/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiResendWebhookRoute = ApiResendWebhookRouteImport.update({
+  id: '/api/resend/webhook',
+  path: '/api/resend/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiCronSyncEventsRoute = ApiCronSyncEventsRouteImport.update({
@@ -208,6 +210,16 @@ const AdminSettingsIntegrationsRoute =
     path: '/settings/integrations',
     getParentRoute: () => AdminRoute,
   } as any)
+const AdminOrganizationsIdRoute = AdminOrganizationsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AdminOrganizationsRoute,
+} as any)
+const AdminCampaignsIdRoute = AdminCampaignsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AdminCampaignsRoute,
+} as any)
 const AdminWritingIdIndexRoute = AdminWritingIdIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -242,32 +254,34 @@ export interface FileRoutesByFullPath {
   '/$': typeof SplatRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
-  '/blank': typeof BlankRoute
   '/build': typeof BuildRoute
   '/events': typeof EventsRoute
   '/fall2026': typeof Fall2026Route
-  '/micrographics': typeof MicrographicsRoute
   '/privacy': typeof PrivacyRoute
   '/rsvp': typeof RsvpRoute
   '/sign-in': typeof SignInRoute
   '/terms': typeof TermsRoute
-  '/test': typeof TestRoute
-  '/v2': typeof V2Route
   '/writing': typeof WritingRouteWithChildren
+  '/admin/applications': typeof AdminApplicationsRoute
+  '/admin/campaigns': typeof AdminCampaignsRouteWithChildren
   '/admin/contacts': typeof AdminContactsRoute
-  '/admin/organizations': typeof AdminOrganizationsRoute
+  '/admin/organizations': typeof AdminOrganizationsRouteWithChildren
   '/admin/writing': typeof AdminWritingRouteWithChildren
   '/api/upload': typeof ApiUploadRoute
   '/u/$ref': typeof URefRoute
+  '/unsubscribe/$token': typeof UnsubscribeTokenRoute
   '/writing/$slug': typeof WritingSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/writing/': typeof WritingIndexRoute
+  '/admin/campaigns/$id': typeof AdminCampaignsIdRoute
+  '/admin/organizations/$id': typeof AdminOrganizationsIdRoute
   '/admin/settings/integrations': typeof AdminSettingsIntegrationsRoute
   '/admin/settings/users': typeof AdminSettingsUsersRoute
   '/admin/writing/$id': typeof AdminWritingIdRouteWithChildren
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/cron/sync-events': typeof ApiCronSyncEventsRoute
+  '/api/resend/webhook': typeof ApiResendWebhookRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/admin/settings': typeof AdminSettingsIndexRoute
   '/admin/writing/$id/recipients': typeof AdminWritingIdRecipientsRoute
@@ -280,30 +294,32 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/about': typeof AboutRoute
-  '/blank': typeof BlankRoute
   '/build': typeof BuildRoute
   '/events': typeof EventsRoute
   '/fall2026': typeof Fall2026Route
-  '/micrographics': typeof MicrographicsRoute
   '/privacy': typeof PrivacyRoute
   '/rsvp': typeof RsvpRoute
   '/sign-in': typeof SignInRoute
   '/terms': typeof TermsRoute
-  '/test': typeof TestRoute
-  '/v2': typeof V2Route
+  '/admin/applications': typeof AdminApplicationsRoute
+  '/admin/campaigns': typeof AdminCampaignsRouteWithChildren
   '/admin/contacts': typeof AdminContactsRoute
-  '/admin/organizations': typeof AdminOrganizationsRoute
+  '/admin/organizations': typeof AdminOrganizationsRouteWithChildren
   '/admin/writing': typeof AdminWritingRouteWithChildren
   '/api/upload': typeof ApiUploadRoute
   '/u/$ref': typeof URefRoute
+  '/unsubscribe/$token': typeof UnsubscribeTokenRoute
   '/writing/$slug': typeof WritingSlugRoute
   '/admin': typeof AdminIndexRoute
   '/writing': typeof WritingIndexRoute
+  '/admin/campaigns/$id': typeof AdminCampaignsIdRoute
+  '/admin/organizations/$id': typeof AdminOrganizationsIdRoute
   '/admin/settings/integrations': typeof AdminSettingsIntegrationsRoute
   '/admin/settings/users': typeof AdminSettingsUsersRoute
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/cron/sync-events': typeof ApiCronSyncEventsRoute
+  '/api/resend/webhook': typeof ApiResendWebhookRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/admin/settings': typeof AdminSettingsIndexRoute
   '/admin/writing/$id/recipients': typeof AdminWritingIdRecipientsRoute
@@ -318,32 +334,34 @@ export interface FileRoutesById {
   '/$': typeof SplatRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
-  '/blank': typeof BlankRoute
   '/build': typeof BuildRoute
   '/events': typeof EventsRoute
   '/fall2026': typeof Fall2026Route
-  '/micrographics': typeof MicrographicsRoute
   '/privacy': typeof PrivacyRoute
   '/rsvp': typeof RsvpRoute
   '/sign-in': typeof SignInRoute
   '/terms': typeof TermsRoute
-  '/test': typeof TestRoute
-  '/v2': typeof V2Route
   '/writing': typeof WritingRouteWithChildren
+  '/admin/applications': typeof AdminApplicationsRoute
+  '/admin/campaigns': typeof AdminCampaignsRouteWithChildren
   '/admin/contacts': typeof AdminContactsRoute
-  '/admin/organizations': typeof AdminOrganizationsRoute
+  '/admin/organizations': typeof AdminOrganizationsRouteWithChildren
   '/admin/writing': typeof AdminWritingRouteWithChildren
   '/api/upload': typeof ApiUploadRoute
   '/u/$ref': typeof URefRoute
+  '/unsubscribe/$token': typeof UnsubscribeTokenRoute
   '/writing/$slug': typeof WritingSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/writing/': typeof WritingIndexRoute
+  '/admin/campaigns/$id': typeof AdminCampaignsIdRoute
+  '/admin/organizations/$id': typeof AdminOrganizationsIdRoute
   '/admin/settings/integrations': typeof AdminSettingsIntegrationsRoute
   '/admin/settings/users': typeof AdminSettingsUsersRoute
   '/admin/writing/$id': typeof AdminWritingIdRouteWithChildren
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/cron/sync-events': typeof ApiCronSyncEventsRoute
+  '/api/resend/webhook': typeof ApiResendWebhookRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/admin/settings/': typeof AdminSettingsIndexRoute
   '/admin/writing/$id/recipients': typeof AdminWritingIdRecipientsRoute
@@ -359,32 +377,34 @@ export interface FileRouteTypes {
     | '/$'
     | '/about'
     | '/admin'
-    | '/blank'
     | '/build'
     | '/events'
     | '/fall2026'
-    | '/micrographics'
     | '/privacy'
     | '/rsvp'
     | '/sign-in'
     | '/terms'
-    | '/test'
-    | '/v2'
     | '/writing'
+    | '/admin/applications'
+    | '/admin/campaigns'
     | '/admin/contacts'
     | '/admin/organizations'
     | '/admin/writing'
     | '/api/upload'
     | '/u/$ref'
+    | '/unsubscribe/$token'
     | '/writing/$slug'
     | '/admin/'
     | '/writing/'
+    | '/admin/campaigns/$id'
+    | '/admin/organizations/$id'
     | '/admin/settings/integrations'
     | '/admin/settings/users'
     | '/admin/writing/$id'
     | '/api/ai/chat'
     | '/api/auth/$'
     | '/api/cron/sync-events'
+    | '/api/resend/webhook'
     | '/api/trpc/$'
     | '/admin/settings'
     | '/admin/writing/$id/recipients'
@@ -397,30 +417,32 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/about'
-    | '/blank'
     | '/build'
     | '/events'
     | '/fall2026'
-    | '/micrographics'
     | '/privacy'
     | '/rsvp'
     | '/sign-in'
     | '/terms'
-    | '/test'
-    | '/v2'
+    | '/admin/applications'
+    | '/admin/campaigns'
     | '/admin/contacts'
     | '/admin/organizations'
     | '/admin/writing'
     | '/api/upload'
     | '/u/$ref'
+    | '/unsubscribe/$token'
     | '/writing/$slug'
     | '/admin'
     | '/writing'
+    | '/admin/campaigns/$id'
+    | '/admin/organizations/$id'
     | '/admin/settings/integrations'
     | '/admin/settings/users'
     | '/api/ai/chat'
     | '/api/auth/$'
     | '/api/cron/sync-events'
+    | '/api/resend/webhook'
     | '/api/trpc/$'
     | '/admin/settings'
     | '/admin/writing/$id/recipients'
@@ -434,32 +456,34 @@ export interface FileRouteTypes {
     | '/$'
     | '/about'
     | '/admin'
-    | '/blank'
     | '/build'
     | '/events'
     | '/fall2026'
-    | '/micrographics'
     | '/privacy'
     | '/rsvp'
     | '/sign-in'
     | '/terms'
-    | '/test'
-    | '/v2'
     | '/writing'
+    | '/admin/applications'
+    | '/admin/campaigns'
     | '/admin/contacts'
     | '/admin/organizations'
     | '/admin/writing'
     | '/api/upload'
     | '/u/$ref'
+    | '/unsubscribe/$token'
     | '/writing/$slug'
     | '/admin/'
     | '/writing/'
+    | '/admin/campaigns/$id'
+    | '/admin/organizations/$id'
     | '/admin/settings/integrations'
     | '/admin/settings/users'
     | '/admin/writing/$id'
     | '/api/ai/chat'
     | '/api/auth/$'
     | '/api/cron/sync-events'
+    | '/api/resend/webhook'
     | '/api/trpc/$'
     | '/admin/settings/'
     | '/admin/writing/$id/recipients'
@@ -474,23 +498,21 @@ export interface RootRouteChildren {
   SplatRoute: typeof SplatRoute
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRouteWithChildren
-  BlankRoute: typeof BlankRoute
   BuildRoute: typeof BuildRoute
   EventsRoute: typeof EventsRoute
   Fall2026Route: typeof Fall2026Route
-  MicrographicsRoute: typeof MicrographicsRoute
   PrivacyRoute: typeof PrivacyRoute
   RsvpRoute: typeof RsvpRoute
   SignInRoute: typeof SignInRoute
   TermsRoute: typeof TermsRoute
-  TestRoute: typeof TestRoute
-  V2Route: typeof V2Route
   WritingRoute: typeof WritingRouteWithChildren
   ApiUploadRoute: typeof ApiUploadRoute
   URefRoute: typeof URefRoute
+  UnsubscribeTokenRoute: typeof UnsubscribeTokenRoute
   ApiAiChatRoute: typeof ApiAiChatRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiCronSyncEventsRoute: typeof ApiCronSyncEventsRoute
+  ApiResendWebhookRoute: typeof ApiResendWebhookRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
   AdminWritingIdPreviewRoute: typeof AdminWritingIdPreviewRoute
   ApiIntegrationsProviderCallbackRoute: typeof ApiIntegrationsProviderCallbackRoute
@@ -504,20 +526,6 @@ declare module '@tanstack/react-router' {
       path: '/writing'
       fullPath: '/writing'
       preLoaderRoute: typeof WritingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/v2': {
-      id: '/v2'
-      path: '/v2'
-      fullPath: '/v2'
-      preLoaderRoute: typeof V2RouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/test': {
-      id: '/test'
-      path: '/test'
-      fullPath: '/test'
-      preLoaderRoute: typeof TestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -548,13 +556,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/micrographics': {
-      id: '/micrographics'
-      path: '/micrographics'
-      fullPath: '/micrographics'
-      preLoaderRoute: typeof MicrographicsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/fall2026': {
       id: '/fall2026'
       path: '/fall2026'
@@ -574,13 +575,6 @@ declare module '@tanstack/react-router' {
       path: '/build'
       fullPath: '/build'
       preLoaderRoute: typeof BuildRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/blank': {
-      id: '/blank'
-      path: '/blank'
-      fullPath: '/blank'
-      preLoaderRoute: typeof BlankRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -632,6 +626,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WritingSlugRouteImport
       parentRoute: typeof WritingRoute
     }
+    '/unsubscribe/$token': {
+      id: '/unsubscribe/$token'
+      path: '/unsubscribe/$token'
+      fullPath: '/unsubscribe/$token'
+      preLoaderRoute: typeof UnsubscribeTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/u/$ref': {
       id: '/u/$ref'
       path: '/u/$ref'
@@ -667,6 +668,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminContactsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/campaigns': {
+      id: '/admin/campaigns'
+      path: '/campaigns'
+      fullPath: '/admin/campaigns'
+      preLoaderRoute: typeof AdminCampaignsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/applications': {
+      id: '/admin/applications'
+      path: '/applications'
+      fullPath: '/admin/applications'
+      preLoaderRoute: typeof AdminApplicationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/settings/': {
       id: '/admin/settings/'
       path: '/settings'
@@ -679,6 +694,13 @@ declare module '@tanstack/react-router' {
       path: '/api/trpc/$'
       fullPath: '/api/trpc/$'
       preLoaderRoute: typeof ApiTrpcSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/resend/webhook': {
+      id: '/api/resend/webhook'
+      path: '/api/resend/webhook'
+      fullPath: '/api/resend/webhook'
+      preLoaderRoute: typeof ApiResendWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/cron/sync-events': {
@@ -723,6 +745,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSettingsIntegrationsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/organizations/$id': {
+      id: '/admin/organizations/$id'
+      path: '/$id'
+      fullPath: '/admin/organizations/$id'
+      preLoaderRoute: typeof AdminOrganizationsIdRouteImport
+      parentRoute: typeof AdminOrganizationsRoute
+    }
+    '/admin/campaigns/$id': {
+      id: '/admin/campaigns/$id'
+      path: '/$id'
+      fullPath: '/admin/campaigns/$id'
+      preLoaderRoute: typeof AdminCampaignsIdRouteImport
+      parentRoute: typeof AdminCampaignsRoute
+    }
     '/admin/writing/$id/': {
       id: '/admin/writing/$id/'
       path: '/'
@@ -761,6 +797,29 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminCampaignsRouteChildren {
+  AdminCampaignsIdRoute: typeof AdminCampaignsIdRoute
+}
+
+const AdminCampaignsRouteChildren: AdminCampaignsRouteChildren = {
+  AdminCampaignsIdRoute: AdminCampaignsIdRoute,
+}
+
+const AdminCampaignsRouteWithChildren = AdminCampaignsRoute._addFileChildren(
+  AdminCampaignsRouteChildren,
+)
+
+interface AdminOrganizationsRouteChildren {
+  AdminOrganizationsIdRoute: typeof AdminOrganizationsIdRoute
+}
+
+const AdminOrganizationsRouteChildren: AdminOrganizationsRouteChildren = {
+  AdminOrganizationsIdRoute: AdminOrganizationsIdRoute,
+}
+
+const AdminOrganizationsRouteWithChildren =
+  AdminOrganizationsRoute._addFileChildren(AdminOrganizationsRouteChildren)
+
 interface AdminWritingIdRouteChildren {
   AdminWritingIdRecipientsRoute: typeof AdminWritingIdRecipientsRoute
   AdminWritingIdIndexRoute: typeof AdminWritingIdIndexRoute
@@ -788,8 +847,10 @@ const AdminWritingRouteWithChildren = AdminWritingRoute._addFileChildren(
 )
 
 interface AdminRouteChildren {
+  AdminApplicationsRoute: typeof AdminApplicationsRoute
+  AdminCampaignsRoute: typeof AdminCampaignsRouteWithChildren
   AdminContactsRoute: typeof AdminContactsRoute
-  AdminOrganizationsRoute: typeof AdminOrganizationsRoute
+  AdminOrganizationsRoute: typeof AdminOrganizationsRouteWithChildren
   AdminWritingRoute: typeof AdminWritingRouteWithChildren
   AdminIndexRoute: typeof AdminIndexRoute
   AdminSettingsIntegrationsRoute: typeof AdminSettingsIntegrationsRoute
@@ -798,8 +859,10 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminApplicationsRoute: AdminApplicationsRoute,
+  AdminCampaignsRoute: AdminCampaignsRouteWithChildren,
   AdminContactsRoute: AdminContactsRoute,
-  AdminOrganizationsRoute: AdminOrganizationsRoute,
+  AdminOrganizationsRoute: AdminOrganizationsRouteWithChildren,
   AdminWritingRoute: AdminWritingRouteWithChildren,
   AdminIndexRoute: AdminIndexRoute,
   AdminSettingsIntegrationsRoute: AdminSettingsIntegrationsRoute,
@@ -827,23 +890,21 @@ const rootRouteChildren: RootRouteChildren = {
   SplatRoute: SplatRoute,
   AboutRoute: AboutRoute,
   AdminRoute: AdminRouteWithChildren,
-  BlankRoute: BlankRoute,
   BuildRoute: BuildRoute,
   EventsRoute: EventsRoute,
   Fall2026Route: Fall2026Route,
-  MicrographicsRoute: MicrographicsRoute,
   PrivacyRoute: PrivacyRoute,
   RsvpRoute: RsvpRoute,
   SignInRoute: SignInRoute,
   TermsRoute: TermsRoute,
-  TestRoute: TestRoute,
-  V2Route: V2Route,
   WritingRoute: WritingRouteWithChildren,
   ApiUploadRoute: ApiUploadRoute,
   URefRoute: URefRoute,
+  UnsubscribeTokenRoute: UnsubscribeTokenRoute,
   ApiAiChatRoute: ApiAiChatRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiCronSyncEventsRoute: ApiCronSyncEventsRoute,
+  ApiResendWebhookRoute: ApiResendWebhookRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
   AdminWritingIdPreviewRoute: AdminWritingIdPreviewRoute,
   ApiIntegrationsProviderCallbackRoute: ApiIntegrationsProviderCallbackRoute,

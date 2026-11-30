@@ -15,11 +15,6 @@ describe("isAdminPath", () => {
 		expect(isAdminPath("/writing/raising-a-fund")).toBe(false);
 	});
 
-	/**
-	 * The preview lives at an admin address and is not the admin. It renders
-	 * the reading page, and the reading page is cream: in the admin's palette
-	 * it would be a preview of something nobody is ever shown.
-	 */
 	it("is light for a post preview, despite its address", () => {
 		expect(isAdminPath("/admin/writing/abc-123/preview")).toBe(false);
 	});

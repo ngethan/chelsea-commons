@@ -26,3 +26,6 @@ src/routes/brand.tsx
 src/routes/brand_.board.$boardId.tsx
 src/components/brand/
 .env*
+
+# raw LinkedIn pulls, kept locally to replay
+.data/

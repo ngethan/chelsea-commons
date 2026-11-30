@@ -19,6 +19,7 @@ import {
 	POST_KIND_LABEL,
 	POST_VISIBILITIES,
 	slugify,
+	visibilityFor,
 } from "@/lib/post-state";
 import type { PostKind, PostVisibility } from "@/lib/post-state";
 import { Trash2 } from "lucide-react";
@@ -34,18 +35,6 @@ export type PostSettingsValues = {
 	visibility: PostVisibility;
 };
 
-/**
- * Everything about a post that is not the post.
- *
- * A drawer rather than a rail beside the editor: these are read once and set
- * once, and a column of seven fields standing open beside a document is seven
- * things competing with the sentence being written.
- *
- * Two fields carry a rule rather than a value. The slug follows the title
- * while the post is a draft and locks on publish, because the address is in
- * somebody's inbox. Visibility is forced to private for a letter, because a
- * letter listed on the public blog is a mistake and not a choice.
- */
 export function PostSettings({
 	values,
 	published,
@@ -71,13 +60,10 @@ export function PostSettings({
 	) {
 		setDraft((prev) => {
 			const next = { ...prev, [key]: value };
-			// Until it is published the slug is the title, so nobody has to think
-			// about it. A hand-typed slug stops following, which is what the
-			// override is for.
 			if (key === "name" && !published && prev.slug === slugify(prev.name)) {
 				next.slug = slugify(String(value));
 			}
-			if (key === "kind" && value === "letter") next.visibility = "private";
+			next.visibility = visibilityFor(next.kind, next.visibility);
 			return next;
 		});
 	}
@@ -130,7 +116,6 @@ export function PostSettings({
 							<FloatingSelect
 								label="Kind"
 								value={draft.kind}
-								disabled={hasLinks}
 								onChange={(value) => set("kind", value as PostKind)}
 								options={POST_KINDS.map((kind) => ({
 									value: kind,

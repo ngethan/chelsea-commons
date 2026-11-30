@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isAutomatedClick, isPrefetch } from "./bots";
+import { foldClicks, isAutomatedClick, isPrefetch } from "./bots";
 
 describe("isAutomatedClick", () => {
 	it("counts an ordinary browser", () => {
@@ -52,8 +52,6 @@ describe("isAutomatedClick", () => {
 	});
 
 	it("does not count a missing user agent", () => {
-		// A browser sending none is rare; a script sending none is not. Not
-		// counting it is the better mistake, since the raw event is still stored.
 		expect(isAutomatedClick(null)).toBe(true);
 		expect(isAutomatedClick("")).toBe(true);
 		expect(isAutomatedClick("   ")).toBe(true);
@@ -76,5 +74,23 @@ describe("isPrefetch", () => {
 	it("leaves an ordinary request alone", () => {
 		expect(isPrefetch(request({}))).toBe(false);
 		expect(isPrefetch(request({ "sec-fetch-mode": "navigate" }))).toBe(false);
+	});
+});
+
+describe("foldClicks", () => {
+	const browser = "Mozilla/5.0 (Macintosh) AppleWebKit/537.36 Chrome/131.0.0.0";
+
+	it("counts a person's hits per ref and keeps the first", () => {
+		const folded = foldClicks([
+			{ ref: "a", userAgent: "Slackbot 1.0", at: new Date("2026-01-01") },
+			{ ref: "a", userAgent: browser, at: new Date("2026-01-02") },
+			{ ref: "a", userAgent: browser, at: new Date("2026-01-03") },
+			{ ref: "b", userAgent: browser, at: new Date("2026-01-04") },
+			{ ref: "c", userAgent: null, at: new Date("2026-01-05") },
+		]);
+		expect(Object.fromEntries(folded)).toEqual({
+			a: { clicks: 2, firstAt: new Date("2026-01-02") },
+			b: { clicks: 1, firstAt: new Date("2026-01-04") },
+		});
 	});
 });

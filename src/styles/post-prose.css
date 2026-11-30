@@ -1,0 +1,115 @@
+@layer components {
+	.post-prose {
+		@apply text-foreground;
+	}
+
+	.post-prose.post-prose > :first-child {
+		@apply mt-0;
+	}
+
+	.post-prose p {
+		@apply my-5 text-[1.0625rem] leading-[1.75];
+	}
+
+	.post-prose h1 {
+		@apply mt-10 mb-4 scroll-mt-24 font-serif text-3xl text-foreground leading-snug;
+	}
+	.post-prose h2 {
+		@apply mt-14 mb-5 scroll-mt-24 font-serif text-2xl text-foreground leading-snug md:text-[1.75rem];
+	}
+	.post-prose h3 {
+		@apply mt-8 mb-3 font-semibold text-foreground text-xl;
+	}
+	.post-prose h4 {
+		@apply mt-6 mb-2 font-semibold text-foreground text-lg;
+	}
+	.post-prose h5 {
+		@apply mt-6 mb-2 font-semibold text-base text-foreground;
+	}
+	.post-prose h6 {
+		@apply mt-6 mb-2 font-semibold text-foreground text-sm;
+	}
+
+	.post-prose ul,
+	.post-prose ol {
+		@apply my-5 space-y-1.5 pl-5;
+	}
+	.post-prose li ul,
+	.post-prose li ol {
+		@apply mt-1.5 mb-0;
+	}
+	.post-prose ol {
+		@apply list-decimal;
+	}
+
+	.post-prose ul {
+		@apply list-disc;
+	}
+	.post-prose :is(ul, ol) ul {
+		@apply list-[circle];
+	}
+	.post-prose :is(ul, ol) :is(ul, ol) ul {
+		@apply list-[square];
+	}
+	.post-prose :is(ul, ol) :is(ul, ol) :is(ul, ol) ul {
+		@apply list-disc;
+	}
+	.post-prose :is(ul, ol) :is(ul, ol) :is(ul, ol) :is(ul, ol) ul {
+		@apply list-[circle];
+	}
+	.post-prose :is(ul, ol) :is(ul, ol) :is(ul, ol) :is(ul, ol) :is(ul, ol) ul {
+		@apply list-[square];
+	}
+
+	.post-prose li {
+		@apply leading-[1.75];
+	}
+
+	.post-prose li > p,
+	.post-prose li > div > p {
+		@apply my-0;
+	}
+
+	.post-prose ul[data-type="taskList"] {
+		@apply list-none pl-0;
+	}
+	.post-prose li[data-type="taskItem"] {
+		@apply flex items-start gap-2.5;
+	}
+	.post-prose li[data-type="taskItem"] > div {
+		@apply min-w-0;
+	}
+	.post-prose li[data-checked="true"] > div {
+		@apply text-muted-foreground/60 line-through;
+	}
+
+	.post-prose blockquote {
+		@apply my-8 border-border border-l-2 pl-6 font-serif text-2xl text-foreground leading-snug not-italic;
+	}
+	.post-prose blockquote p {
+		@apply text-foreground;
+	}
+
+	.post-prose pre {
+		@apply my-6 overflow-x-auto border border-border bg-card p-4 font-mono text-[13px];
+	}
+	.post-prose :not(pre) > code {
+		@apply bg-foreground/5 px-1.5 py-0.5 font-mono text-[0.9em];
+	}
+
+	.post-prose hr {
+		@apply my-8 border-foreground/20;
+	}
+
+	.post-prose a {
+		@apply text-foreground underline;
+	}
+
+	.post-prose strong {
+		@apply font-semibold;
+		color: var(--semi-foreground);
+	}
+	.post-prose [style*="color"] strong {
+		color: inherit;
+	}
+}

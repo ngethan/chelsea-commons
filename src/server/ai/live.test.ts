@@ -4,15 +4,6 @@ import { runChat } from "@/server/ai/chat";
 import { createCoreCaller } from "@/server/trpc/root";
 import { describe, expect, it } from "vitest";
 
-/**
- * One real turn against the real model and whatever database `DATABASE_URL`
- * points at, acting as the first user on the roster. Read-only unless the
- * prompt asks for a change, and even then it stops at the proposal: nothing
- * here presses Apply. Off by default because it costs money and needs keys:
- *
- *   LIVE_AI=1 node --env-file=.env.local node_modules/vitest/vitest.mjs run src/server/ai/live.test.ts
- *   LIVE_PROMPT="Who opened the last update?" ...
- */
 describe.skipIf(process.env.LIVE_AI !== "1")("live", () => {
 	it("answers a read-only question", { timeout: 240_000 }, async () => {
 		const [u] = await db().select().from(user).limit(1);
@@ -51,9 +42,9 @@ describe.skipIf(process.env.LIVE_AI !== "1")("live", () => {
 				);
 				continue;
 			}
-			if (ev.type === "proposal") {
+			if (ev.type === "done" && ev.reason === "proposal") {
 				log.push(
-					`[proposal] ${JSON.stringify(ev.proposal, null, 1).slice(0, 2500)}`,
+					`[done] proposal ${JSON.stringify(ev.proposal, null, 1).slice(0, 2500)}`,
 				);
 				continue;
 			}

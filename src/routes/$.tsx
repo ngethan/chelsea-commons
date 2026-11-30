@@ -1,15 +1,19 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { buildSeoTags } from "../site-config";
 
 export const Route = createFileRoute("/$")({
+	loader: () => {
+		throw notFound();
+	},
 	head: () =>
 		buildSeoTags({
 			title: "404 - Page Not Found | Chelsea Commons",
 			description: "The page you're looking for doesn't exist.",
 			path: "/404",
+			robots: "noindex, nofollow",
 		}),
-	component: NotFound,
+	notFoundComponent: NotFound,
 });
 
 function NotFound() {

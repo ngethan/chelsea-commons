@@ -5,14 +5,6 @@ import { cn } from "@/lib/utils";
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui";
 import type * as React from "react";
 
-/**
- * Confirmation for anything that removes something.
- *
- * A real dialog rather than `window.confirm`: the native sheet is the one
- * thing on the page that cannot be made to match the rest of it, and there
- * are enough call sites here (delete a contact, delete an organization,
- * revoke access, revoke a link) that a component earns its place.
- */
 function AlertDialog({
 	...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
@@ -33,11 +25,6 @@ function AlertDialogContent({
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content>) {
 	return (
 		<AlertDialogPrimitive.Portal>
-			{/* One step above the sheet, not beside it: an alert raised from a
-			    drawer has to dim the drawer too, so its scrim sits over the
-			    sheet's content and the sheet's own scrim steps aside (see the
-			    rule in styles.css). Same darkness as the sheet's, so the page
-			    does not get darker when the alert arrives, only wider. */}
 			<AlertDialogPrimitive.Overlay
 				data-slot="alert-dialog-overlay"
 				className={cn(
@@ -129,7 +116,6 @@ function AlertDialogAction({
 	);
 }
 
-/** The whole pattern in one component, since every call site is the same shape. */
 function ConfirmButton({
 	title,
 	description,
@@ -162,11 +148,6 @@ function ConfirmButton({
 	);
 }
 
-/**
- * The same dialog driven by state rather than by a trigger, for the places
- * that have no button to hang it on: a context menu item, a keyboard
- * shortcut. Closing without confirming is the only other way out.
- */
 function ConfirmDialog({
 	open,
 	onOpenChange,

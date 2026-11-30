@@ -32,9 +32,7 @@ describe("authorizationUrl", () => {
 		expect(url.searchParams.get("scope")).toBe(
 			INTEGRATIONS.gmail.scopes.join(" "),
 		);
-		// Without both, Google returns no refresh token and the grant dies in an hour.
 		expect(url.searchParams.get("access_type")).toBe("offline");
-		// The chooser first, so the default account is not assumed.
 		expect(url.searchParams.get("prompt")).toBe("select_account consent");
 		expect(url.searchParams.get("state")).toBe("abc");
 		expect(url.searchParams.has("login_hint")).toBe(false);

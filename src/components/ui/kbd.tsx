@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
 
-/** A key. Slightly rounded, like the cap it stands for, at 3px like the checkbox. */
 function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
 	return (
 		<kbd

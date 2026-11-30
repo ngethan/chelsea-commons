@@ -1,15 +1,6 @@
 import { cn } from "@/lib/utils";
 import type * as React from "react";
 
-/**
- * Status, in a closed set of tones so the palette stays honest: the accent,
- * the pipeline green and amber, and neutral. No red: a badge never carries
- * an alarm here, and no `color` prop.
- *
- * A pill: a fill and no border. Badges and chips are the one family here
- * that is fully round, the way Ramp's are, because they are labels that
- * sit *on* a row rather than controls that sit *in* the page.
- */
 type Tone = "neutral" | "primary" | "success" | "warning";
 
 const TONE: Record<Tone, string> = {

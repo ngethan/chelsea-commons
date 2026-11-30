@@ -1,13 +1,14 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+	Dialog,
+	DialogClose,
+	DialogContent,
+	DialogTitle,
+	DialogTrigger,
+} from "@/components/ui/dialog";
 import { avatarColors, initialsFor } from "@/lib/avatar-hue";
 import { cn } from "@/lib/utils";
 
-/**
- * Anybody with a face in the admin: a contact, a user, the viewer. The
- * picture when there is one (Google gives users theirs; contacts have none
- * yet), otherwise initials on a colour that follows from the id, so the
- * same person is the same colour wherever they turn up.
- */
 export type Person = {
 	id: string;
 	name?: string | null;
@@ -15,12 +16,6 @@ export type Person = {
 	image?: string | null;
 };
 
-/**
- * Sized to what sits beside it. `xs` and `sm` for one line of text; `md`
- * for a table row's name with a line under it (36px, the two lines); `lg`
- * for a control; `xl` for a drawer head's title with its description (56px,
- * the two lines). A face shorter than the text beside it looks pinned on.
- */
 const SIZE = {
 	xs: { avatar: "size-5", text: "text-[9px]" },
 	sm: { avatar: "size-7", text: "text-[11px]" },
@@ -32,13 +27,15 @@ const SIZE = {
 export function PersonAvatar({
 	person,
 	size = "sm",
+	zoom,
 	className,
 }: {
 	person: Person;
 	size?: keyof typeof SIZE;
+	zoom?: boolean;
 	className?: string;
 }) {
-	return (
+	const avatar = (
 		<Avatar className={cn(SIZE[size].avatar, className)}>
 			{person.image && <AvatarImage src={person.image} alt="" />}
 			<AvatarFallback
@@ -48,5 +45,30 @@ export function PersonAvatar({
 				{initialsFor(person.name, person.email)}
 			</AvatarFallback>
 		</Avatar>
+	);
+	if (!zoom || !person.image) return avatar;
+	const label = person.name || person.email || "Photo";
+	return (
+		<Dialog>
+			<DialogTrigger
+				aria-label={`${label}, full size`}
+				className="shrink-0 cursor-zoom-in rounded-full"
+			>
+				{avatar}
+			</DialogTrigger>
+			<DialogContent
+				showCloseButton={false}
+				className="w-auto border-0 bg-transparent p-0 shadow-none sm:max-w-none"
+			>
+				<DialogTitle className="sr-only">{label}</DialogTitle>
+				<DialogClose className="cursor-zoom-out">
+					<img
+						src={person.image}
+						alt={label}
+						className="max-h-[85vh] max-w-[90vw] min-w-[min(80vw,480px)] object-contain"
+					/>
+				</DialogClose>
+			</DialogContent>
+		</Dialog>
 	);
 }

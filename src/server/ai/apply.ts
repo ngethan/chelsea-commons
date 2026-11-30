@@ -3,20 +3,11 @@ import type {
 	Operation,
 	OperationResult,
 } from "@/lib/ai-operations";
+import { organizationKey } from "@/lib/organization-key";
+import { KIND_OF_ENTRY, type OrganizationKind } from "@/lib/organization-kind";
 import { TRPCError } from "@trpc/server";
 import type { ToolContext } from "./read-tools";
 
-/**
- * Runs an approved proposal.
- *
- * Every operation goes through the tRPC procedure the admin's own button
- * would call, so the duplicate-address check, the activity log entry and
- * the search reindex are the ordinary ones, attributed to the signed-in
- * person. Operations run in order and independently: one failing does not
- * roll back the ones before it, because the procedures underneath are not
- * transactional either, and the card reports each row on its own so a
- * partial result is visible rather than hidden.
- */
 export async function applyOperations(
 	operations: Operation[],
 	tc: ToolContext,
@@ -24,27 +15,21 @@ export async function applyOperations(
 	const { caller } = tc;
 	const results: OperationResult[] = [];
 
-	/**
-	 * "At Acme" resolves once per proposal. Names are matched against the
-	 * live list case-insensitively and created when nothing matches, and the
-	 * result is remembered so twelve people at Acme make one organization.
-	 */
 	const organizationIds = new Map<string, string>();
 	async function organizationId(
 		ref: { id: string } | { name: string } | null | undefined,
+		kind: OrganizationKind = "company",
 	): Promise<string | null | undefined> {
 		if (ref === undefined) return undefined;
 		if (ref === null) return null;
 		if ("id" in ref) return ref.id;
-		const key = ref.name.trim().toLowerCase();
+		const key = `${kind}:${organizationKey(ref.name)}`;
 		const known = organizationIds.get(key);
 		if (known) return known;
-		const existing = (await caller.organizations.list()).find(
-			(o) => o.name.toLowerCase() === key,
-		);
-		const id =
-			existing?.id ??
-			(await caller.organizations.create({ name: ref.name.trim() })).id;
+		const { id } = await caller.organizations.resolve({
+			name: ref.name.trim(),
+			kind,
+		});
 		organizationIds.set(key, id);
 		return id;
 	}
@@ -70,18 +55,24 @@ export async function applyOperations(
 	): Promise<Omit<OperationResult, "index">> {
 		switch (operation.op) {
 			case "create_contact": {
+				const {
+					op: _op,
+					organization,
+					title,
+					university,
+					...fields
+				} = operation;
+				const org = (await organizationId(organization)) ?? null;
 				const row = await caller.contacts.create({
-					name: operation.name ?? null,
-					email: operation.email ?? null,
-					title: operation.title ?? null,
-					alternateEmails: operation.alternateEmails ?? [],
-					phone: operation.phone ?? null,
-					organizationId:
-						(await organizationId(operation.organization)) ?? null,
-					status: operation.status ?? "prospect",
-					tags: operation.tags ?? [],
-					pocs: operation.pocs ?? [],
-					notes: operation.notes ?? null,
+					...fields,
+					experiences: [
+						...(org || title
+							? [{ kind: "work" as const, organizationId: org, title }]
+							: []),
+						...(university
+							? [{ kind: "education" as const, name: university }]
+							: []),
+					],
 				});
 				return {
 					ok: true,
@@ -91,18 +82,24 @@ export async function applyOperations(
 			}
 
 			case "update_contact": {
-				const { id, op: _op, organization, ...fields } = operation;
-				const orgId = await organizationId(organization);
-				const row = await caller.contacts.update({
-					id,
-					...defined(fields),
-					...(orgId !== undefined ? { organizationId: orgId } : {}),
-				});
+				const { id, op: _op, ...fields } = operation;
+				const row = await caller.contacts.update({ id, ...fields });
 				return {
 					ok: true,
 					message: `Updated ${row.name || row.email || "the contact"}`,
 					id,
 				};
+			}
+
+			case "add_experience": {
+				const { contactId, kind, organization, title, startOn, endOn } =
+					operation;
+				const org = await organizationId(organization, KIND_OF_ENTRY[kind]);
+				const row = await caller.experiences.add({
+					contactId,
+					entry: { kind, organizationId: org, title, startOn, endOn },
+				});
+				return { ok: true, message: "Added", id: row.id };
 			}
 
 			case "remove_contact":
@@ -127,16 +124,13 @@ export async function applyOperations(
 					domain: operation.domain ?? null,
 					notes: operation.notes ?? null,
 				});
-				organizationIds.set(row.name.toLowerCase(), row.id);
+				organizationIds.set(`company:${organizationKey(row.name)}`, row.id);
 				return { ok: true, message: `Added ${row.name}`, id: row.id };
 			}
 
 			case "update_organization": {
 				const { id, op: _op, ...fields } = operation;
-				const row = await caller.organizations.update({
-					id,
-					...defined(fields),
-				});
+				const row = await caller.organizations.update({ id, ...fields });
 				return { ok: true, message: `Updated ${row.name}`, id };
 			}
 
@@ -163,7 +157,7 @@ export async function applyOperations(
 			case "create_links": {
 				const out = await caller.links.createForContacts({
 					postId: operation.postId,
-					contactIds: operation.contactIds,
+					target: { ids: operation.contactIds },
 				});
 				return {
 					ok: true,
@@ -200,11 +194,4 @@ export async function applyOperations(
 
 	const applied = results.filter((r) => r.ok).length;
 	return { results, applied, failed: results.length - applied };
-}
-
-/** Drops the keys an operation left unset, so a patch only touches what it names. */
-function defined<T extends Record<string, unknown>>(fields: T): Partial<T> {
-	return Object.fromEntries(
-		Object.entries(fields).filter(([, v]) => v !== undefined),
-	) as Partial<T>;
 }

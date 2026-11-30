@@ -6,12 +6,6 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-/**
- * The same surface and the same row as the context menu, on purpose: the
- * two appear in the same session, one from a button and one from the
- * pointer, and reading as two components made the difference look like a
- * mistake rather than a decision.
- */
 const DropdownMenu = DropdownMenuPrimitive.Root;
 
 const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;

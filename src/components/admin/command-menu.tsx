@@ -1,3 +1,5 @@
+import { NAV } from "@/components/admin/nav";
+import { OrganizationLogo } from "@/components/admin/organization-logo";
 import { PersonAvatar } from "@/components/admin/person-avatar";
 import { FilterTabs, StatusBadge } from "@/components/admin/primitives";
 import {
@@ -11,7 +13,8 @@ import {
 } from "@/components/ui/command";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { isEditingProse } from "@/lib/editing";
-import { canManageUsers } from "@/lib/roles";
+import { kindParam } from "@/lib/organization-kind";
+import { isAdmin } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 import type { SearchHit, SearchKind } from "@/server/search";
 import { trpc } from "@/trpc/client";
@@ -23,37 +26,13 @@ import {
 	CreativeCommons,
 	FileText,
 	Plus,
-	Settings,
 	Sparkles,
 	User,
 	UserPlus,
-	Users,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
-/**
- * Command-K.
- *
- * Idle, it is a launcher: the pages, the four things you can make, and the
- * people most recently touched. Typing turns it into search, and the search
- * is the server's: `search.query` runs a literal match and then the vectors,
- * and returns one list with each row saying which it came from. cmdk's own
- * filtering is off (`shouldFilter={false}`) because it would fuzzy-match the
- * server's answers a second time and hide the semantic ones, whose titles
- * need not contain the words you typed.
- *
- * The query is kept across opens, the way a browser keeps its find bar: the
- * second reach for cmd+K is usually for the same thing.
- */
-
 type Tab = "all" | SearchKind;
-
-const NAV = [
-	{ label: "Contacts", to: "/admin/contacts", icon: Users },
-	{ label: "Organizations", to: "/admin/organizations", icon: Building2 },
-	{ label: "Writing", to: "/admin/writing", icon: FileText },
-	{ label: "Settings", to: "/admin/settings", icon: Settings },
-] as const;
 
 const ACTIONS = [
 	{
@@ -99,11 +78,6 @@ function matches(label: string, q: string) {
 	return !q || label.toLowerCase().includes(q.toLowerCase());
 }
 
-/**
- * How sure the vectors are, as a dot and a number. The thresholds are for
- * `text-embedding-3-small`, where 0.6 is a clear match and 0.45 a plausible
- * one; the number is shown so the thresholds can be judged by eye.
- */
 function Similarity({ score }: { score: number }) {
 	return (
 		<span
@@ -131,8 +105,19 @@ function HitRow({ hit, onSelect }: { hit: SearchHit; onSelect: () => void }) {
 		<CommandItem value={`${hit.kind}:${hit.id}`} onSelect={onSelect}>
 			{hit.kind === "contact" ? (
 				<PersonAvatar
-					person={{ id: hit.id, name: hit.title, email: hit.subtitle }}
+					person={{
+						id: hit.id,
+						name: hit.title,
+						email: hit.subtitle,
+						image: hit.image,
+					}}
 					size="xs"
+				/>
+			) : hit.kind === "organization" ? (
+				<OrganizationLogo
+					logoUrl={hit.logoUrl}
+					logoStyle={hit.logoStyle}
+					kind={hit.organizationKind}
 				/>
 			) : (
 				<Icon />
@@ -146,7 +131,7 @@ function HitRow({ hit, onSelect }: { hit: SearchHit; onSelect: () => void }) {
 				)}
 			</div>
 			<div className="ml-2 flex shrink-0 items-center gap-2">
-				{hit.status && <StatusBadge status={hit.status} />}
+				{hit.kind === "contact" && <StatusBadge status={hit.status} />}
 				{hit.similarity !== null && <Similarity score={hit.similarity} />}
 			</div>
 		</CommandItem>
@@ -160,15 +145,12 @@ export function CommandMenu({
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	/** Opens the assistant's drawer. */
 	onAsk?: () => void;
 }) {
 	const navigate = useNavigate();
 	const [search, setSearch] = useState("");
 	const [tab, setTab] = useState<Tab>("all");
 
-	// One request per pause in typing, not per keystroke: each one may be an
-	// embedding call.
 	const debounced = useDebouncedValue(search, 250);
 	const q = debounced.trim();
 
@@ -182,7 +164,6 @@ export function CommandMenu({
 	);
 	const recent = trpc.search.recent.useQuery(undefined, { enabled: open });
 
-	// The tab is about one answer. The query survives a close; the tab does not.
 	useEffect(() => {
 		if (!open) setTab("all");
 	}, [open]);
@@ -204,10 +185,8 @@ export function CommandMenu({
 		.filter((g) => g.hits.length > 0);
 
 	const { user } = useRouteContext({ from: "/admin" });
-	const manage = canManageUsers(user?.role);
-	const nav = NAV.filter(
-		(item) => (manage || !("manage" in item)) && matches(item.label, q),
-	);
+	const manage = isAdmin(user?.role);
+	const nav = NAV.filter((item) => matches(item.label, q));
 	const actions = ACTIONS.filter(
 		(item) => (manage || !("manage" in item)) && matches(item.label, q),
 	);
@@ -225,8 +204,14 @@ export function CommandMenu({
 	function open_(hit: SearchHit) {
 		if (hit.kind === "contact")
 			return go("/admin/contacts", { contact: hit.id });
-		if (hit.kind === "organization")
-			return go("/admin/organizations", { org: hit.id });
+		if (hit.kind === "organization") {
+			onOpenChange(false);
+			return navigate({
+				to: "/admin/organizations/$id",
+				params: { id: hit.id },
+				search: { kind: kindParam(hit.organizationKind) },
+			});
+		}
 		onOpenChange(false);
 		navigate({ to: "/admin/writing/$id", params: { id: hit.id } });
 	}
@@ -360,8 +345,6 @@ export function CommandMenu({
 				)}
 			</CommandList>
 
-			{/* Only when the vectors were skipped: a short list that looks like
-			    the whole answer is worse than a note saying it is not. */}
 			{q.length >= 3 && results.data && !results.data.semantic && (
 				<CommandFooter>
 					<Sparkles className="size-3 text-muted-foreground/50" />
@@ -372,14 +355,11 @@ export function CommandMenu({
 	);
 }
 
-/** Binds cmd+K / ctrl+K. Its own hook so the shell stays markup. */
 export function useCommandShortcut(onOpen: () => void) {
 	useEffect(() => {
 		function onKeyDown(event: KeyboardEvent) {
 			if (event.key !== "k" || !(event.metaKey || event.ctrlKey)) return;
-			// cmd-K makes a link out of selected prose before it opens this.
 			if (isEditingProse(event.target)) return;
-			// Otherwise the browser's own find-in-page or address bar takes it.
 			event.preventDefault();
 			onOpen();
 		}

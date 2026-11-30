@@ -3,11 +3,6 @@ import { newState, stateCookie } from "@/server/integrations/state";
 import { createTRPCContext } from "@/server/trpc/init";
 import { createFileRoute } from "@tanstack/react-router";
 
-/**
- * Step one of connecting an integration: send the signed-in person to
- * Google's consent screen for that integration's scopes. The grant that
- * comes back lands in `../callback`.
- */
 export const Route = createFileRoute("/api/integrations/$provider/start")({
 	server: {
 		handlers: {

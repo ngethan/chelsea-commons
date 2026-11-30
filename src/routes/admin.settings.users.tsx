@@ -1,8 +1,11 @@
 import {
-	ColumnHead,
-	FillHead,
-	useColumnWidths,
-} from "@/components/admin/column-sizing";
+	type Column,
+	ListHead,
+	ListRow,
+	ListSkeleton,
+	sortersOf,
+	useColumns,
+} from "@/components/admin/list";
 import { PersonAvatar } from "@/components/admin/person-avatar";
 import {
 	Empty,
@@ -10,15 +13,14 @@ import {
 	Mono,
 	Page,
 	PageScroll,
-	RowsSkeleton,
 	TableFoot,
 	Tinted,
 } from "@/components/admin/primitives";
 import { RowMenu } from "@/components/admin/row-menu";
+import { useSearchState } from "@/components/admin/search-state";
 import { SettingsHead } from "@/components/admin/settings-head";
-import { sortRows, useSort } from "@/components/admin/sorting";
+import { sortControl, sortRows } from "@/components/admin/sorting";
 import { useUnsavedGuard } from "@/components/admin/unsaved-guard";
-import { useDrawerParam } from "@/components/admin/use-drawer-param";
 import { ConfirmButton } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { FloatingInput, FloatingSelect } from "@/components/ui/floating-field";
@@ -31,20 +33,16 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from "@/components/ui/sheet";
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHeader,
-	TableRow,
-} from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import { copyText } from "@/lib/clipboard";
+import { formatDate, formatMonthDay } from "@/lib/format";
 import {
 	DEFAULT_ROLE,
 	ROLE_LABEL,
 	type Role,
 	assignableRoles,
 	canEditPeople,
-	canManageUsers,
+	isAdmin,
 } from "@/lib/roles";
 import { toast } from "@/lib/toast";
 import type { AppRouter } from "@/server/trpc/root";
@@ -60,22 +58,10 @@ import { Link, UserRoundCheck, UserRoundX } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 
-/**
- * Where somebody on the roster goes to make an account. There is no mail
- * transport here, so the person inviting them sends this themselves.
- */
 const joinLink = () => `${buildCanonicalUrl("/sign-in")}?mode=create`;
 
-async function copyJoinLink() {
-	try {
-		await navigator.clipboard.writeText(joinLink());
-		toast.success("Link copied.");
-	} catch {
-		toast.error(`Could not copy. The link is ${joinLink()}`);
-	}
-}
+const copyJoinLink = () => copyText(joinLink(), "Link copied.");
 
-/** The roles the signed-in person may hand out, as select rows. */
 function useRoleOptions() {
 	const { user } = useRouteContext({ from: "/admin" });
 	const mine = user?.role ?? null;
@@ -89,25 +75,15 @@ function useRoleOptions() {
 	};
 }
 
-const day = (value: Date | string) =>
-	new Date(value).toLocaleDateString("en-US", {
-		month: "short",
-		day: "numeric",
-		year: "numeric",
-	});
-
 export const Route = createFileRoute("/admin/settings/users")({
 	head: () => ({ meta: [{ title: "Admin | Settings" }] }),
 	validateSearch: z.object({
 		sheet: z.enum(["invite"]).optional(),
 		user: z.string().optional(),
-		/** `<column>:<asc|desc>`; see `sorting.ts`. */
 		sort: z.string().optional(),
 	}),
-	// The server refuses a member's changes either way; this keeps them from
-	// landing on a page whose every control would say so.
 	beforeLoad: ({ context }) => {
-		if (!canManageUsers(context.user?.role)) {
+		if (!isAdmin(context.user?.role)) {
 			throw redirect({ to: "/admin/contacts" });
 		}
 	},
@@ -116,29 +92,80 @@ export const Route = createFileRoute("/admin/settings/users")({
 
 type Row = inferRouterOutputs<AppRouter>["access"]["list"][number];
 
-/** Active, invited but never signed in, or revoked. */
 function State({ row }: { row: Row }) {
 	if (row.revokedAt) return <Tinted tone="neutral">Revoked</Tinted>;
 	if (row.userId) return <Tinted tone="success">Active</Tinted>;
 	return <Tinted tone="neutral">Invited</Tinted>;
 }
 
+const COLUMNS: Column<Row>[] = [
+	{
+		id: "person",
+		head: "Person",
+		skeleton: "person",
+		cell: (row) => (
+			<div className="flex items-center gap-2.5">
+				<PersonAvatar person={{ ...row, id: row.userId ?? row.id }} size="md" />
+				<div className="min-w-0">
+					<div className="truncate font-medium">
+						{row.name ?? row.email}
+						{row.isYou && (
+							<span className="ml-1.5 font-normal text-[12px] text-muted-foreground">
+								you
+							</span>
+						)}
+					</div>
+					{row.name && (
+						<Mono className="mt-0.5 block truncate text-[12px]">
+							{row.email}
+						</Mono>
+					)}
+				</div>
+			</div>
+		),
+	},
+	{
+		id: "role",
+		head: "Role",
+		width: 140,
+		skeleton: "text",
+		cell: (row) => ROLE_LABEL[row.role],
+	},
+	{
+		id: "state",
+		head: "State",
+		width: 140,
+		skeleton: "text",
+		cell: (row) => <State row={row} />,
+	},
+	{
+		id: "added",
+		head: "Added",
+		width: 140,
+		className: "hidden md:table-cell",
+		cellClassName: "text-muted-foreground tabular-nums",
+		skeleton: "date",
+		sort: (row) => row.createdAt,
+		cell: (row) => formatMonthDay(row.createdAt),
+	},
+];
+
 function UsersPage() {
-	const sheet = useDrawerParam("sheet");
-	const person = useDrawerParam("user");
+	const search = Route.useSearch();
+	const { set, drawer } = useSearchState(search);
+	const sheet = drawer("sheet");
+	const person = drawer("user");
 	const list = trpc.access.list.useQuery();
 	const rows = list.data ?? [];
-	const sorting = useSort();
-	const sorted = sortRows(rows, sorting.sort, {
-		added: (row) => row.createdAt,
-	});
+	const sorting = sortControl(search.sort, (sort) => set({ sort }));
+	const sorted = sortRows(rows, sorting.sort, sortersOf(COLUMNS));
 	const live = rows.filter((row) => !row.revokedAt);
 	const admins = live.filter(
 		(row) => row.role === "admin" || row.role === "owner",
 	);
 	const actions = useRosterActions();
 	const { editor } = useRoleOptions();
-	const cols = useColumnWidths("users", { role: 140, state: 140, added: 140 });
+	const cols = useColumns("users", COLUMNS);
 
 	return (
 		<Page>
@@ -148,38 +175,9 @@ function UsersPage() {
 
 			<PageScroll>
 				<ListTable>
-					<TableHeader>
-						<TableRow>
-							<FillHead cols={cols}>Person</FillHead>
-							<ColumnHead cols={cols} id="role">
-								Role
-							</ColumnHead>
-							<ColumnHead cols={cols} id="state">
-								State
-							</ColumnHead>
-							<ColumnHead
-								cols={cols}
-								id="added"
-								last
-								sort={sorting.on("added")}
-								className="hidden text-right md:table-cell"
-							>
-								Added
-							</ColumnHead>
-						</TableRow>
-					</TableHeader>
+					<ListHead columns={COLUMNS} cols={cols} sorting={sorting} />
 					<TableBody>
-						{list.isLoading && (
-							<RowsSkeleton
-								rows={3}
-								cells={[
-									"person",
-									"text",
-									"text",
-									{ kind: "date", className: "hidden md:table-cell" },
-								]}
-							/>
-						)}
+						{list.isLoading && <ListSkeleton columns={COLUMNS} rows={3} />}
 						{sorted.map((row) => (
 							<RowMenu
 								key={row.id}
@@ -206,48 +204,12 @@ function UsersPage() {
 											},
 								]}
 							>
-								<TableRow
-									className={
-										row.revokedAt
-											? "cursor-pointer opacity-55"
-											: "cursor-pointer"
-									}
+								<ListRow
+									row={row}
+									columns={COLUMNS}
+									className={row.revokedAt ? "opacity-55" : undefined}
 									onClick={() => person.open(row.id)}
-								>
-									<TableCell>
-										<div className="flex items-center gap-2.5">
-											<PersonAvatar
-												person={{ ...row, id: row.userId ?? row.id }}
-												size="md"
-											/>
-											<div className="min-w-0">
-												<div className="truncate font-medium">
-													{row.name ?? row.email}
-													{row.isYou && (
-														<span className="ml-1.5 font-normal text-[12px] text-muted-foreground">
-															you
-														</span>
-													)}
-												</div>
-												{row.name && (
-													<Mono className="mt-0.5 block truncate text-[12px]">
-														{row.email}
-													</Mono>
-												)}
-											</div>
-										</div>
-									</TableCell>
-									<TableCell>{ROLE_LABEL[row.role]}</TableCell>
-									<TableCell>
-										<State row={row} />
-									</TableCell>
-									<TableCell className="hidden text-right text-muted-foreground tabular-nums md:table-cell">
-										{new Date(row.createdAt).toLocaleDateString("en-US", {
-											month: "short",
-											day: "numeric",
-										})}
-									</TableCell>
-								</TableRow>
+								/>
 							</RowMenu>
 						))}
 					</TableBody>
@@ -275,7 +237,6 @@ function UsersPage() {
 	);
 }
 
-/** Revoke and restore, shared by the row menu and the drawer. */
 function useRosterActions() {
 	const utils = trpc.useUtils();
 
@@ -284,7 +245,6 @@ function useRosterActions() {
 			await utils.access.list.invalidate();
 			toast.success("Revoked, and their session is gone.");
 		},
-		onError: (err) => toast.error(err.message),
 	});
 
 	const restore = trpc.access.restore.useMutation({
@@ -292,18 +252,11 @@ function useRosterActions() {
 			await utils.access.list.invalidate();
 			toast.success("Restored.");
 		},
-		onError: (err) => toast.error(err.message),
 	});
 
 	return { revoke, restore };
 }
 
-/**
- * One person on the roster: what they can do, and whether they still can.
- * The role is the only thing typed here; the rest is read, and the footer
- * carries the two things that change their standing. An admin opens it and
- * reads; only an owner's copy has anything to press.
- */
 function PersonSheet({
 	id,
 	row,
@@ -327,13 +280,9 @@ function PersonSheet({
 			toast.success(`Now ${ROLE_LABEL[saved.role].toLowerCase()}.`);
 			onClose();
 		},
-		onError: (err) => toast.error(err.message),
 	});
 
-	// The list has the row or it does not; there is nothing to fetch.
 	const locked = !editor || !row || row.isYou || Boolean(row.revokedAt);
-	// The select needs the current role among its rows even when the reader
-	// could not hand it out, or it would show blank.
 	const roleOptions = options.some((o) => o.value === seed)
 		? options
 		: [{ value: seed, label: ROLE_LABEL[seed] }, ...options];
@@ -395,7 +344,7 @@ function PersonSheet({
 												Added
 											</TableCell>
 											<TableCell className="tabular-nums">
-												{day(row.createdAt)}
+												{formatDate(row.createdAt)}
 											</TableCell>
 										</TableRow>
 										<TableRow className="hover:bg-transparent">
@@ -403,7 +352,7 @@ function PersonSheet({
 												Signed in
 											</TableCell>
 											<TableCell className="tabular-nums">
-												{row.signedInAt ? day(row.signedInAt) : "Never"}
+												{row.signedInAt ? formatDate(row.signedInAt) : "Never"}
 											</TableCell>
 										</TableRow>
 										{row.revokedAt && (
@@ -412,7 +361,7 @@ function PersonSheet({
 													Revoked
 												</TableCell>
 												<TableCell className="tabular-nums">
-													{day(row.revokedAt)}
+													{formatDate(row.revokedAt)}
 												</TableCell>
 											</TableRow>
 										)}
@@ -495,7 +444,6 @@ function InviteSomebody({ onClose }: { onClose: () => void }) {
 			);
 			onClose();
 		},
-		onError: (err) => toast.error(err.message),
 	});
 
 	return (

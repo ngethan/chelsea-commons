@@ -1,0 +1,1278 @@
+{
+	"company:9mothers": {
+		"name": "9 Mothers",
+		"kind": "company",
+		"domain": "9mothers.com"
+	},
+	"company:abbvie": {
+		"name": "AbbVie",
+		"kind": "company",
+		"domain": "abbvie.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/abbvie.com/original-WSsyQ3wiYIkpe1MF2iBrNjxmV29zUl.png"
+	},
+	"company:acelabusa": {
+		"name": "Acelab USA",
+		"kind": "company",
+		"domain": "acelabusa.com"
+	},
+	"company:adassafe": {
+		"name": "ADAS-Safe",
+		"kind": "company",
+		"domain": "adas-safe.com"
+	},
+	"company:aifrontdesk": {
+		"name": "AIFrontdesk",
+		"kind": "company",
+		"domain": "aifrontdesk.com"
+	},
+	"company:airkaren": {
+		"name": "airkaren",
+		"kind": "company",
+		"domain": "airkaren.com"
+	},
+	"company:alphapartners": {
+		"name": "Alpha Partners",
+		"kind": "company",
+		"domain": "alphapartners.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/alphapartners.com/original-1XIRmKnSu7xh2zJDs0oDu5CJeaV0Ju.png"
+	},
+	"company:alsocapital": {
+		"name": "Also Capital",
+		"kind": "company",
+		"domain": "alsocapital.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/alsocapital.com/original-rbXHOmpwQCP91Jpmsez7xTUKKNl6UH.png"
+	},
+	"company:amazon": {
+		"name": "Amazon",
+		"kind": "company",
+		"domain": "amazon.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/amazon.com/original-Oy6za0bgYnwazGC57SsNNJvcrGsN4z.png"
+	},
+	"company:amazonwebservices": {
+		"name": "Amazon Web Services",
+		"kind": "company",
+		"domain": "amazon.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/amazon.com/original-mBipeN24EwTndyk9JK2hYHZipiPsZp.png"
+	},
+	"company:aqrcapitalmanagement": {
+		"name": "AQR Capital Management",
+		"kind": "company",
+		"domain": "aqr.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/aqr.com/original-dITdK4NhRwI0WNvlax3c1NYviTFxjR.png"
+	},
+	"company:arcesium": {
+		"name": "Arcesium",
+		"kind": "company",
+		"domain": "arcesium.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/arcesium.com/original-BvZr25Bl6f9Vg7ZhYRGIOz7gPRz5Rw.png"
+	},
+	"company:aresmanagement": {
+		"name": "Ares Management",
+		"kind": "company",
+		"domain": "aresmgmt.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/aresmgmt.com/original-TPLqqpakiuWPVVnr3qys1ALsfH7Wyk.png"
+	},
+	"company:ascension": {
+		"name": "Ascension",
+		"kind": "company",
+		"domain": "ascension.org",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/ascension.org/original-Hr3LsXKcLc0QMnqyW4NlxjgPqpU4DE.png"
+	},
+	"company:athletespen": {
+		"name": "Athletes Pen",
+		"kind": "company",
+		"domain": "athletespen.com"
+	},
+	"company:attentionai": {
+		"name": "Attention AI",
+		"kind": "company",
+		"domain": "attention.com"
+	},
+	"company:audacious": {
+		"name": "Audacious",
+		"kind": "company",
+		"domain": "audacious.co"
+	},
+	"company:autoace": {
+		"name": "AutoAce",
+		"kind": "company",
+		"domain": "autoace.ai"
+	},
+	"company:autodesk": {
+		"name": "Autodesk",
+		"kind": "company",
+		"domain": "autodesk.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/autodesk.com/original-34cAkMFYmtzkfsSFQRWdLuxEESCZRv.png"
+	},
+	"company:bessemertrust": {
+		"name": "Bessemer Trust",
+		"kind": "company",
+		"domain": "bessemertrust.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/bessemertrust.com/original-ibbZ69G07XQc4jrO7PmVT6Phoe1yKz.png"
+	},
+	"company:bestyai": {
+		"name": "Besty AI",
+		"kind": "company",
+		"domain": "getbesty.ai",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/getbesty.ai/original-8Q4RSoDfnxjjxAD6iajpmXkPfDaRaC.png"
+	},
+	"company:blackbox": {
+		"name": "BlackBox",
+		"kind": "company",
+		"domain": "blackbox.ai"
+	},
+	"company:bloombergbeta": {
+		"name": "Bloomberg Beta",
+		"kind": "company",
+		"domain": "bloombergbeta.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/bloombergbeta.com/original-JNXQEJqX7N2X0LsPb2IowBB0XOeTPZ.png"
+	},
+	"company:bloombergphilanthropies": {
+		"name": "Bloomberg Philanthropies",
+		"kind": "company",
+		"domain": "bloomberg.org",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/bloomberg.org/original-Y8ITbNn3g9KFdH7DW0wk2WeCIqUmhd.png"
+	},
+	"company:blueowlcapital": {
+		"name": "Blue Owl Capital",
+		"kind": "company",
+		"domain": "blueowl.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/blueowl.com/original-eUUTGrszTvNDlzHiT2ra2hg7SnRJjM.png"
+	},
+	"company:bnpparibas": {
+		"name": "BNP Paribas",
+		"kind": "company",
+		"domain": "group.bnpparibas",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/group.bnpparibas/original-37Nr664tFyi4bnNWcICiTdfSJQYnpg.png"
+	},
+	"company:bostonconsultinggroup": {
+		"name": "Boston Consulting Group",
+		"kind": "company",
+		"domain": "bcg.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/bcg.com/original-9sVwQVjqMP7CGLHIg1AIecSEScQcBY.png"
+	},
+	"company:boutiqueventurepartners": {
+		"name": "Boutique Venture Partners",
+		"kind": "company",
+		"domain": "boutiquevc.com"
+	},
+	"company:brekfuz": {
+		"name": "Brekfuz",
+		"kind": "company",
+		"domain": "brekfuz.com"
+	},
+	"company:caddy": {
+		"name": "Caddy",
+		"kind": "company",
+		"domain": "caddy.app"
+	},
+	"company:campaigncrafters": {
+		"name": "Campaign Crafters",
+		"kind": "company",
+		"domain": "campaigncraftersmedia.com"
+	},
+	"company:campus": {
+		"name": "Campus",
+		"kind": "company",
+		"domain": "campus.edu"
+	},
+	"company:capstarventures": {
+		"name": "Capstar Ventures",
+		"kind": "company",
+		"domain": "capstarventures.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/capstarventures.com/original-GhcjYIzw99h7Fey4EpseFejexo6lYb.png"
+	},
+	"company:capstoneinvestmentadvisors": {
+		"name": "Capstone Investment Advisors",
+		"kind": "company",
+		"domain": "capstoneco.com"
+	},
+	"company:chapter": {
+		"name": "Chapter",
+		"kind": "company",
+		"domain": "getchapter.com"
+	},
+	"company:cheekyfit": {
+		"name": "Cheeky-Fit",
+		"kind": "company",
+		"domain": "cheeky-fit.com"
+	},
+	"company:circadianventures": {
+		"name": "Circadian Ventures",
+		"kind": "company",
+		"domain": "circadianventures.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/circadianventures.com/original-L9UntznbD9jIKqVuoEdhxXQN7aMGB7.png"
+	},
+	"company:cisco": {
+		"name": "Cisco",
+		"kind": "company",
+		"domain": "cisco.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/cisco.com/original-1K9VKBq8w6rq8qHMHsoSbmgVxyVA5t.png"
+	},
+	"company:clarkconstruction": {
+		"name": "Clark Construction",
+		"kind": "company",
+		"domain": "clarkconstruction.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/clarkconstruction.com/original-bd5SRtXZHgu5g65VIp5B97SPuD2d9k.png"
+	},
+	"company:coadydiemar": {
+		"name": "Coady Diemar",
+		"kind": "company",
+		"domain": "coadydiemar.com"
+	},
+	"company:collectedai": {
+		"name": "CollectedAI",
+		"kind": "company",
+		"domain": "collected-ai.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/collected-ai.com/original-QNPe34UD5ohLaUHiVhFFqQzAgj6CCe.png"
+	},
+	"company:commacapital": {
+		"name": "Comma Capital",
+		"kind": "company",
+		"domain": "comma.vc"
+	},
+	"company:communitascapital": {
+		"name": "Communitas Capital",
+		"kind": "company",
+		"domain": "communitascapital.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/communitascapital.com/original-gk1S3zMFUfYQMtDkX89OIZndpSOw8c.png"
+	},
+	"company:connectalum": {
+		"name": "ConnectAlum",
+		"kind": "company",
+		"domain": "connectalum.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/connectalum.com/original-BFHv7ovUvmyihBUnGeRrFXKEzqDeO0.png"
+	},
+	"company:daiwacapitalmarketsamerica": {
+		"name": "Daiwa Capital Markets America",
+		"kind": "company",
+		"domain": "us.daiwacm.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/us.daiwacm.com/original-EnGn8ibu0ahlruL13okKqRQVJQtxIh.png"
+	},
+	"company:daringventures": {
+		"name": "Daring Ventures",
+		"kind": "company",
+		"domain": "daringventures.vc"
+	},
+	"company:deloitte": {
+		"name": "Deloitte",
+		"kind": "company",
+		"domain": "deloitte.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/deloitte.com/original-KhgrXmGpciNMnqzephDmehWUk8Ny8C.png"
+	},
+	"company:deloscapital": {
+		"name": "Delos Capital",
+		"kind": "company",
+		"domain": "deloscapital.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/deloscapital.com/original-FMd8bBo3MeLoVEvYGayjjjSX907Nxc.png"
+	},
+	"company:deshawrenewableinvestments": {
+		"name": "D.E. Shaw Renewable Investments",
+		"kind": "company",
+		"domain": "deshaw.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/deshaw.com/original-ReiFNyf7MnD7Ld2Mi0nYfbN78mGBuW.png"
+	},
+	"company:discover716": {
+		"name": "Discover716",
+		"kind": "company",
+		"domain": "discover716.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/discover716.com/original-71ofSTFMlhlERu5MjR9qnP7PIsWyhc.png"
+	},
+	"company:doordash": {
+		"name": "DoorDash",
+		"kind": "company",
+		"domain": "doordash.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/doordash.com/original-FcoFCqPGTi7NRwy6XPtEgS9f7VUDDr.png"
+	},
+	"company:easehealth": {
+		"name": "Ease Health",
+		"kind": "company",
+		"domain": "easehealth.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/easehealth.com/original-ZjsvFRNOs2cX18PlI4ndsSIhOscmac.png"
+	},
+	"company:egra": {
+		"name": "Egra",
+		"kind": "company",
+		"domain": "egra.ai"
+	},
+	"company:elliottinvestmentmanagement": {
+		"name": "Elliott Investment Management",
+		"kind": "company",
+		"domain": "elliottmgmt.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/elliottmgmt.com/original-zip5SgljDgcIotqAivnZSjJ6tNfmNQ.png"
+	},
+	"company:emeraldai": {
+		"name": "Emerald AI",
+		"kind": "company",
+		"domain": "emeraldai.co"
+	},
+	"company:ernstandyoung": {
+		"name": "Ernst & Young",
+		"kind": "company",
+		"domain": "ey.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/ey.com/original-q6KttyN3L8AkUwxEzNdeqC3d1xgGSl.png"
+	},
+	"company:exnihilovc": {
+		"name": "Exnihilo VC",
+		"kind": "company",
+		"domain": "exnihilo.vc",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/exnihilo.vc/original-eSSImcDhN7k4u9XHugVWVk0JgHE7uq.png"
+	},
+	"company:ey": {
+		"name": "EY",
+		"kind": "company",
+		"domain": "ey.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/ey.com/original-h74hM0ZlQI4xbvKUpEwsUHZihAZBA6.png"
+	},
+	"company:eyfoundry": {
+		"name": "EY Foundry",
+		"kind": "company",
+		"domain": "ey.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/ey.com/original-QIPWn4zdf3Pnk90YIxoJhMWlWk8g3W.png"
+	},
+	"company:eyparthenon": {
+		"name": "EY-Parthenon",
+		"kind": "company",
+		"domain": "ey.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/ey.com/original-ebRlR0oAVa1SISFM0XU8P15mP5uByV.png"
+	},
+	"company:fastgen": {
+		"name": "FastGen",
+		"kind": "company",
+		"domain": "fastgen.com"
+	},
+	"company:federalreservebankofnewyork": {
+		"name": "Federal Reserve Bank of New York",
+		"kind": "company",
+		"domain": "newyorkfed.org",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/newyorkfed.org/original-JfaNMmUdic9w7P33lBarniHYyizXYr.png"
+	},
+	"company:firstmark": {
+		"name": "FirstMark",
+		"kind": "company",
+		"domain": "firstmark.com"
+	},
+	"company:fitfo": {
+		"name": "Fitfo",
+		"kind": "company",
+		"domain": "fitfo.app"
+	},
+	"company:flatironinstitute": {
+		"name": "Flatiron Institute",
+		"kind": "company",
+		"domain": "flatironinstitute.org",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/flatironinstitute.org/original-GDDhKr9nI3y9PoqCc7y6scWWDoY8sL.png"
+	},
+	"company:fonziai": {
+		"name": "Fonzi AI",
+		"kind": "company",
+		"domain": "fonzi.ai",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/fonzi.ai/original-mQveEbWD4hLDGHJeiz1WrOGR9iXnM4.png"
+	},
+	"company:forus": {
+		"name": "Forus",
+		"kind": "company",
+		"domain": "forus.com"
+	},
+	"company:ftnss": {
+		"name": "FTNSS",
+		"kind": "company",
+		"domain": "ftnss.app"
+	},
+	"company:galaxydigital": {
+		"name": "Galaxy Digital",
+		"kind": "company",
+		"domain": "galaxydigital.io",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/galaxydigital.io/original-WLIM6j3YNuMIkQhQH6TSUn2TJuXteG.png"
+	},
+	"company:germanresearchcenterforartificialintelligence": {
+		"name": "German Research Center for Artificial Intelligence",
+		"kind": "company",
+		"domain": "dfki.de",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/dfki.de/original-mwIDeFnHpy7DLMtzYY0WQOWllQzWrv.png"
+	},
+	"company:girlswhoinvest": {
+		"name": "Girls Who Invest",
+		"kind": "company",
+		"domain": "girlswhoinvest.org",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/girlswhoinvest.org/original-Zt8pCogVKunlvoasNDV6S8sc0VW9tN.png"
+	},
+	"company:globalvox": {
+		"name": "Globalvox",
+		"kind": "company",
+		"domain": "globalvox.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/globalvox.com/original-C1XqesQppnFZV20YTOLrq30KBMl7ma.png"
+	},
+	"company:glynacai": {
+		"name": "Glynac AI",
+		"kind": "company",
+		"domain": "glynac.ai"
+	},
+	"company:greycroft": {
+		"name": "Greycroft",
+		"kind": "company",
+		"domain": "greycroft.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/greycroft.com/original-SFwZ7RVAvAuVAccdVuXzsY9ogptkVQ.png"
+	},
+	"company:guardexai": {
+		"name": "Guardex AI",
+		"kind": "company",
+		"domain": "guardex.ai"
+	},
+	"company:houlihanlokey": {
+		"name": "Houlihan Lokey",
+		"kind": "company",
+		"domain": "hl.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/hl.com/original-KxN3x0KuKr844HdhXDXRoyJa6A9rLA.png"
+	},
+	"company:hpsinvestmentpartners": {
+		"name": "HPS Investment Partners",
+		"kind": "company",
+		"domain": "hpspartners.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/hpspartners.com/original-4NMqwl71z1FU6KjZGrtKBCQ3WtIxdU.png"
+	},
+	"company:humbition": {
+		"name": "Humbition",
+		"kind": "company",
+		"domain": "humbition.com"
+	},
+	"company:huntercollege": {
+		"name": "Hunter College",
+		"kind": "company",
+		"domain": "hunter.cuny.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/hunter.cuny.edu/original-ZZ5HCF9XeXDFqvHDYFpRlHuBaLJlNw.png"
+	},
+	"company:innovationforgeai": {
+		"name": "Innovation Forge AI",
+		"kind": "company",
+		"domain": "innovationforgeai.com"
+	},
+	"company:insightinnovationventures": {
+		"name": "Insight Innovation Ventures",
+		"kind": "company",
+		"domain": "insightinnovationventures.com"
+	},
+	"company:interactivebrokers": {
+		"name": "Interactive Brokers",
+		"kind": "company",
+		"domain": "interactivebrokers.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/interactivebrokers.com/original-h6S8qMAFgLPJRTVmoNaGCXQdb8H7th.png"
+	},
+	"company:j2ventures": {
+		"name": "J2 Ventures",
+		"kind": "company",
+		"domain": "j2vp.com"
+	},
+	"company:janestreet": {
+		"name": "Jane Street",
+		"kind": "company",
+		"domain": "janestreet.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/janestreet.com/original-oQDGIdt7yDl43tjDkqQCgWXJLVmuby.png"
+	},
+	"company:johndeere": {
+		"name": "John Deere",
+		"kind": "company",
+		"domain": "deere.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/deere.com/original-pAqsif7oLbGLjFZjjKkOuRlYdS3pqo.png"
+	},
+	"company:kargo": {
+		"name": "Kargo",
+		"kind": "company",
+		"domain": "kargo.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/kargo.com/original-ifFdO3WOIPUC1gwsfpQ1ahmqYCZH0W.png"
+	},
+	"company:keenovatherapeutics": {
+		"name": "Keenova Therapeutics",
+		"kind": "company",
+		"domain": "keenova.com"
+	},
+	"company:lanternpointlabs": {
+		"name": "Lantern Point Labs",
+		"kind": "company",
+		"domain": "lanternpointlabs.org"
+	},
+	"company:libertymutual": {
+		"name": "Liberty Mutual",
+		"kind": "company",
+		"domain": "libertymutual.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/libertymutual.com/original-IWF7hymQ7ql7dRSKyZ7eZFc4fv7gKK.png"
+	},
+	"company:liquidnet": {
+		"name": "Liquidnet",
+		"kind": "company",
+		"domain": "liquidnet.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/liquidnet.com/original-y5LRbzqPXcRquyEWPXedIzE50SmWxy.png"
+	},
+	"company:loeb": {
+		"name": "Loeb",
+		"kind": "company",
+		"domain": "loeb.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/loeb.com/original-fnZAIUT3m7kidPvsmX5GmgFADL71vL.png"
+	},
+	"company:lvlupventures": {
+		"name": "LvlUp Ventures",
+		"kind": "company",
+		"domain": "lvlup.vc",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/lvlup.vc/original-9VxwD6eCQlKRalHGqoBY1LbmIe5TdI.png"
+	},
+	"company:managementsolutions": {
+		"name": "Management Solutions",
+		"kind": "company",
+		"domain": "managementsolutions.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/managementsolutions.com/original-vAIu8DhZlI2dCTIQzCJkQPOj7fRiZX.png"
+	},
+	"company:manifestos": {
+		"name": "ManifestOS",
+		"kind": "company",
+		"domain": "manifestos.com"
+	},
+	"company:marketercom": {
+		"name": "Marketer.com",
+		"kind": "company",
+		"domain": "marketer.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/marketer.com/original-2Aymd8gJycXW5CCobkodE0m9j9DViq.png"
+	},
+	"company:marlow": {
+		"name": "Marlow",
+		"kind": "company",
+		"domain": "gomarlow.com"
+	},
+	"company:maxventures": {
+		"name": "Max Ventures",
+		"kind": "company",
+		"domain": "maxventures.vc",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/maxventures.vc/original-G4Mck5zqgL6uutNR8oIDohKRIwXUtN.png"
+	},
+	"company:mckinsey": {
+		"name": "McKinsey",
+		"kind": "company",
+		"domain": "mckinsey.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/mckinsey.com/original-YnnFgml4f3KM0WU1kMp2q4k1iLxAKB.png"
+	},
+	"company:mckinseyandcompany": {
+		"name": "McKinsey & Company",
+		"kind": "company",
+		"domain": "mckinsey.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/mckinsey.com/original-Ek7DXEw6rKO0drOvGEqPv8LH1Fc1aN.png"
+	},
+	"company:mercury": {
+		"name": "Mercury",
+		"kind": "company",
+		"domain": "mercury.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/mercury.com/original-bm4RiNM3Pb4EtF2dELQnWROk3fpi86.png"
+	},
+	"company:modal": {
+		"name": "Modal",
+		"kind": "company",
+		"domain": "modal.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/modal.com/original-YEWOOTM2zuzYnFkCsFPuIeMyaEOcug.png"
+	},
+	"company:mollotandhardy": {
+		"name": "Mollot & Hardy",
+		"kind": "company",
+		"domain": "mollot.com"
+	},
+	"company:morcominternational": {
+		"name": "Morcom International",
+		"kind": "company",
+		"domain": "morcom.com"
+	},
+	"company:muckercapital": {
+		"name": "Mucker Capital",
+		"kind": "company",
+		"domain": "mucker.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/mucker.com/original-o7erJJkBfzTMc4Gs7QjDDAQG83CLRw.png"
+	},
+	"company:musedata": {
+		"name": "MUSEDATA",
+		"kind": "company",
+		"domain": "musedata.ai"
+	},
+	"company:nationalsign": {
+		"name": "National Sign Corporation",
+		"kind": "company",
+		"domain": "nationalsign.net"
+	},
+	"company:nbcuniversal": {
+		"name": "NBCUniversal",
+		"kind": "company",
+		"domain": "nbcuniversal.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/nbcuniversal.com/original-xmdRJ1Uvj3Km8lt2iri2oRSwt7LXsh.png"
+	},
+	"company:newyorkbaycapital": {
+		"name": "New York Bay Capital",
+		"kind": "company",
+		"domain": "newyorkbaycapital.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/newyorkbaycapital.com/original-0XIOMurS8xvJnJbeCchoWozz0aMg2h.png"
+	},
+	"company:newyorkcitydepartmentofenvironmentalprotection": {
+		"name": "New York City Department of Environmental Protection",
+		"kind": "company",
+		"domain": "nyc.gov",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/nyc.gov/original-Si87ZsAYxpfsxPXtVK1AyMYlNnxJjE.png"
+	},
+	"company:newyorkuniversity": {
+		"name": "New York University",
+		"kind": "company",
+		"domain": "nyu.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/nyu.edu/original-qb60WaojW5A033iV2xVkNeBM03EEB6.png"
+	},
+	"company:nvidia": {
+		"name": "NVIDIA",
+		"kind": "company",
+		"domain": "nvidia.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/nvidia.com/original-vWOiNtKtEh0PM8hHvKkQ7LOYL24VsZ.png"
+	},
+	"company:octaura": {
+		"name": "Octaura",
+		"kind": "company",
+		"domain": "octaura.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/octaura.com/original-MrKSldNscXrLSoKxIcrYlT5qX7o9oh.png"
+	},
+	"company:odyssey": {
+		"name": "Odyssey",
+		"kind": "company",
+		"domain": "odyssey.ml"
+	},
+	"company:oleum": {
+		"name": "Oleum",
+		"kind": "company",
+		"domain": "oleum.pro"
+	},
+	"company:onme": {
+		"name": "On Me",
+		"kind": "company",
+		"domain": "onme.com"
+	},
+	"company:pace": {
+		"name": "Pace",
+		"kind": "company",
+		"domain": "withpace.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/withpace.com/original-XLf4XsepzQrXXzflC6MZY7TlYo9xbT.png"
+	},
+	"company:palantirtechnologies": {
+		"name": "Palantir Technologies",
+		"kind": "company",
+		"domain": "palantir.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/palantir.com/original-YBJ3ED6UWGVaHwR4a6tpWNb70g3v9y.png"
+	},
+	"company:partbay": {
+		"name": "PartBay",
+		"kind": "company",
+		"domain": "partbay.com"
+	},
+	"company:personalfund": {
+		"name": "Personal Fund",
+		"kind": "company",
+		"domain": "personalfund.com"
+	},
+	"company:phia": {
+		"name": "Phia",
+		"kind": "company",
+		"domain": "phia.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/phia.com/original-JOGnAgTjkLHBLGbDLOcyTv5cvHb0Dt.png"
+	},
+	"company:phoebe": {
+		"name": "Phoebe",
+		"kind": "company",
+		"domain": "phoebe.work"
+	},
+	"company:pivotnorthcapital": {
+		"name": "Pivot North Capital",
+		"kind": "company",
+		"domain": "pivotnorth.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/pivotnorth.com/original-2wfBMB6Wc8BEQWH0KSM1SUX4EYbNcp.png"
+	},
+	"company:pmpstrategy": {
+		"name": "PMP Strategy",
+		"kind": "company",
+		"domain": "pmpstrategy.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/pmpstrategy.com/original-luijI0zobzumdG7qWDCWzRHysLMWSL.png"
+	},
+	"company:prodexlabs": {
+		"name": "ProDex Labs",
+		"kind": "company",
+		"domain": "prodexlabs.com"
+	},
+	"company:pureearth": {
+		"name": "Pure Earth",
+		"kind": "company",
+		"domain": "pureearth.org",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/pureearth.org/original-K4Jl6TRfLht9mzsRYrxJhsUSLV23RV.png"
+	},
+	"company:radial": {
+		"name": "Radial",
+		"kind": "company",
+		"domain": "meetradial.com"
+	},
+	"company:rainfall": {
+		"name": "Rainfall",
+		"kind": "company",
+		"domain": "rainfall.com"
+	},
+	"company:redfridgesociety": {
+		"name": "Red Fridge Society",
+		"kind": "company",
+		"domain": "redfridgesociety.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/redfridgesociety.com/original-ouRJVJPirTLYYES49U7W62N1kyt9Mn.png"
+	},
+	"company:relpi": {
+		"name": "RELPI",
+		"kind": "company",
+		"domain": "relpi.org",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/relpi.org/original-IsDk5N3oNZ1jFt7FmYfUuMh5ukp1GY.png"
+	},
+	"company:revengecapital": {
+		"name": "Revenge Capital",
+		"kind": "company",
+		"domain": "revenge.capital"
+	},
+	"company:roocapital": {
+		"name": "Roo Capital",
+		"kind": "company",
+		"domain": "roocapital.com"
+	},
+	"company:saddlepointmanagement": {
+		"name": "Saddle Point Management",
+		"kind": "company",
+		"domain": "saddlepointmanagement.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/saddlepointmanagement.com/original-kS8GyueWAIVY81jT9pev3vFci2L9YN.png"
+	},
+	"company:sas": {
+		"name": "SAS",
+		"kind": "company",
+		"domain": "sas.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/sas.com/original-ozypkAczZAWZ1JL87jZFBvcTQq3zbr.png"
+	},
+	"company:sea12": {
+		"name": "Sea12",
+		"kind": "company",
+		"domain": "sea12.com"
+	},
+	"company:seaeventures": {
+		"name": "Seae Ventures",
+		"kind": "company",
+		"domain": "seaeventures.com"
+	},
+	"company:sequenceaiholdings": {
+		"name": "Sequence AI Holdings",
+		"kind": "company",
+		"domain": "seqholdings.com"
+	},
+	"company:shinecapital": {
+		"name": "Shine Capital",
+		"kind": "company",
+		"domain": "shinecapital.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/shinecapital.com/original-vPF6C5Q48r4HcX0TmiqS6z7zxnes9g.png"
+	},
+	"company:shipadvisor": {
+		"name": "ShipAdvisor",
+		"kind": "company",
+		"domain": "shipadvisor.ai",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/shipadvisor.ai/original-H8xJjt9vnX4TFmXiGma2VXPvYtjXui.png"
+	},
+	"company:shippingcorporationofindia": {
+		"name": "Shipping Corporation of India",
+		"kind": "company",
+		"domain": "shipindia.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/shipindia.com/original-wZeFPXipfsuxddiyHnGgggpPwWi9aB.png"
+	},
+	"company:sideshift": {
+		"name": "SideShift",
+		"kind": "company",
+		"domain": "sideshift.app"
+	},
+	"company:skyflux": {
+		"name": "SkyFlux",
+		"kind": "company",
+		"domain": "skyflux.ai"
+	},
+	"company:societegenerale": {
+		"name": "Société Générale",
+		"kind": "company",
+		"domain": "societegenerale.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/societegenerale.com/original-AbGVTFFW6DGjA80PtlyBvV6WFWVgOq.png"
+	},
+	"company:soxton": {
+		"name": "Soxton",
+		"kind": "company",
+		"domain": "soxton.ai",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/soxton.ai/original-73CCZW5ojcI0LSDTBfvnskwmlaWbGC.png"
+	},
+	"company:spacex": {
+		"name": "SpaceX",
+		"kind": "company",
+		"domain": "spacex.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/spacex.com/original-hmcjc9QxVCujwYvtbAssBr9N4vRbMf.png"
+	},
+	"company:springcoastpartners": {
+		"name": "Springcoast Partners",
+		"kind": "company",
+		"domain": "springcoast.com"
+	},
+	"company:standardtemplatelabs": {
+		"name": "Standard Template Labs",
+		"kind": "company",
+		"domain": "stlabs.com"
+	},
+	"company:strategpartners": {
+		"name": "Strat-EG Partners",
+		"kind": "company",
+		"domain": "strategpartners.com"
+	},
+	"company:sumitomomitsuibanking": {
+		"name": "Sumitomo Mitsui Banking Corporation",
+		"kind": "company",
+		"domain": "smbcgroup.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/smbcgroup.com/original-Oufak23XhyHQGttpemDHgMfmvo0o8U.png"
+	},
+	"company:tactileventures": {
+		"name": "Tactile Ventures",
+		"kind": "company",
+		"domain": "tactilevc.com"
+	},
+	"company:teachersretirementsystemofthecityofnewyork": {
+		"name": "Teachers' Retirement System of the City of New York",
+		"kind": "company",
+		"domain": "trsnyc.org",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/trsnyc.org/original-ZWu1Zry3W8nciGtOSf6IGNX8CfWkEv.png"
+	},
+	"company:tennr": {
+		"name": "Tennr",
+		"kind": "company",
+		"domain": "tennr.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/tennr.com/original-IevzgrGKO0XoE4qKkhGtrd8pswPc7V.png"
+	},
+	"company:theresidency": {
+		"name": "The Residency",
+		"kind": "company",
+		"domain": "livetheresidency.com"
+	},
+	"company:thrivecapital": {
+		"name": "Thrive Capital",
+		"kind": "company",
+		"domain": "thrivecap.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/thrivecap.com/original-x7ONll7PqKJmWXKF6M8mKUIR4RWkpe.png"
+	},
+	"company:topology": {
+		"name": "Topology",
+		"kind": "company",
+		"domain": "topology.vc"
+	},
+	"company:unitedhealthgroup": {
+		"name": "UnitedHealth Group",
+		"kind": "company",
+		"domain": "unitedhealthgroup.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/unitedhealthgroup.com/original-88kZWZYlcEqRwt1mA7Ub7ySnNqLKOt.png"
+	},
+	"company:unitednationsdevelopmentprogramme": {
+		"name": "United Nations Development Programme",
+		"kind": "company",
+		"domain": "undp.org",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/undp.org/original-Er07JFaRvc3Epa8D9C4MdvW1u7Q38g.png"
+	},
+	"company:unsupervisedcapital": {
+		"name": "Unsupervised Capital",
+		"kind": "company",
+		"domain": "unsupervised.capital",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/unsupervised.capital/original-UDvt9s1jPaHW3qP6uwIe1l4yBDclF4.png"
+	},
+	"company:valthos": {
+		"name": "Valthos",
+		"kind": "company",
+		"domain": "valthos.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/valthos.com/original-dZ2o3MEFTbykDmW5SD93MON913s4f6.png"
+	},
+	"company:vanderbilt": {
+		"name": "Vanderbilt",
+		"kind": "company",
+		"domain": "vanderbilt.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/vanderbilt.edu/original-H54FypsHYjLgTh5Iqrift4NBGQmTKc.png"
+	},
+	"company:vanderbiltc4e": {
+		"name": "Vanderbilt C4E",
+		"kind": "company",
+		"domain": "vanderbilt.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/vanderbilt.edu/original-FLZ5ZCe2knRBzW1qyAKm2DjvGp29gc.png"
+	},
+	"company:vaneck": {
+		"name": "Van Eck",
+		"kind": "company",
+		"domain": "vaneck.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/vaneck.com/original-OcYtqgFTiQ60xNLZ5guaXryF1xcLVO.png"
+	},
+	"company:vanguarddefense": {
+		"name": "Vanguard Defense",
+		"kind": "company",
+		"domain": "vanguarddefense.us"
+	},
+	"company:verci": {
+		"name": "Verci",
+		"kind": "company",
+		"domain": "verci.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/verci.com/original-JCGChtMLquY0UjnAWBLKuwKVCBgFH0.png"
+	},
+	"company:veritionfundmanagement": {
+		"name": "Verition Fund Management",
+		"kind": "company",
+		"domain": "verition.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/verition.com/original-jW9QzivTzWWQayHmLbzu5YKaxM5TCn.png"
+	},
+	"company:verizon": {
+		"name": "Verizon",
+		"kind": "company",
+		"domain": "verizon.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/verizon.com/original-0NOej5HkYzcA4OJGI1Kcluw7kN1vin.png"
+	},
+	"company:vimes": {
+		"name": "Vimes",
+		"kind": "company",
+		"domain": "vimes.com"
+	},
+	"company:vocappartners": {
+		"name": "Vocap Partners",
+		"kind": "company",
+		"domain": "vocap.vc",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/vocap.vc/original-vaH1DtZnSTmCTxGBlPr8o9CyrcxqXV.png"
+	},
+	"company:waresport": {
+		"name": "Waresport",
+		"kind": "company",
+		"domain": "waresport.com"
+	},
+	"company:warp": {
+		"name": "Warp",
+		"kind": "company",
+		"domain": "joinwarp.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/joinwarp.com/original-33PjGxve7wenUlkOCNf6mtpqpJL887.png"
+	},
+	"company:willetadvisors": {
+		"name": "Willet Advisors",
+		"kind": "company",
+		"domain": "willettadvisors.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/willettadvisors.com/original-iZLPtgQ4QMnxOGNG7ulcUvipCX2sYY.png"
+	},
+	"company:williammorrisendeavor": {
+		"name": "William Morris Endeavor",
+		"kind": "company",
+		"domain": "wmeagency.com",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/wmeagency.com/original-QOtnB05U8JTpNOZCy8RTtXTGHlY9YH.png"
+	},
+	"company:xantiumgroup": {
+		"name": "Xantium Group",
+		"kind": "company",
+		"domain": "xantium.com"
+	},
+	"university:arizonastateuniversity": {
+		"name": "Arizona State University",
+		"kind": "university",
+		"domain": "asu.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/asu.edu/original-kI0FJ0r5PWK9NkMyPVifpogmdDV0fp.png"
+	},
+	"university:barnardcollege": {
+		"name": "Barnard College",
+		"kind": "university",
+		"domain": "barnard.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/barnard.edu/original-luxEZepjhvMmVMeJHRpzYyNmPYECIM.png"
+	},
+	"university:baruchcollege": {
+		"name": "Baruch College",
+		"kind": "university",
+		"domain": "baruch.cuny.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/baruch.cuny.edu/original-SXCQvIoJRiEJqaXPfx96ob3GyU3iQG.png"
+	},
+	"university:bentleyuniversity": {
+		"name": "Bentley University",
+		"kind": "university",
+		"domain": "bentley.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/bentley.edu/original-KXRuvKRquveNHDdmRxc6lekoujLfQ8.png"
+	},
+	"university:californiapolytechnicstateuniversitysanluisobispo": {
+		"name": "California Polytechnic State University, San Luis Obispo",
+		"kind": "university",
+		"domain": "calpoly.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/calpoly.edu/original-Z9D9hgXWPHj4wTaX8RhByIRGHGQolq.png"
+	},
+	"university:carnegiemellonuniversity": {
+		"name": "Carnegie Mellon University",
+		"kind": "university",
+		"domain": "cmu.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/cmu.edu/original-40LBP9SxRf3Svm3awbbuzhVSZmyZlz.png"
+	},
+	"university:casewesternreserveuniversity": {
+		"name": "Case Western Reserve University",
+		"kind": "university",
+		"domain": "case.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/case.edu/original-VRPG89QpmfAPQRyLvHafLsN1E28bJl.png"
+	},
+	"university:claremontmckennacollege": {
+		"name": "Claremont McKenna College",
+		"kind": "university",
+		"domain": "cmc.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/cmc.edu/original-s8Grvy4ozrEjRnhLLITTZdgriCG7mb.png"
+	},
+	"university:clarksonuniversity": {
+		"name": "Clarkson University",
+		"kind": "university",
+		"domain": "clarkson.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/clarkson.edu/original-tgn3SjvlcPr859eZgTFIFjqQJbWt99.png"
+	},
+	"university:clemsonuniversity": {
+		"name": "Clemson University",
+		"kind": "university",
+		"domain": "clemson.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/clemson.edu/original-pymgtuG1MVhiIOS9V4nVUHlgkRKY6s.png"
+	},
+	"university:colbycollege": {
+		"name": "Colby College",
+		"kind": "university",
+		"domain": "colby.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/colby.edu/original-hvrxF2m9j48VGrUxi7Su2WsMPird3A.png"
+	},
+	"university:drexeluniversity": {
+		"name": "Drexel University",
+		"kind": "university",
+		"domain": "drexel.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/drexel.edu/original-JCfuByj6pVtFSjWnCla6M597ZLSYhZ.png"
+	},
+	"university:emoryuniversity": {
+		"name": "Emory University",
+		"kind": "university",
+		"domain": "emory.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/emory.edu/original-WKksX4C2UjPnS2wi1S5vOqRD3vMmO6.png"
+	},
+	"university:georgewashingtonuniversity": {
+		"name": "George Washington University",
+		"kind": "university",
+		"domain": "gwu.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/gwu.edu/original-h1wnUjUFpmKa3DUrakkhtYg1Auu74b.png"
+	},
+	"university:georgiainstituteoftechnology": {
+		"name": "Georgia Institute of Technology",
+		"kind": "university",
+		"domain": "gatech.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/gatech.edu/original-PHhUHi5Nkrmbkvm5yUpx2Levzl0qUD.png"
+	},
+	"university:hampdensydneycollege": {
+		"name": "Hampden-Sydney College",
+		"kind": "university",
+		"domain": "hsc.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/hsc.edu/original-uZtKoTKVDE3TTmUSskBoVLKDUuERz3.png"
+	},
+	"university:hobartandwilliamsmithcolleges": {
+		"name": "Hobart and William Smith Colleges",
+		"kind": "university",
+		"domain": "hws.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/hws.edu/original-VUSFPiwt3dIQOnheJigErShPTs7mcA.png"
+	},
+	"university:howarduniversity": {
+		"name": "Howard University",
+		"kind": "university",
+		"domain": "howard.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/howard.edu/original-RVrFIgjiKPad9PI1d9BJFsvnfB6N4i.png"
+	},
+	"university:huntercollege": {
+		"name": "Hunter College",
+		"kind": "university",
+		"domain": "hunter.cuny.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/hunter.cuny.edu/original-Kjw0re5viJIbn3P62zWvHJINaDivX3.png"
+	},
+	"university:indianauniversitybloomington": {
+		"name": "Indiana University Bloomington",
+		"kind": "university",
+		"domain": "iu.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/iu.edu/original-NNrfF6u2KSKI89NpQeIgfqqjBZCWSC.png"
+	},
+	"university:mcgilluniversity": {
+		"name": "McGill University",
+		"kind": "university",
+		"domain": "mcgill.ca",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/mcgill.ca/original-PesyOLbrjAVdigkDRg1cRnqe7kTS0P.png"
+	},
+	"university:morehousecollege": {
+		"name": "Morehouse College",
+		"kind": "university",
+		"domain": "morehouse.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/morehouse.edu/original-A2iyJfAl3rnnqVhrLdknIAmRfEp0cU.png"
+	},
+	"university:newjerseyinstituteoftechnology": {
+		"name": "New Jersey Institute of Technology",
+		"kind": "university",
+		"domain": "njit.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/njit.edu/original-OMyyvjA5xof0KocsONzMpyR0iSxvZj.png"
+	},
+	"university:newyorkuniversity": {
+		"name": "New York University",
+		"kind": "university",
+		"domain": "nyu.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/nyu.edu/original-4NxdtcRdTEfKGEparggmqzx0mMkbPH.png"
+	},
+	"university:queenscollegecityuniversityofnewyork": {
+		"name": "Queens College, City University of New York",
+		"kind": "university",
+		"domain": "qc.cuny.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/qc.cuny.edu/original-8NTbNIlpoe7VQkt7aRbDxGxFvf8lwB.png"
+	},
+	"university:stnorbertcollege": {
+		"name": "St. Norbert College",
+		"kind": "university",
+		"domain": "snc.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/snc.edu/original-oVxAbODXF3PIyRUSJnb9Ot2kzjXcnE.png"
+	},
+	"university:tecnologicodemonterrey": {
+		"name": "Tecnológico de Monterrey",
+		"kind": "university",
+		"domain": "tec.mx",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/tec.mx/original-gxworKodelFwJErb4KtzkoZRvHWwck.png"
+	},
+	"university:templeuniversity": {
+		"name": "Temple University",
+		"kind": "university",
+		"domain": "temple.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/temple.edu/original-XOqHakWMAJFOewbrVsRYmxMII0AXWd.png"
+	},
+	"university:thecitycollegeofnewyork": {
+		"name": "The City College of New York",
+		"kind": "university",
+		"domain": "ccny.cuny.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/ccny.cuny.edu/original-lVJ7tZvCoeUhzYVU5cE17ZRdLEfNMK.png"
+	},
+	"university:thehongkongpolytechnicuniversity": {
+		"name": "The Hong Kong Polytechnic University",
+		"kind": "university",
+		"domain": "polyu.edu.hk",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/polyu.edu.hk/original-p8qtLi4ttfn3SRPaNpdGUjgZdrUUWW.png"
+	},
+	"university:theuniversityoftexasataustin": {
+		"name": "The University of Texas at Austin",
+		"kind": "university",
+		"domain": "utexas.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/utexas.edu/original-ReAaw6ezRyU2pwFGimWJeLFJkyC02s.png"
+	},
+	"university:tulaneuniversity": {
+		"name": "Tulane University",
+		"kind": "university",
+		"domain": "tulane.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/tulane.edu/original-lweAH9mckqEbnPY7mp44GCsDzX2K8R.png"
+	},
+	"university:universityatbuffalo": {
+		"name": "University at Buffalo",
+		"kind": "university",
+		"domain": "buffalo.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/buffalo.edu/original-Pf5tSvEgLoMZ1Muujgx2R0WKMEWGNl.png"
+	},
+	"university:universitycollegelondon": {
+		"name": "University College London",
+		"kind": "university",
+		"domain": "ucl.ac.uk",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/ucl.ac.uk/original-pDZqLtFq9hngEUMQg6KEgSalQIGzxS.png"
+	},
+	"university:universityofcaliforniairvine": {
+		"name": "University of California, Irvine",
+		"kind": "university",
+		"domain": "uci.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/uci.edu/original-OVdTCLDLkHYYiDdK6VxpW1Z0yQaOJs.png"
+	},
+	"university:universityofcaliforniasandiego": {
+		"name": "University of California, San Diego",
+		"kind": "university",
+		"domain": "ucsd.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/ucsd.edu/original-lzpPjpN23LBa5w5g65sqJ4r4JaQ9Ah.png"
+	},
+	"university:universityofcaliforniasantacruz": {
+		"name": "University of California, Santa Cruz",
+		"kind": "university",
+		"domain": "ucsc.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/ucsc.edu/original-8fdOWMdnXH1v5hrjkeu5naRbvNuPB4.png"
+	},
+	"university:universityofcambridge": {
+		"name": "University of Cambridge",
+		"kind": "university",
+		"domain": "cam.ac.uk",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/cam.ac.uk/original-KcUK8qo8wSanyrd9uXSVUES7u3lKJC.png"
+	},
+	"university:universityofchicago": {
+		"name": "University of Chicago",
+		"kind": "university",
+		"domain": "uchicago.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/uchicago.edu/original-Q3BKtGdLoXD647iWk3tqq5rQXdKCVC.png"
+	},
+	"university:universityofconnecticut": {
+		"name": "University of Connecticut",
+		"kind": "university",
+		"domain": "uconn.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/uconn.edu/original-mjNtmV6IlyET2d3RjUETfd1TqrB7iZ.png"
+	},
+	"university:universityofgeorgia": {
+		"name": "University of Georgia",
+		"kind": "university",
+		"domain": "uga.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/uga.edu/original-oUstn849C4APcj5LJ3m1nBQaOXpPL3.png"
+	},
+	"university:universityofkansas": {
+		"name": "University of Kansas",
+		"kind": "university",
+		"domain": "ku.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/ku.edu/original-v3Ynd4McKS3FNNbfSQPLJyCfdUAnAQ.png"
+	},
+	"university:universityofminnesota": {
+		"name": "University of Minnesota",
+		"kind": "university",
+		"domain": "umn.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/umn.edu/original-DM4HPmWcTvNpe4dkwnSdmsV3Kj4uHy.png"
+	},
+	"university:universityofmissouri": {
+		"name": "University of Missouri",
+		"kind": "university",
+		"domain": "missouri.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/missouri.edu/original-Ls16zgvnukx6MWRks2RUIItG171m1z.png"
+	},
+	"university:universityofpennsylvania": {
+		"name": "University of Pennsylvania",
+		"kind": "university",
+		"domain": "upenn.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/upenn.edu/original-fnn8pb67PYXCsCYzwM7dD743Vu42fn.png"
+	},
+	"university:universityofsandiego": {
+		"name": "University of San Diego",
+		"kind": "university",
+		"domain": "sandiego.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/sandiego.edu/original-7VTNkcTWa48Kv4yyLmUtCG0hJjy4fD.png"
+	},
+	"university:universityoftoronto": {
+		"name": "University of Toronto",
+		"kind": "university",
+		"domain": "utoronto.ca",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/utoronto.ca/original-zsDAW60WkOGSsyTIaONa5xQ2MhqBW9.png"
+	},
+	"university:universityofwashington": {
+		"name": "University of Washington",
+		"kind": "university",
+		"domain": "uw.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/uw.edu/original-BTaZUq3gOFcFzPcAkI3ZXVEX8UcYgd.png"
+	},
+	"university:vanderbiltuniversity": {
+		"name": "Vanderbilt University",
+		"kind": "university",
+		"domain": "vanderbilt.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/vanderbilt.edu/original-VSuA7FFilhHAcLfKLWTQRWkqKlu9Y2.png"
+	},
+	"university:villanovauniversity": {
+		"name": "Villanova University",
+		"kind": "university",
+		"domain": "villanova.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/villanova.edu/original-z5XcQ9kjMGXwQrcLirEHIp5mv1JwSi.png"
+	},
+	"university:wesleyanuniversity": {
+		"name": "Wesleyan University",
+		"kind": "university",
+		"domain": "wesleyan.edu",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/wesleyan.edu/original-Oq1RAu1Y4J9fb10D02ZZiYXSaAk9Od.png"
+	},
+	"university:westernuniversity": {
+		"name": "Western University",
+		"kind": "university",
+		"domain": "uwo.ca",
+		"original": "https://ercvfzpvuapxa5cs.public.blob.vercel-storage.com/logos/uwo.ca/original-OslqHM8XRgnlmvFrHq3NU78UUnhQQc.png"
+	}
+}

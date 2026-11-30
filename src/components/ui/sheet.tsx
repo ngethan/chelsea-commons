@@ -7,22 +7,6 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { XIcon } from "lucide-react";
 
-/**
- * The drawer. A Radix Dialog rather than a draggable one: on a desktop screen
- * there is nothing to drag with, and this is the same shape without the
- * pretence.
- *
- * Three deliberate departures from stock shadcn, carried over from berth:
- *
- * 1. `max-w-[720px]`, not `sm:max-w-sm`. 384px on anything wider than a phone
- *    is a strip, and what goes in here is a person's whole record: fields, an
- *    organization, tags, and a timeline.
- * 2. The enter animation starts three quarters of the way in
- *    (`--tw-enter-translate-x: 25%`). Most of a full slide is spent on travel
- *    nobody is waiting to see. The exit still travels the whole way: a panel
- *    that vanishes a quarter of the way out reads as a glitch.
- * 3. Asymmetric durations, 150ms in and 100ms out, for the same reason.
- */
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
 	return <SheetPrimitive.Root data-slot="sheet" {...props} />;
 }
@@ -47,8 +31,6 @@ function SheetOverlay({
 		<SheetPrimitive.Overlay
 			data-slot="sheet-overlay"
 			className={cn(
-				// The dim alone separates by luminance, and on a cream ground that
-				// is a weak signal. The blur separates by focus instead.
 				"fixed inset-0 z-[var(--z-modal-backdrop)] bg-foreground/30 backdrop-blur-sm transition-opacity duration-150 dark:bg-black/60",
 				"data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
 				"data-[state=open]:animate-in data-[state=open]:fade-in-0",
@@ -73,7 +55,7 @@ function SheetContent({
 			<SheetPrimitive.Content
 				data-slot="sheet-content"
 				className={cn(
-					"fixed z-[var(--z-modal)] flex flex-col bg-background shadow-lg transition ease-in-out dark:bg-[oklch(0.235_0_0)]",
+					"fixed z-[var(--z-modal)] flex flex-col bg-background shadow-lg outline-none transition ease-in-out dark:bg-[oklch(0.235_0_0)]",
 					"data-[state=open]:animate-in data-[state=open]:duration-150",
 					"data-[state=closed]:animate-out data-[state=closed]:duration-100",
 					side === "right" &&
@@ -128,9 +110,6 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
 		<div
 			data-slot="sheet-footer"
 			className={cn(
-				// Right-aligned: the thing you came to press is on the right, and
-				// anything destructive stands to its left where it cannot be hit
-				// by reaching for Save.
 				"mt-auto flex shrink-0 items-center justify-end gap-2 border-t border-border px-8 py-5",
 				className,
 			)}

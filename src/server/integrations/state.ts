@@ -1,11 +1,3 @@
-/**
- * The OAuth `state`: a random value sent to Google and kept in a cookie for
- * the few minutes the consent screen is open, then compared on return. It
- * is what stops a crafted callback link from attaching somebody else's
- * grant to the signed-in person. Random rather than signed, because an
- * attacker cannot set a cookie on this origin, so matching is enough.
- */
-
 const COOKIE = "cc_integration_state";
 const MAX_AGE = 10 * 60;
 

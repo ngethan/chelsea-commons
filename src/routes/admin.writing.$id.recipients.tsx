@@ -1,77 +1,153 @@
-import {
-	ColumnHead,
-	FillHead,
-	useColumnWidths,
-} from "@/components/admin/column-sizing";
 import { LinkDrawer } from "@/components/admin/link-drawer";
+import {
+	type Column,
+	ListHead,
+	ListRow,
+	ListSkeleton,
+	useColumns,
+} from "@/components/admin/list";
 import {
 	Empty,
 	ListTable,
 	Mono,
 	PageScroll,
-	RowsSkeleton,
 	TableFoot,
 	Tinted,
 } from "@/components/admin/primitives";
 import { RowMenu } from "@/components/admin/row-menu";
-import { useDrawerParam } from "@/components/admin/use-drawer-param";
+import { useSearchState } from "@/components/admin/search-state";
 import { ConfirmButton, ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import {
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "@/components/ui/table";
+import { TableBody } from "@/components/ui/table";
+import { copyText } from "@/lib/clipboard";
+import { formatMonthDayTime } from "@/lib/format";
+import { trackedUrl } from "@/lib/post-state";
 import { toast } from "@/lib/toast";
+import type { AppRouter } from "@/server/trpc/root";
 import { trpc } from "@/trpc/client";
 import { createFileRoute } from "@tanstack/react-router";
+import type { inferRouterOutputs } from "@trpc/server";
 import { Copy, History, Link2Off, Mail, UserRound } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 
-/**
- * The table, and nothing around it. Copy all, Add people and the picker they
- * open live on the parent, which owns the tab row they sit in and already has
- * the query they read.
- */
 export const Route = createFileRoute("/admin/writing/$id/recipients")({
-	/** `link`: the row whose drawer is open. The parent owns `sheet` and `pick`. */
 	validateSearch: z.object({ link: z.string().optional() }),
 	component: Recipients,
 });
 
-const when = (value: Date | string | null) =>
-	value
-		? new Date(value).toLocaleString("en-US", {
-				month: "short",
-				day: "numeric",
-				hour: "numeric",
-				minute: "2-digit",
-			})
-		: "—";
-
-/**
- * A draft in whatever mail client is set up: the post's title as the subject
- * and the person's own link as the body. Nothing is sent from here; this is
- * the one-click version of copying a link into a new message.
- */
 function draftFor(email: string, title: string, ref: string) {
-	const link = `${window.location.origin}/u/${ref}`;
-	return `mailto:${email}?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${link}\n`)}`;
+	return `mailto:${email}?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${trackedUrl(ref)}\n`)}`;
 }
+
+type Row = inferRouterOutputs<AppRouter>["posts"]["byId"]["recipients"][number];
+
+const columnsFor = (act: {
+	draft: (email: string, ref: string) => void;
+	copy: (ref: string) => void;
+	revoke: (id: string) => void;
+}): Column<Row>[] => [
+	{
+		id: "person",
+		head: "Person",
+		skeleton: "lines",
+		cell: (row) => (
+			<>
+				<div className="truncate">
+					{row.contactName || row.contactEmail || "Unnamed"}
+				</div>
+				{row.contactName && row.contactEmail && (
+					<Mono className="mt-0.5 block truncate text-[12px]">
+						{row.contactEmail}
+					</Mono>
+				)}
+			</>
+		),
+	},
+	{
+		id: "link",
+		head: "Link",
+		width: 140,
+		skeleton: "mono",
+		cell: (row) => <Mono className="text-[12.5px]">{row.ref}</Mono>,
+	},
+	{
+		id: "opens",
+		head: "Opens",
+		width: 90,
+		cellClassName: "tabular-nums",
+		skeleton: "number",
+		cell: (row) => row.clicks,
+	},
+	{
+		id: "firstOpen",
+		head: "First open",
+		width: 160,
+		className: "hidden md:table-cell",
+		cellClassName: "text-muted-foreground tabular-nums",
+		skeleton: "date",
+		cell: (row) => formatMonthDayTime(row.firstClickAt),
+	},
+	{
+		id: "actions",
+		head: "",
+		width: 130,
+		cellClassName: "text-right",
+		skeleton: "none",
+		cell: (row) =>
+			row.revokedAt ? (
+				<Tinted tone="neutral" className="text-[12.5px]">
+					revoked
+				</Tinted>
+			) : (
+				<div
+					className="flex items-center justify-end gap-0.5"
+					onClick={(e) => e.stopPropagation()}
+					onKeyDown={(e) => e.stopPropagation()}
+				>
+					{row.contactEmail && (
+						<Button
+							variant="icon"
+							size="icon-xs"
+							title="Open in Mail"
+							onClick={() =>
+								row.contactEmail && act.draft(row.contactEmail, row.ref)
+							}
+						>
+							<Mail />
+							<span className="sr-only">Open in Mail</span>
+						</Button>
+					)}
+					<Button
+						variant="icon"
+						size="icon-xs"
+						title="Copy link"
+						onClick={() => act.copy(row.ref)}
+					>
+						<Copy />
+						<span className="sr-only">Copy link</span>
+					</Button>
+					<ConfirmButton
+						title="Revoke this link?"
+						description="It answers 404 from then on, the same as a link that never existed. Their past opens are kept."
+						action="Revoke"
+						onConfirm={() => act.revoke(row.id)}
+					>
+						<Button variant="icon" size="icon-xs" title="Revoke link">
+							<Link2Off />
+							<span className="sr-only">Revoke link</span>
+						</Button>
+					</ConfirmButton>
+				</div>
+			),
+	},
+];
 
 function Recipients() {
 	const { id } = Route.useParams();
-	const cols = useColumnWidths("recipients", {
-		link: 140,
-		opens: 90,
-		firstOpen: 160,
-	});
 	const utils = trpc.useUtils();
 	const detail = trpc.posts.byId.useQuery({ id });
-	const drawer = useDrawerParam("link");
+	const drawer = useSearchState(Route.useSearch()).drawer("link");
 	const [revoking, setRevoking] = useState<string | null>(null);
 
 	const revoke = trpc.links.revoke.useMutation({
@@ -79,58 +155,32 @@ function Recipients() {
 			await utils.posts.byId.invalidate({ id });
 			toast.success("Revoked.");
 		},
-		onError: (err) => toast.error(err.message),
 	});
 
 	const title = detail.data?.post.name ?? "";
 	const rows = detail.data?.recipients ?? [];
 	const opened = rows.filter((row) => row.clicks > 0).length;
 
-	function copyLink(ref: string) {
-		navigator.clipboard.writeText(`${window.location.origin}/u/${ref}`);
-		toast.success("Copied.");
-	}
+	const copyLink = (ref: string) => copyText(trackedUrl(ref));
 
 	function openDraft(email: string, ref: string) {
 		window.location.href = draftFor(email, title, ref);
 	}
 
+	const columns = columnsFor({
+		draft: openDraft,
+		copy: copyLink,
+		revoke: (link) => revoke.mutate({ id: link }),
+	});
+	const cols = useColumns("recipients", columns);
+
 	return (
 		<>
 			<PageScroll>
 				<ListTable>
-					<TableHeader>
-						<TableRow>
-							<FillHead cols={cols}>Person</FillHead>
-							<ColumnHead cols={cols} id="link">
-								Link
-							</ColumnHead>
-							<ColumnHead cols={cols} id="opens" className="text-right">
-								Opens
-							</ColumnHead>
-							<ColumnHead
-								cols={cols}
-								id="firstOpen"
-								className="hidden text-right md:table-cell"
-							>
-								First open
-							</ColumnHead>
-							<TableHead className="w-[130px]" />
-						</TableRow>
-					</TableHeader>
+					<ListHead columns={columns} cols={cols} />
 					<TableBody>
-						{detail.isLoading && (
-							<RowsSkeleton
-								rows={6}
-								cells={[
-									"lines",
-									"mono",
-									"number",
-									{ kind: "date", className: "hidden md:table-cell" },
-									"none",
-								]}
-							/>
-						)}
+						{detail.isLoading && <ListSkeleton columns={columns} rows={6} />}
 						{rows.map((row) => {
 							const live = !row.revokedAt;
 							return (
@@ -173,83 +223,12 @@ function Recipients() {
 										},
 									]}
 								>
-									<TableRow
-										className={
-											live ? "cursor-pointer" : "cursor-pointer opacity-55"
-										}
+									<ListRow
+										row={row}
+										columns={columns}
+										className={live ? undefined : "opacity-55"}
 										onClick={() => drawer.open(row.id)}
-									>
-										<TableCell>
-											<div className="truncate">
-												{row.contactName || row.contactEmail || "Unnamed"}
-											</div>
-											{row.contactName && row.contactEmail && (
-												<Mono className="mt-0.5 block truncate text-[12px]">
-													{row.contactEmail}
-												</Mono>
-											)}
-										</TableCell>
-										<TableCell>
-											<Mono className="text-[12.5px]">{row.ref}</Mono>
-										</TableCell>
-										<TableCell className="text-right tabular-nums">
-											{row.clicks}
-										</TableCell>
-										<TableCell className="hidden text-right text-muted-foreground tabular-nums md:table-cell">
-											{when(row.firstClickAt)}
-										</TableCell>
-										<TableCell
-											className="text-right"
-											onClick={(e) => e.stopPropagation()}
-										>
-											{live ? (
-												<div className="flex items-center justify-end gap-0.5">
-													{row.contactEmail && (
-														<Button
-															variant="icon"
-															size="icon-xs"
-															title="Open in Mail"
-															onClick={() =>
-																row.contactEmail &&
-																openDraft(row.contactEmail, row.ref)
-															}
-														>
-															<Mail />
-															<span className="sr-only">Open in Mail</span>
-														</Button>
-													)}
-													<Button
-														variant="icon"
-														size="icon-xs"
-														title="Copy link"
-														onClick={() => copyLink(row.ref)}
-													>
-														<Copy />
-														<span className="sr-only">Copy link</span>
-													</Button>
-													<ConfirmButton
-														title="Revoke this link?"
-														description="It answers 404 from then on, the same as a link that never existed. Their past opens are kept."
-														action="Revoke"
-														onConfirm={() => revoke.mutate({ id: row.id })}
-													>
-														<Button
-															variant="icon"
-															size="icon-xs"
-															title="Revoke link"
-														>
-															<Link2Off />
-															<span className="sr-only">Revoke link</span>
-														</Button>
-													</ConfirmButton>
-												</div>
-											) : (
-												<Tinted tone="neutral" className="text-[12.5px]">
-													revoked
-												</Tinted>
-											)}
-										</TableCell>
-									</TableRow>
+									/>
 								</RowMenu>
 							);
 						})}

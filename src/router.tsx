@@ -1,12 +1,23 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+	MutationCache,
+	QueryClient,
+	QueryClientProvider,
+} from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 
+import { readableError, toast } from "./lib/toast";
 import { routeTree } from "./routeTree.gen";
 import { makeTRPCClient, makeVanillaClient, trpc } from "./trpc/client";
 
 export const getRouter = () => {
 	const queryClient = new QueryClient({
+		mutationCache: new MutationCache({
+			onError: (error, _variables, _context, mutation) => {
+				if (mutation.meta?.toast !== false)
+					toast.error(readableError(error.message));
+			},
+		}),
 		defaultOptions: {
 			queries: {
 				staleTime: 30_000,
@@ -37,3 +48,9 @@ export const getRouter = () => {
 
 	return router;
 };
+
+declare module "@tanstack/react-query" {
+	interface Register {
+		mutationMeta: { toast?: false };
+	}
+}

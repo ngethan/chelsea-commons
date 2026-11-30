@@ -2,12 +2,6 @@ import { describe, expect, it } from "vitest";
 import { validateProposal } from "./proposal";
 import type { ToolContext } from "./read-tools";
 
-/**
- * A list of three people, two organizations, one update, one roster entry,
- * standing in for the database. The validator only reads, and only through
- * the caller plus one direct query for alternate addresses, so this is the
- * whole surface it needs.
- */
 const IDS = {
 	jane: "11111111-1111-4111-8111-111111111111",
 	sam: "22222222-2222-4222-8222-222222222222",
@@ -47,40 +41,56 @@ const contacts = [
 
 function fakeContext(
 	overrides: {
-		alternates?: Array<{ id: string; alternateEmails: string[] }>;
+		alternates?: Record<string, string[]>;
+		twins?: Array<{ id: string; name: string | null; email: string | null }>;
+		profiles?: Record<string, string>;
 	} = {},
 ) {
-	const rows = overrides.alternates ?? [];
-	const chain = {
-		from: () => chain,
-		where: () => chain,
-		innerJoin: () => chain,
-		limit: () => chain,
-		// biome-ignore lint/suspicious/noThenProperty: drizzle's query builder is a thenable, and the validator awaits it directly; the fake has to be one too.
-		then: (
-			resolve: (v: unknown) => unknown,
-			reject?: (e: unknown) => unknown,
-		) => Promise.resolve(rows).then(resolve, reject),
+	const holders = contacts.map((c) => ({
+		id: c.id,
+		name: c.name,
+		email: c.email,
+		alternateEmails: overrides.alternates?.[c.id] ?? [],
+		linkedinUrl: overrides.profiles?.[c.id] ?? null,
+		createdAt: c.createdAt,
+	}));
+	const query = (rows: unknown[]) => {
+		const chain = {
+			from: () => chain,
+			where: () => chain,
+			innerJoin: () => chain,
+			leftJoin: () => chain,
+			orderBy: () => chain,
+			limit: () => chain,
+			// biome-ignore lint/suspicious/noThenProperty: drizzle's query builder is a thenable, and the validator awaits it directly; the fake has to be one too.
+			then: (
+				resolve: (v: unknown) => unknown,
+				reject?: (e: unknown) => unknown,
+			) => Promise.resolve(rows).then(resolve, reject),
+		};
+		return chain;
 	};
 	const caller = {
 		contacts: {
-			list: async () => contacts,
+			all: async () => contacts,
 			byId: async ({ id }: { id: string }) => ({
 				contact: {
 					...contacts.find((c) => c.id === id),
 					notes: "met at the house",
 					alternateEmails: [],
 				},
-				organization: null,
+				organization: id === IDS.jane ? { id: IDS.acme, name: "Acme" } : null,
 			}),
 		},
 		organizations: {
-			list: async () => [
+			all: async () => [
 				{
 					id: IDS.acme,
 					name: "Acme",
 					domain: "acme.com",
 					notes: null,
+					kind: "company",
+					aliases: [],
 					contacts: 1,
 				},
 				{
@@ -88,6 +98,8 @@ function fakeContext(
 					name: "Globex",
 					domain: null,
 					notes: null,
+					kind: "company",
+					aliases: [],
 					contacts: 0,
 				},
 			],
@@ -139,7 +151,12 @@ function fakeContext(
 	};
 	return {
 		ctx: {
-			db: { select: () => chain },
+			db: {
+				select: (fields: Record<string, unknown>) =>
+					query(
+						"organizationName" in fields ? (overrides.twins ?? []) : holders,
+					),
+			},
 			user: { id: "u", email: "me@example.com" },
 		},
 		caller,
@@ -171,11 +188,50 @@ describe("validateProposal", () => {
 	it("recognises an old address as the same person", async () => {
 		const out = await propose(
 			[{ op: "create_contact", email: "jane@oldjob.com" }],
+			fakeContext({ alternates: { [IDS.jane]: ["jane@oldjob.com"] } }),
+		);
+		expect(out.ok).toBe(false);
+	});
+
+	it("recognises somebody by their LinkedIn profile under a new address", async () => {
+		const out = await propose(
+			[
+				{
+					op: "create_contact",
+					email: "jane@newjob.com",
+					linkedinUrl: "https://uk.linkedin.com/in/Jane-Doe/?trk=x",
+				},
+			],
 			fakeContext({
-				alternates: [{ id: IDS.jane, alternateEmails: ["jane@oldjob.com"] }],
+				profiles: { [IDS.jane]: "https://www.linkedin.com/in/jane-doe" },
 			}),
 		);
 		expect(out.ok).toBe(false);
+		if (!out.ok) expect(out.errors[0]).toContain(IDS.jane);
+	});
+
+	it("checks a new entry's person and names the organization it would make", async () => {
+		const out = await propose([
+			{
+				op: "add_experience",
+				contactId: IDS.jane,
+				kind: "work",
+				organization: { name: "Initech" },
+				title: "Engineer",
+				startOn: "2026-09",
+			},
+			{
+				op: "add_experience",
+				contactId: IDS.nobody,
+				kind: "work",
+				organization: { id: IDS.acme },
+			},
+		]);
+		expect(out.ok).toBe(false);
+		if (!out.ok)
+			expect(out.errors).toEqual([
+				`operation 2 (add_experience): no live contact has the id ${IDS.nobody}`,
+			]);
 	});
 
 	it("catches the same address twice in one proposal", async () => {
@@ -196,7 +252,6 @@ describe("validateProposal", () => {
 			expect(out.proposal.operations[0].label).toBe("Jane Doe");
 			expect(out.proposal.operations[0].before).toMatchObject({
 				status: "prospect",
-				organization: "Acme",
 				notes: "met at the house",
 			});
 			expect(out.proposal.destructive).toBe(false);
@@ -318,8 +373,13 @@ describe("validateProposal", () => {
 });
 
 describe("names without addresses", () => {
-	it("warns, rather than refuses, when the name is already on the list", async () => {
-		const out = await propose([{ op: "create_contact", name: "jane doe" }]);
+	it("warns, rather than refuses, when somebody alike is already on the list", async () => {
+		const out = await propose(
+			[{ op: "create_contact", name: "jane doe" }],
+			fakeContext({
+				twins: [{ id: IDS.jane, name: "Jane Doe", email: "jane@acme.com" }],
+			}),
+		);
 		expect(out.ok).toBe(true);
 		if (out.ok) {
 			expect(out.proposal.operations[0].label).toBe("jane doe");

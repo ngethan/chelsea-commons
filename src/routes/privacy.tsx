@@ -3,15 +3,13 @@ import { Items, LegalPage, Section } from "../components/LegalPage";
 import { buildSeoTags } from "../site-config";
 
 export const Route = createFileRoute("/privacy")({
-	head: () => {
-		const seo = buildSeoTags({
+	head: () =>
+		buildSeoTags({
 			title: "Privacy Policy - Chelsea Commons",
 			description:
 				"What Chelsea Commons collects, why, who sees it, and how to have it removed.",
 			path: "/privacy",
-		});
-		return { meta: seo.meta, links: seo.links };
-	},
+		}),
 	component: Privacy,
 });
 

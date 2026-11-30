@@ -1,4 +1,10 @@
-import { Empty, H2, Mono, Tinted } from "@/components/admin/primitives";
+import {
+	Empty,
+	H2,
+	Mono,
+	SectionSkeleton,
+	Tinted,
+} from "@/components/admin/primitives";
 import { ConfirmButton } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,21 +16,15 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from "@/components/ui/sheet";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import { copyText } from "@/lib/clipboard";
+import { formatDateTime } from "@/lib/format";
+import { trackedUrl } from "@/lib/post-state";
 import { toast } from "@/lib/toast";
 import { describeAgent } from "@/lib/user-agent";
 import { trpc } from "@/trpc/client";
 import { Copy, Link2Off, X } from "lucide-react";
 
-/**
- * One tracked link, opened from a row on the recipients tab: who it was
- * issued to and by whom, whether it still answers, and every hit it has
- * taken, including the ones the heuristic does not count. Those are shown
- * dimmed rather than hidden, because the drawer is where a number's
- * evidence is meant to be looked at. A hit can be struck, which is how a
- * test open of one's own link comes off the count.
- */
 export function LinkDrawer({
 	id,
 	postId,
@@ -51,7 +51,6 @@ export function LinkDrawer({
 			await refresh();
 			toast.success("Removed.");
 		},
-		onError: (err) => toast.error(err.message),
 	});
 
 	const revoke = trpc.links.revoke.useMutation({
@@ -59,13 +58,7 @@ export function LinkDrawer({
 			await refresh();
 			toast.success("Revoked.");
 		},
-		onError: (err) => toast.error(err.message),
 	});
-
-	function copyLink(ref: string) {
-		navigator.clipboard.writeText(`${window.location.origin}/u/${ref}`);
-		toast.success("Copied.");
-	}
 
 	const live = row ? !row.revokedAt : false;
 	const counted = row?.opens.filter((open) => !open.automated).length ?? 0;
@@ -95,7 +88,7 @@ export function LinkDrawer({
 				<SheetBody className="flex flex-col gap-10">
 					<section>
 						<H2>Details</H2>
-						{history.isLoading && <Lines rows={3} />}
+						{history.isLoading && <SectionSkeleton rows={3} />}
 						{row && (
 							<div className="border border-border">
 								<Table className="table-fixed">
@@ -111,7 +104,7 @@ export function LinkDrawer({
 												Issued
 											</TableCell>
 											<TableCell className="tabular-nums">
-												{when(row.createdAt)}
+												{formatDateTime(row.createdAt)}
 												{row.issuedBy && (
 													<span className="text-muted-foreground">
 														, by {row.issuedBy}
@@ -125,7 +118,7 @@ export function LinkDrawer({
 													Revoked
 												</TableCell>
 												<TableCell className="tabular-nums">
-													{when(row.revokedAt)}
+													{formatDateTime(row.revokedAt)}
 												</TableCell>
 											</TableRow>
 										)}
@@ -143,7 +136,7 @@ export function LinkDrawer({
 
 					<section>
 						<H2>Opens</H2>
-						{history.isLoading && <Lines />}
+						{history.isLoading && <SectionSkeleton />}
 						{row && row.opens.length === 0 && <Empty>None yet.</Empty>}
 						{row && row.opens.length > 0 && (
 							<div className="border border-border">
@@ -161,7 +154,7 @@ export function LinkDrawer({
 													}
 												>
 													<TableCell className="w-[170px] whitespace-nowrap pl-4 text-muted-foreground tabular-nums">
-														{when(open.at)}
+														{formatDateTime(open.at)}
 													</TableCell>
 													<TableCell
 														className="truncate"
@@ -223,7 +216,7 @@ export function LinkDrawer({
 						</ConfirmButton>
 					)}
 					{row && live && (
-						<Button type="button" onClick={() => copyLink(row.ref)}>
+						<Button type="button" onClick={() => copyText(trackedUrl(row.ref))}>
 							<Copy />
 							Copy link
 						</Button>
@@ -231,28 +224,5 @@ export function LinkDrawer({
 				</SheetFooter>
 			</SheetContent>
 		</Sheet>
-	);
-}
-
-const when = (value: Date | string) =>
-	new Date(value).toLocaleString("en-US", {
-		month: "short",
-		day: "numeric",
-		year: "numeric",
-		hour: "numeric",
-		minute: "2-digit",
-	});
-
-function Lines({ rows = 2 }: { rows?: number }) {
-	return (
-		<div className="flex flex-col gap-3 border border-border px-4 py-4">
-			{Array.from({ length: rows }, (_, i) => (
-				<Skeleton
-					key={i}
-					className="h-3.5"
-					style={{ width: `${45 + ((i * 23) % 40)}%` }}
-				/>
-			))}
-		</div>
 	);
 }

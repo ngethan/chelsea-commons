@@ -2,12 +2,6 @@ import type * as React from "react";
 import { Footer } from "./Footer";
 import { Navbar } from "./Navbar";
 
-/**
- * The frame for the privacy policy and the terms: one column of prose at
- * reading width, a title, the date it took effect, then sections. Plain on
- * purpose. These pages exist to be accurate and findable, not to be read
- * for pleasure.
- */
 export function LegalPage({
 	title,
 	effective,
@@ -20,7 +14,6 @@ export function LegalPage({
 	return (
 		<div className="min-h-screen flex flex-col">
 			<Navbar />
-			{/* The same column as a writing post: centred, reading width. */}
 			<main className="flex-1">
 				<article className="mx-auto max-w-2xl px-6 py-12 md:py-24">
 					<header className="mb-10 border-b border-border pb-8">
@@ -54,7 +47,6 @@ export function Section({
 	);
 }
 
-/** A short list inside a section. */
 export function Items({ children }: { children: React.ReactNode }) {
 	return <ul className="list-disc pl-5 flex flex-col gap-1.5">{children}</ul>;
 }

@@ -1,13 +1,8 @@
 import { neon } from "@neondatabase/serverless";
+import type { BatchItem } from "drizzle-orm/batch";
 import { drizzle } from "drizzle-orm/neon-http";
 import * as schema from "./schema";
 
-/**
- * Neon over HTTP rather than the pooled TCP driver: every caller runs in a
- * short-lived Vercel function where a connection pool is never reused. The
- * driver has no transactions, which is why the Better Auth adapter is
- * configured with `transaction: false` in `src/lib/auth.ts`.
- */
 export type Db = ReturnType<typeof create>;
 
 function create() {
@@ -25,6 +20,20 @@ export function db(): Db {
 		client = create();
 	}
 	return client;
+}
+
+export type Write = BatchItem<"pg">;
+
+export async function runWrites(db: Db, writes: Write[]) {
+	const [first, ...rest] = writes;
+	if (first) await db.batch([first, ...rest]);
+}
+
+export function violates(err: unknown, constraint: string): boolean {
+	for (let e = err; e instanceof Error; e = e.cause) {
+		if ((e as { constraint?: string }).constraint === constraint) return true;
+	}
+	return false;
 }
 
 export { schema };

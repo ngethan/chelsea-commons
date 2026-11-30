@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import {
 	MAX_OPERATIONS,
+	OPERATIONS,
 	fieldChanges,
+	fieldLabel,
 	isDestructive,
 	operationSchema,
 	proposalInputSchema,
 	summarizeCounts,
 } from "./ai-operations";
+import { contactFields } from "./contact-fields";
 
 describe("operationSchema", () => {
 	it("normalises addresses the way the routers do", () => {
@@ -184,5 +188,99 @@ describe("people without an address", () => {
 		expect(
 			summarizeCounts([{ op: "log_interaction", contactId: id, summary: "x" }]),
 		).toBe("1 added");
+	});
+});
+
+describe("OPERATIONS", () => {
+	it("describes every kind the schema takes, and no other", () => {
+		const kinds = operationSchema.options.map((o) => o.shape.op.value).sort();
+		expect(Object.keys(OPERATIONS).sort()).toEqual(kinds);
+	});
+
+	it("counts by effect, so a removal and an unmarking read alike", () => {
+		const id = "7b1d2f1a-6c2e-4a7f-9a2b-0f6c1d2e3f4a";
+		expect(
+			summarizeCounts([
+				{ op: "unmark_as_letter", id },
+				{ op: "revoke_link", id },
+				{ op: "restore_access", id },
+				{ op: "create_links", postId: id, contactIds: [id] },
+			]),
+		).toBe("1 added, 1 changed, 2 removed");
+		expect(isDestructive({ op: "unmark_as_letter", id })).toBe(true);
+	});
+});
+
+describe("the contact fields", () => {
+	const id = "7b1d2f1a-6c2e-4a7f-9a2b-0f6c1d2e3f4a";
+
+	it("are the contacts router's, and where somebody is is experience", () => {
+		const update = operationSchema.options.find(
+			(o) => o.shape.op.value === "update_contact",
+		);
+		const keys = Object.keys(update?.shape ?? {}).sort();
+		expect(keys).toEqual(
+			["id", "op", ...Object.keys(contactFields.shape)].sort(),
+		);
+		expect(keys).not.toContain("organization");
+	});
+
+	it("trim, clear and key the way the routers do", () => {
+		expect(
+			operationSchema.parse({
+				op: "update_contact",
+				id,
+				linkedinUrl: " linkedin.com/in/Ada-L/ ",
+				phone: "(212) 555-0100",
+				notes: "",
+			}),
+		).toEqual({
+			op: "update_contact",
+			id,
+			linkedinUrl: "https://www.linkedin.com/in/ada-l",
+			phone: "+12125550100",
+			notes: null,
+		});
+	});
+
+	it("refuse a phone that does not read as a number", () => {
+		const parsed = operationSchema.safeParse({
+			op: "update_contact",
+			id,
+			phone: "call me",
+		});
+		expect(parsed.success).toBe(false);
+		expect(parsed.error?.issues[0]?.message).toBe(
+			"That is not a phone number.",
+		);
+	});
+
+	it("take a stint with partial dates, and refuse a date that is not one", () => {
+		const stint = {
+			op: "add_experience",
+			contactId: id,
+			kind: "work",
+			organization: { name: "Ramp" },
+			startOn: "2026-06",
+			endOn: "2026",
+		};
+		expect(operationSchema.safeParse(stint).success).toBe(true);
+		expect(
+			operationSchema.safeParse({ ...stint, startOn: "June 2026" }).success,
+		).toBe(false);
+	});
+
+	it("have a JSON Schema for the model, input side", () => {
+		const json = JSON.stringify(
+			z.toJSONSchema(proposalInputSchema, { io: "input" }),
+		);
+		for (const key of ["segment", "university", "linkedinUrl", "pocs"])
+			expect(json).toContain(`"${key}"`);
+	});
+
+	it("are labelled on the card where the key is not the word", () => {
+		expect(fieldLabel("linkedinUrl")).toBe("LinkedIn");
+		expect(fieldLabel("university")).toBe("university");
+		expect(fieldLabel("segment")).toBe("segment");
 	});
 });

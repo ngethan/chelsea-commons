@@ -60,8 +60,7 @@ nothing to redirect, and a redirect table is a feature to add the day there is.
 **`photos` is the only custom node.** `cards` and `partners` and `moonshots`
 each appear in zero or one test posts, and the one post that used the last two
 is being deleted. A node type is cheap to add against a real need and expensive
-to design against an imagined one. `src/lib/partner-logos.ts` stays: the
-marketing strips read it, not just the blog.
+to design against an imagined one.
 
 **No AI.** Most of what an AI assist was wanted for here is a slash menu and
 drag handles, which TipTap ships and which are instant, deterministic and free.
@@ -95,8 +94,9 @@ Defaults fail closed, the way `parsePost` does today: a new post is
 `draft` and `private`, and only an explicit publish changes that.
 
 `post_revision`: `id`, `post_id` (cascade), `doc`, `name`, `created_at`,
-`created_by`. Written on publish and nowhere else for now. A handful of rows
-per post, not thousands.
+`created_by`. Written on publish and nowhere else, and read by hand: the
+list-and-restore procedures were built, never called, and taken out. A
+handful of rows per post, not thousands.
 
 `link.update_id` becomes `link.post_id`, referencing `post` with
 `on delete restrict`, so the database refuses to delete a post somebody has
@@ -124,7 +124,8 @@ a private letter's text is now never anywhere near the client bundle, because
 it is a row fetched by slug.
 
 `fetchPost` returns a post only when `status = 'published'`, or when the caller
-has an admin session (that is what makes the preview route work). `fetchPublicPosts`
+is on the roster, read per request through `createTRPCContext` (that is what
+makes the preview route work). Anything else is a 404 with `noindex`. `fetchPublicPosts`
 returns summaries where `status = 'published' and visibility = 'public'`.
 
 **`postsRouter`** in `src/server/trpc/routers/posts.ts`, all `adminProcedure`
@@ -134,15 +135,20 @@ except `list` and `byId`, which are `protectedProcedure` so members can read:
 list       filter: all | posts | letters | drafts
 byId
 create
-update     autosaved; bumps updated_at
-publish    snapshots a revision, sets status and published_at, freezes slug
-unpublish  back to draft; the URL starts 404ing
-remove     refused when the post has links (the restrict, surfaced as a message)
-revisions  list, and restore
+update         autosaved; bumps updated_at
+publish        ids; drafts only, snapshots a revision, sets status and published_at
+unpublish      ids; back to draft, the URL starts 404ing
+setVisibility  ids; posts only, letters are left alone
+remove         ids; keeps the ones with links and names them
 ```
 
-Every mutation calls `reindexQuietly` like the rest of the app, so posts are
-findable in cmd-K. `embedding_text` is the title, description and the document
+One procedure per verb, taking ids, so the editor's single post and the
+list's selection cannot drift apart.
+
+Mutations call `reindexQuietly` like the rest of the app, so posts are
+findable in cmd-K, except the keystroke autosave: it is a round trip to
+OpenAI on every save, so the body catches up on publish and on a settings
+save instead. `embedding_text` is the title, description and the document
 flattened to plain text.
 
 **`updatesRouter` is deleted.** `availablePosts` goes with it: you never pick a
@@ -169,8 +175,8 @@ The form fields around it are floating-label fields from `ui/floating-field`
 per `DESIGN-ADMIN.md`: name, description, subtitle, slug, date label. Status,
 visibility and kind are `FloatingSelect`. Ticking kind to `letter` forces
 `visibility: private` and greys the control, because a letter listed on the
-public blog is a mistake, not a choice. Unticking it is refused once links
-exist.
+public blog is a mistake, not a choice. Unticking it is allowed, links or
+not, because kind flips.
 
 ## Public renderer
 
@@ -178,8 +184,8 @@ exist.
 `streamdownComponents` object almost line for line: generated anchor ids on
 h1 and h2, `target` and `rel` on external links, the `--semi-foreground` var on
 `strong`, the serif blockquote, and `PhotoGrid` for the photos node. Keep
-`generateSlug` exactly as it is so heading anchors match what any existing link
-points at.
+the markdown renderer's heading slug rule (now `anchorOf` in `post-body.tsx`)
+so heading anchors match what any existing link points at.
 
 The table of contents becomes a walk over `heading` nodes rather than a regex
 over markdown, producing the same slugs.
@@ -212,8 +218,9 @@ preview you cannot trust.
 
 Vercel Blob for storage, which is already on a global edge CDN, so there is no
 CDN to build. An `images` block in `vercel.json` with `remotePatterns` for the
-blob host turns on Vercel's image optimization, and `@unpic/react`, already in
-`package.json` and currently unused, emits the `srcset` for it. Today's
+blob host turns on Vercel's image optimization, and `optimized()` in
+`src/lib/photos.ts` writes the `srcset` for it by hand (`@unpic/react` was
+never needed). Today's
 `PhotoGrid` renders a bare `<img>` with no optimization at all, so this is
 strictly better than the thing it replaces.
 
@@ -237,12 +244,14 @@ only user of the two blocks being dropped.
 - `src/lib/posts.ts`, `src/lib/posts.test.ts`, `src/lib/markdown-blocks.ts`,
   `src/lib/markdown-blocks.test.ts`, `src/lib/post-path.ts`
 - `src/components/blog/markdown-content.tsx`, replaced by `PostBody`
+- `src/lib/partner-logos.ts`, which only that renderer read
+- `src/utils/markdown.ts`: the heading anchor moved into `post-body.tsx`
 - `src/routes/admin.updates.tsx`, `src/routes/admin.updates.$id.tsx`
 - `src/server/trpc/routers/updates.ts`
-- `front-matter` from `package.json`
+- `front-matter` and `@unpic/react` from `package.json`
 
 Streamdown stays: `src/components/admin/ask/chat.tsx` renders the assistant's
-replies with it. `partner-logos.ts` stays: the marketing strips read it.
+replies with it.
 
 `AGENTS.md` needs its Content section rewritten, its tracked-links bullet
 updated, and `DESIGN-ADMIN.md` needs its "an update under Updates" example
@@ -266,10 +275,13 @@ What is left is the part that needs a database and a person looking at it:
    quotes, the `\-` that opens `raising-a-fund`, and the two `photos` blocks.
 9. Set `BLOB_READ_WRITE_TOKEN` and add the `images` block to `vercel.json`,
    then drop a photo into a post to check the upload path end to end.
-10. Delete `content/blog`, `src/lib/posts.ts`, `posts.test.ts`,
+10. ~~The runtime half of the deletions: `src/lib/posts.ts`, `posts.test.ts`,
     `markdown-blocks.ts`, `markdown-blocks.test.ts`, `post-path.ts`,
-    `markdown-content.tsx`, `scripts/import-blog.mjs`, and `front-matter` from
-    `package.json`. Nothing imports any of them now except their own tests.
+    `markdown-content.tsx`, `partner-logos.ts`, `src/utils/markdown.ts`.~~
+    Done. `front-matter` and `@unpic/react` can leave `package.json`; the
+    import script uses neither.
+11. Once step 7 has run against production: delete `content/blog` and
+    `scripts/import-blog.mjs`.
 
 ## Not in v1
 

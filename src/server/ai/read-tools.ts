@@ -1,44 +1,88 @@
-import { contact, user } from "@/db/schema";
-import { parseRecipients } from "@/lib/recipients";
-import { CONTACT_STATUSES, STATUS_LABEL, normalizeStatus } from "@/lib/status";
+import { contact as contactTable, user } from "@/db/schema";
+import { contactValues } from "@/lib/ai-operations";
+import { SEGMENTS } from "@/lib/segment";
+import { CONTACT_STATUSES, STATUS_LABEL } from "@/lib/status";
+import {
+	holdsAnyAddress,
+	ownersByAddress,
+	planPaste,
+} from "@/server/contacts-by-address";
 import { search } from "@/server/search";
-import { inArray, isNull } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import { z } from "zod";
 import type { Caller, SignedIn } from "./caller";
 
-/**
- * What the assistant can look at. Every one of these is a read: it runs the
- * moment the model asks, without anybody confirming, because looking at a
- * list you are already signed in to is not a decision.
- *
- * Each returns a compact object rather than a table dump. The model pays for
- * every character in a result, and a contact is `{id, name, email, status}`
- * to it, not sixteen columns of timestamps.
- */
-
 export type ToolContext = { ctx: SignedIn; caller: Caller };
 
-/** POCs are user ids; the model reads names. Old values pass through. */
+export type Answer = { ok: boolean; summary: string; content: string };
+
+const RESULT_CAP = 60_000;
+
+function truncate(text: string) {
+	if (text.length <= RESULT_CAP) return text;
+	return `${text.slice(0, RESULT_CAP)}\n…[cut at ${RESULT_CAP} characters; ask for less]`;
+}
+
 async function pocNames(ctx: SignedIn) {
 	const rows = await ctx.db.select({ id: user.id, name: user.name }).from(user);
 	const names = new Map(rows.map((r) => [r.id, r.name]));
 	return (value: string) => names.get(value) ?? value;
 }
 
-export type ReadTool<Schema extends z.ZodObject = z.ZodObject> = {
-	name: string;
+export type ReadTool<Name extends string = string> = {
+	name: Name;
 	description: string;
-	schema: Schema;
-	run: (
-		input: z.infer<Schema>,
-		tc: ToolContext,
-	) => Promise<{ summary: string; content: unknown }>;
+	schema: z.ZodObject;
+	label: (input: unknown) => string;
+	run: (input: unknown, tc: ToolContext) => Promise<Answer>;
 };
 
-function define<Schema extends z.ZodObject>(
-	tool: ReadTool<Schema>,
-): ReadTool<Schema> {
-	return tool;
+function define<const Name extends string, Schema extends z.ZodObject>(tool: {
+	name: Name;
+	description: string;
+	schema: Schema;
+	label: (input: z.output<Schema>) => string;
+	run: (
+		input: z.output<Schema>,
+		tc: ToolContext,
+	) => Promise<{ summary: string; content: unknown }>;
+}): ReadTool<Name> {
+	return {
+		name: tool.name,
+		description: tool.description,
+		schema: tool.schema,
+		label(input) {
+			const parsed = tool.schema.safeParse(input);
+			return parsed.success ? tool.label(parsed.data) : tool.name;
+		},
+		async run(input, tc) {
+			const parsed = tool.schema.safeParse(input);
+			if (!parsed.success) {
+				return {
+					ok: false,
+					summary: "bad input",
+					content: `Bad input: ${parsed.error.issues
+						.map((i) => `${i.path.join(".") || "input"}: ${i.message}`)
+						.join("; ")}`,
+				};
+			}
+			try {
+				const { summary, content } = await tool.run(parsed.data, tc);
+				return {
+					ok: true,
+					summary,
+					content: truncate(JSON.stringify(content)),
+				};
+			} catch (err) {
+				console.error(`[ai] ${tool.name} failed`, err);
+				return {
+					ok: false,
+					summary: "failed",
+					content: err instanceof Error ? err.message : "The lookup failed.",
+				};
+			}
+		},
+	};
 }
 
 const plural = (n: number, word: string) =>
@@ -47,14 +91,17 @@ const plural = (n: number, word: string) =>
 const day = (value: Date | string | null | undefined) =>
 	value ? new Date(value).toISOString().slice(0, 10) : null;
 
-/** Rows past this are counted, not listed. The model can narrow and ask again. */
 const LIST_CAP = 150;
 
 export const listContacts = define({
 	name: "list_contacts",
 	description:
-		"Every live contact, optionally narrowed. Use this for counting, grouping and 'who is...' questions. Matches are exact on status and organization and case-insensitive substrings on tag, poc and query (query looks at name, email, title, organization, tags and POCs). Each row carries lastTouch, the date of the latest logged interaction. Returns at most 150 rows plus the total; narrow the filters if the total is larger.",
+		"Every live contact, optionally narrowed. Use this for counting, grouping and 'who is...' questions. Matches are exact on segment, status and organization and case-insensitive substrings on tag, poc and query (query looks at name, email, title, organization, tags and POCs). Each row carries lastTouch, the date of the latest logged interaction. Returns at most 150 rows plus the total; narrow the filters if the total is larger.",
 	schema: z.object({
+		segment: z
+			.enum(SEGMENTS)
+			.optional()
+			.describe("network or student. Omit for everybody."),
 		status: z.enum(CONTACT_STATUSES).optional(),
 		tag: z.string().optional(),
 		poc: z
@@ -68,8 +115,21 @@ export const listContacts = define({
 		query: z.string().optional(),
 		includeNotes: z.boolean().optional().default(false),
 	}),
+	label(input) {
+		const parts = [
+			input.segment,
+			input.status,
+			input.tag && `tag ${input.tag}`,
+			input.poc && `held by ${input.poc}`,
+			input.organization,
+			input.query && `"${input.query}"`,
+		].filter(Boolean);
+		return parts.length
+			? `Listed contacts: ${parts.join(", ")}`
+			: "Listed contacts";
+	},
 	async run(input, { ctx, caller }) {
-		const rows = await caller.contacts.list();
+		const rows = await caller.contacts.all({ segment: input.segment });
 		const needle = input.query?.trim().toLowerCase();
 		const tag = input.tag?.trim().toLowerCase();
 		const poc = input.poc?.trim().toLowerCase();
@@ -77,8 +137,7 @@ export const listContacts = define({
 		const pocName = await pocNames(ctx);
 
 		const matched = rows.filter((row) => {
-			if (input.status && normalizeStatus(row.status) !== input.status)
-				return false;
+			if (input.status && row.status !== input.status) return false;
 			if (
 				org &&
 				row.organizationId?.toLowerCase() !== org &&
@@ -110,9 +169,9 @@ export const listContacts = define({
 		if (input.includeNotes && matched.length > 0) {
 			const ids = matched.slice(0, LIST_CAP).map((row) => row.id);
 			const withNotes = await ctx.db
-				.select({ id: contact.id, notes: contact.notes })
-				.from(contact)
-				.where(inArray(contact.id, ids));
+				.select({ id: contactTable.id, notes: contactTable.notes })
+				.from(contactTable)
+				.where(inArray(contactTable.id, ids));
 			notes = new Map(withNotes.map((row) => [row.id, row.notes]));
 		}
 
@@ -121,21 +180,16 @@ export const listContacts = define({
 			content: {
 				total: matched.length,
 				shown: Math.min(matched.length, LIST_CAP),
-				contacts: matched.slice(0, LIST_CAP).map((row) => ({
-					id: row.id,
-					name: row.name,
-					email: row.email,
-					title: row.title,
-					pocs: row.pocs.map(pocName),
-					lastTouch: row.lastTouch ? row.lastTouch.slice(0, 10) : null,
-					status: row.status,
-					organization: row.organizationName,
-					organizationId: row.organizationId,
-					tags: row.tags,
-					phone: row.phone,
-					addedOn: day(row.createdAt),
-					...(notes ? { notes: notes.get(row.id) ?? null } : {}),
-				})),
+				contacts: matched
+					.slice(0, LIST_CAP)
+					.map(({ createdAt, organizationName, lastTouch, ...row }) => ({
+						...row,
+						pocs: row.pocs.map(pocName),
+						organization: organizationName,
+						lastTouch: lastTouch ? lastTouch.slice(0, 10) : null,
+						addedOn: day(createdAt),
+						...(notes ? { notes: notes.get(row.id) ?? null } : {}),
+					})),
 			},
 		};
 	},
@@ -144,17 +198,25 @@ export const listContacts = define({
 export const getContact = define({
 	name: "get_contact",
 	description:
-		"One person in full: every field, their organization, the tracked links they were sent with click counts, and the recent history of edits and opens. Give an id or an email.",
+		"One person in full: every field, their organization and every experience entry (work and education, newest first), their applications with every answer, the tracked links they were sent with click counts, and the recent history of edits and opens. Give an id or an email; an email finds them by an alternate address too.",
 	schema: z.object({
 		id: z.uuid().optional(),
 		email: z.string().optional(),
 	}),
+	label: (input) => `Looked up ${input.email?.trim() || "a contact"}`,
 	async run(input, { ctx, caller }) {
 		let id = input.id;
 		if (!id && input.email) {
 			const needle = input.email.trim().toLowerCase();
-			const rows = await caller.contacts.list();
-			id = rows.find((r) => r.email?.toLowerCase() === needle)?.id;
+			const holders = await ctx.db
+				.select({
+					id: contactTable.id,
+					email: contactTable.email,
+					alternateEmails: contactTable.alternateEmails,
+				})
+				.from(contactTable)
+				.where(holdsAnyAddress([needle]));
+			id = ownersByAddress(holders).get(needle)?.id;
 			if (!id) {
 				return {
 					summary: "no match",
@@ -169,33 +231,54 @@ export const getContact = define({
 			};
 		}
 
-		const [{ contact, organization }, links, timeline, logged, pocName] =
-			await Promise.all([
-				caller.contacts.byId({ id }),
-				caller.links.byContact({ contactId: id }),
-				caller.contacts.timeline({ id }),
-				caller.interactions.byContact({ contactId: id }),
-				pocNames(ctx),
-			]);
+		const [
+			{ contact, organization },
+			links,
+			timeline,
+			logged,
+			applications,
+			pocName,
+			experience,
+		] = await Promise.all([
+			caller.contacts.byId({ id }),
+			caller.links.byContact({ contactId: id }),
+			caller.contacts.timeline({ id }),
+			caller.interactions.byContact({ contactId: id }),
+			caller.applications.byContact({ contactId: id }),
+			pocNames(ctx),
+			caller.experiences.byContact({ contactId: id }),
+		]);
 
 		return {
 			summary: contact.name || contact.email || "Unnamed",
 			content: {
 				id: contact.id,
-				name: contact.name,
-				email: contact.email,
+				...contactValues(contact),
 				title: contact.title,
-				alternateEmails: contact.alternateEmails,
-				phone: contact.phone,
-				status: contact.status,
-				tags: contact.tags,
+				university: contact.university,
+				phoneUnverified: contact.phoneUnverified,
+				experience: experience.map((e) => ({
+					kind: e.kind,
+					organization: e.organizationName ?? e.name,
+					organizationId: e.organizationId,
+					title: e.title,
+					startOn: e.startOn,
+					endOn: e.endOn,
+				})),
 				pocs: contact.pocs.map(pocName),
-				notes: contact.notes,
+				unsubscribed: contact.unsubscribedAt !== null,
 				interactions: logged.map((i) => ({
 					id: i.id,
 					on: day(i.occurredAt),
 					topic: i.topic,
 					summary: i.summary,
+				})),
+				applications: applications.map((a) => ({
+					program: a.program,
+					cycle: a.cycle,
+					stage: a.stage,
+					submittedOn: a.submittedAt ? day(a.submittedAt) : null,
+					answers: a.answers,
 				})),
 				organization: organization
 					? { id: organization.id, name: organization.name }
@@ -215,10 +298,12 @@ export const getContact = define({
 					what:
 						e.kind === "click"
 							? `opened "${e.postName}"${e.automated ? " (automated)" : ""}`
-							: e.field
-								? `${e.field}: ${e.oldValue ?? "nothing"} → ${e.newValue ?? "nothing"}`
-								: e.verb,
-					by: e.actorName,
+							: e.kind === "interaction"
+								? `logged ${e.topic ? `${e.topic}: ` : ""}${e.summary}`
+								: e.field
+									? `${e.field}: ${e.oldValue ?? "nothing"} → ${e.newValue ?? "nothing"}`
+									: e.verb,
+					by: e.kind === "edit" ? e.actorName : null,
 				})),
 			},
 		};
@@ -230,8 +315,12 @@ export const listOrganizations = define({
 	description:
 		"Every organization with its domain and how many live contacts it has. Optional case-insensitive filter on name or domain.",
 	schema: z.object({ query: z.string().optional() }),
+	label: (input) =>
+		input.query?.trim()
+			? `Listed organizations: "${input.query.trim()}"`
+			: "Listed organizations",
 	async run(input, { caller }) {
-		const rows = await caller.organizations.list();
+		const rows = await caller.organizations.all();
 		const needle = input.query?.trim().toLowerCase();
 		const matched = needle
 			? rows.filter(
@@ -263,11 +352,12 @@ export const getOrganization = define({
 		id: z.uuid().optional(),
 		name: z.string().optional(),
 	}),
+	label: (input) => `Looked up ${input.name?.trim() || "an organization"}`,
 	async run(input, { caller }) {
 		let id = input.id;
 		if (!id && input.name) {
 			const needle = input.name.trim().toLowerCase();
-			const rows = await caller.organizations.list();
+			const rows = await caller.organizations.all();
 			id = rows.find((r) => r.name.toLowerCase() === needle)?.id;
 			if (!id) {
 				return {
@@ -288,10 +378,14 @@ export const getOrganization = define({
 				domain: organization.domain,
 				notes: organization.notes,
 				members: members.map((m) => ({
-					id: m.id,
+					id: m.contactId,
 					name: m.name,
 					email: m.email,
 					status: m.status,
+					title: m.title,
+					startOn: m.startOn,
+					endOn: m.endOn,
+					phase: m.phase,
 				})),
 			},
 		};
@@ -303,6 +397,7 @@ export const listPosts = define({
 	description:
 		"Everything written, newest edit first: blog posts and letters, draft and published. A letter also reports how many people got a link and how many of them opened it (automated scanners excluded).",
 	schema: z.object({}),
+	label: () => "Listed posts",
 	async run(_input, { caller }) {
 		const rows = await caller.posts.list();
 		return {
@@ -328,6 +423,7 @@ export const getPost = define({
 	description:
 		"One post with every recipient: who was sent a link, whether it is revoked, how many times they opened it and when they first did.",
 	schema: z.object({ id: z.uuid() }),
+	label: () => "Opened a post",
 	async run(input, { caller }) {
 		const { post, recipients } = await caller.posts.byId({ id: input.id });
 		return {
@@ -358,6 +454,7 @@ export const listAccess = define({
 	description:
 		"Who can sign in to this admin: every invited address, its role (owner, admin, member or viewer), whether it is revoked, and whether that person has ever signed in.",
 	schema: z.object({}),
+	label: () => "Listed who can sign in",
 	async run(_input, { caller }) {
 		const rows = await caller.access.list();
 		return {
@@ -381,10 +478,11 @@ export const getStats = define({
 	description:
 		"The numbers at a glance: contacts by status, the biggest organizations, the most-used tags, how many people were added recently, and open rates per letter. Start here for any 'how are we doing' question.",
 	schema: z.object({}),
+	label: () => "Gathered the numbers",
 	async run(_input, { caller }) {
 		const [contacts, organizations, posts] = await Promise.all([
-			caller.contacts.list(),
-			caller.organizations.list(),
+			caller.contacts.all(),
+			caller.organizations.all(),
 			caller.posts.list(),
 		]);
 
@@ -397,7 +495,7 @@ export const getStats = define({
 		let last30 = 0;
 
 		for (const c of contacts) {
-			byStatus[normalizeStatus(c.status)] += 1;
+			byStatus[c.status] += 1;
 			for (const t of c.tags) tags.set(t, (tags.get(t) ?? 0) + 1);
 			const age = now - new Date(c.createdAt).getTime();
 			if (age < 7 * 86_400_000) last7 += 1;
@@ -452,6 +550,7 @@ export const searchRecords = define({
 		query: z.string().min(1).max(200),
 		limit: z.number().int().min(1).max(30).optional().default(10),
 	}),
+	label: (input) => `Searched "${input.query}"`,
 	async run(input) {
 		const result = await search(input.query, input.limit);
 		return {
@@ -463,7 +562,7 @@ export const searchRecords = define({
 					id: h.id,
 					title: h.title,
 					subtitle: h.subtitle,
-					status: h.status,
+					status: h.kind === "contact" ? h.status : null,
 					match: h.match,
 					similarity: h.similarity,
 				})),
@@ -477,49 +576,16 @@ export const parseContactList = define({
 	description:
 		"Reads a pasted block of people, one per line, in the shapes people copy out of spreadsheets and mail clients ('jane@x.com', 'Jane Doe <jane@x.com>', 'Jane Doe, jane@x.com'). Says which addresses are already on the list (including as alternate addresses), which organization each new one would be filed under by its domain, and which lines could not be read. Always call this before proposing to add a pasted list.",
 	schema: z.object({ text: z.string().min(1).max(200_000) }),
-	async run(input, { ctx, caller }) {
-		const { recipients, invalid } = parseRecipients(input.text);
-		const [contacts, organizations, alternateRows] = await Promise.all([
-			caller.contacts.list(),
-			caller.organizations.list(),
-			// Alternate addresses are not in the list query, and they are the
-			// whole reason a paste can recognise somebody under an old address.
-			ctx.db
-				.select({ id: contact.id, alternateEmails: contact.alternateEmails })
-				.from(contact)
-				.where(isNull(contact.deletedAt)),
-		]);
-
-		const byEmail = new Map(
-			contacts
-				.filter((c) => c.email)
-				.map((c) => [(c.email as string).toLowerCase(), c]),
-		);
-		const alternates = new Map<string, string>();
-		for (const row of alternateRows) {
-			for (const alt of row.alternateEmails)
-				alternates.set(alt.toLowerCase(), row.id);
-		}
-		const byDomain = new Map(
-			organizations
-				.filter((o) => o.domain)
-				.map((o) => [o.domain as string, { id: o.id, name: o.name }]),
-		);
-
-		const rows = recipients.map((r) => {
-			const key = r.email.toLowerCase();
-			const existing = byEmail.get(key);
-			const viaAlternate = alternates.get(key);
-			const domain = key.split("@")[1] ?? "";
-			return {
-				name: r.name,
-				email: key,
-				existingContactId: existing?.id ?? viaAlternate ?? null,
-				existingName: existing?.name ?? null,
-				suggestedOrganization: byDomain.get(domain) ?? null,
-			};
-		});
-
+	label: () => "Read the pasted list",
+	async run(input, { ctx }) {
+		const { rows: planned, invalid } = await planPaste(ctx.db, input.text);
+		const rows = planned.map((r) => ({
+			name: r.name,
+			email: r.email,
+			existingContactId: r.owner?.id ?? null,
+			existingName: r.owner?.name ?? null,
+			suggestedOrganization: r.organization,
+		}));
 		const fresh = rows.filter((r) => !r.existingContactId).length;
 		return {
 			summary: `${plural(rows.length, "address")}, ${fresh} new`,
@@ -539,6 +605,7 @@ export const listTags = define({
 	description:
 		"Every tag that exists, with how many people carry it. Check this before tagging so an existing spelling is reused; a tag given to a contact that does not exist yet is created.",
 	schema: z.object({}),
+	label: () => "Listed tags",
 	async run(_input, { caller }) {
 		const rows = await caller.tags.list();
 		return {
@@ -548,7 +615,7 @@ export const listTags = define({
 	},
 });
 
-export const READ_TOOLS: ReadTool[] = [
+export const READ_TOOLS = [
 	getStats,
 	listContacts,
 	getContact,
@@ -560,4 +627,6 @@ export const READ_TOOLS: ReadTool[] = [
 	listTags,
 	searchRecords,
 	parseContactList,
-] as unknown as ReadTool[];
+];
+
+export type ReadToolName = (typeof READ_TOOLS)[number]["name"];

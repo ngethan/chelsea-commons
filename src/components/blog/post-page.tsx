@@ -8,15 +8,6 @@ import { Link2, Undo2 } from "lucide-react";
 import { useMemo } from "react";
 import { Toaster, toast } from "sonner";
 
-/**
- * The reading page, rendered the same way for a reader and for the admin
- * preview. One component on purpose: a preview that renders its own copy of
- * this layout drifts from the real page, and the way you find out is from
- * somebody you sent the letter to.
- *
- * A draft gets a bar across the top and is otherwise identical, because the
- * point of the preview is that it is not an approximation.
- */
 export function PostPage({ post }: { post: PublicPost }) {
 	const headings = useMemo(() => headingsOf(post.doc), [post.doc]);
 
@@ -31,9 +22,6 @@ export function PostPage({ post }: { post: PublicPost }) {
 		</div>
 	) : null;
 
-	// A letter is a letter sent to named people. The blog chrome, a back link
-	// into an index it is not in and buttons to share it publicly, is exactly
-	// wrong there, so it gets a quieter frame around the same body.
 	if (post.kind === "letter" || post.visibility === "private") {
 		return (
 			<main className="relative z-10 min-h-svh bg-background">

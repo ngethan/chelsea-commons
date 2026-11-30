@@ -1,5 +1,6 @@
+import type { Db } from "@/db";
 import { contact, link, linkEvent, post, postRevision } from "@/db/schema";
-import { isAutomatedClick } from "@/lib/bots";
+import { foldClicks } from "@/lib/bots";
 import { EMPTY_DOC } from "@/lib/post-doc";
 import {
 	POST_KINDS,
@@ -10,18 +11,11 @@ import {
 } from "@/lib/post-state";
 import { indexPosts, reindexQuietly } from "@/server/search";
 import { TRPCError } from "@trpc/server";
-import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { fieldChanges, logActivity } from "../activity";
 import { adminProcedure, createTRPCRouter, protectedProcedure } from "../init";
 
-/**
- * The document is stored as the editor hands it over, so there is nothing here
- * to validate it against beyond its outermost shape: the editor's schema is
- * the real contract and it lives in the browser. Storing a tree the renderer
- * skips over is survivable; refusing to save somebody's letter because a node
- * type is newer than this file is not.
- */
 const docInput = z.object({ type: z.literal("doc") }).loose();
 
 const blank = z
@@ -40,28 +34,22 @@ const postInput = z.object({
 	visibility: z.enum(POST_VISIBILITIES),
 });
 
-/** Free while a draft, refused once the URL is somebody's. */
+const ids = z.array(z.uuid()).min(1).max(200);
+
 const slugInput = z
 	.string()
 	.trim()
 	.transform(slugify)
 	.refine((v) => v.length > 0, "A slug is required.");
 
-async function load(db: Ctx["db"], id: string) {
+async function load(db: Db, id: string) {
 	const [row] = await db.select().from(post).where(eq(post.id, id)).limit(1);
 	if (!row)
 		throw new TRPCError({ code: "NOT_FOUND", message: "No such post." });
 	return row;
 }
 
-type Ctx = Parameters<Parameters<typeof protectedProcedure.query>[0]>[0]["ctx"];
-
-/**
- * A slug nobody else holds. Only ever called for a draft: once a post is
- * published its slug stops moving, so this cannot rename somebody's URL out
- * from under them.
- */
-async function freeSlug(db: Ctx["db"], wanted: string, exceptId?: string) {
+async function freeSlug(db: Db, wanted: string, exceptId?: string) {
 	for (let n = 0; ; n++) {
 		const candidate = n === 0 ? wanted : `${wanted}-${n + 1}`;
 		const [taken] = await db
@@ -78,12 +66,6 @@ async function freeSlug(db: Ctx["db"], wanted: string, exceptId?: string) {
 }
 
 export const postsRouter = createTRPCRouter({
-	/**
-	 * Every post, with recipients and opens folded in for the ones that are
-	 * letters. Folded here rather than in SQL for the same reason the updates
-	 * list did it: "opened" means "at least one hit that was not a scanner",
-	 * and which hits those are is a judgement that lives in one predicate.
-	 */
 	list: protectedProcedure.query(async ({ ctx }) => {
 		const rows = await ctx.db
 			.select({
@@ -120,9 +102,9 @@ export const postsRouter = createTRPCRouter({
 				updatedAt: Date;
 				sentAt: Date | null;
 				recipients: Set<string>;
-				opened: Set<string>;
 			}
 		>();
+		const events: Array<{ ref: string; userAgent: string | null }> = [];
 
 		for (const row of rows) {
 			let entry = byPost.get(row.id);
@@ -139,16 +121,12 @@ export const postsRouter = createTRPCRouter({
 					updatedAt: row.updatedAt,
 					sentAt: null,
 					recipients: new Set(),
-					opened: new Set(),
 				};
 				byPost.set(row.id, entry);
 			}
 
 			if (row.ref) entry.recipients.add(row.ref);
 
-			// Nothing here emails anything: a link is minted and the message is
-			// written by hand. So the moment a post went out is the moment its
-			// first link did, and there is no second column to disagree with it.
 			if (
 				row.linkCreatedAt &&
 				(!entry.sentAt || row.linkCreatedAt < entry.sentAt)
@@ -156,23 +134,19 @@ export const postsRouter = createTRPCRouter({
 				entry.sentAt = row.linkCreatedAt;
 			}
 
-			if (
-				row.ref &&
-				row.eventId !== null &&
-				!isAutomatedClick(row.eventAgent)
-			) {
-				entry.opened.add(row.ref);
+			if (row.ref && row.eventId !== null) {
+				events.push({ ref: row.ref, userAgent: row.eventAgent });
 			}
 		}
 
-		return [...byPost.values()].map(({ recipients, opened, ...entry }) => ({
+		const clicks = foldClicks(events);
+		return [...byPost.values()].map(({ recipients, ...entry }) => ({
 			...entry,
 			recipients: recipients.size,
-			opened: opened.size,
+			opened: [...recipients].filter((ref) => clicks.has(ref)).length,
 		}));
 	}),
 
-	/** The post and, when it is a letter, who has a link and who has opened it. */
 	byId: protectedProcedure
 		.input(z.object({ id: z.uuid() }))
 		.query(async ({ ctx, input }) => {
@@ -204,14 +178,7 @@ export const postsRouter = createTRPCRouter({
 				.where(eq(link.postId, input.id))
 				.orderBy(asc(linkEvent.createdAt));
 
-			const stats = new Map<string, { clicks: number; firstAt: Date | null }>();
-			for (const event of events) {
-				if (isAutomatedClick(event.userAgent)) continue;
-				const current = stats.get(event.ref) ?? { clicks: 0, firstAt: null };
-				current.clicks += 1;
-				current.firstAt ??= event.at;
-				stats.set(event.ref, current);
-			}
+			const stats = foldClicks(events);
 
 			return {
 				post: row,
@@ -223,10 +190,6 @@ export const postsRouter = createTRPCRouter({
 			};
 		}),
 
-	/**
-	 * An untitled draft. Created empty and saved into rather than filled in a
-	 * dialog first: the title of a letter is usually the last thing decided.
-	 */
 	create: adminProcedure
 		.input(z.object({ name: z.string().trim().default("") }).optional())
 		.mutation(async ({ ctx, input }) => {
@@ -253,14 +216,6 @@ export const postsRouter = createTRPCRouter({
 			return row;
 		}),
 
-	/**
-	 * The autosave. Everything the editor holds, every couple of seconds.
-	 *
-	 * The slug follows the title while the post is a draft and is refused once
-	 * it is published, which is the whole of the URL contract: a published
-	 * address is in somebody's inbox and does not move, and the title above it
-	 * is free forever.
-	 */
 	update: adminProcedure
 		.input(
 			postInput.partial().extend({ id: z.uuid(), slug: slugInput.optional() }),
@@ -297,8 +252,6 @@ export const postsRouter = createTRPCRouter({
 				.where(eq(post.id, id))
 				.returning();
 
-			// The document changes on every keystroke and says nothing in a log.
-			// Everything else is a decision worth a line.
 			await logActivity(
 				fieldChanges(
 					{ actorUserId: ctx.user.id, entityType: "post", entityId: id },
@@ -321,134 +274,8 @@ export const postsRouter = createTRPCRouter({
 			return row;
 		}),
 
-	/**
-	 * Live at its URL. Snapshots the document first: autosave is continuous and
-	 * cheap to lose a second of, and this is the moment the text stops being
-	 * only yours.
-	 */
 	publish: adminProcedure
-		.input(z.object({ id: z.uuid() }))
-		.mutation(async ({ ctx, input }) => {
-			const before = await load(ctx.db, input.id);
-
-			await ctx.db.insert(postRevision).values({
-				postId: before.id,
-				name: before.name,
-				doc: before.doc,
-				createdBy: ctx.user.id,
-			});
-
-			const [row] = await ctx.db
-				.update(post)
-				.set({
-					status: "published",
-					publishedAt: before.publishedAt ?? new Date(),
-					updatedAt: new Date(),
-				})
-				.where(eq(post.id, input.id))
-				.returning();
-
-			await logActivity({
-				actorUserId: ctx.user.id,
-				entityType: "post",
-				entityId: row.id,
-				verb: "published",
-				newValue: row.slug,
-			});
-
-			await reindexQuietly(() => indexPosts({ ids: [row.id] }));
-
-			return row;
-		}),
-
-	/** Back to a draft. The URL starts answering 404, including for its readers. */
-	unpublish: adminProcedure
-		.input(z.object({ id: z.uuid() }))
-		.mutation(async ({ ctx, input }) => {
-			const [row] = await ctx.db
-				.update(post)
-				.set({ status: "draft", updatedAt: new Date() })
-				.where(eq(post.id, input.id))
-				.returning();
-
-			if (!row) {
-				throw new TRPCError({ code: "NOT_FOUND", message: "No such post." });
-			}
-
-			await logActivity({
-				actorUserId: ctx.user.id,
-				entityType: "post",
-				entityId: row.id,
-				verb: "unpublished",
-				oldValue: row.slug,
-			});
-
-			return row;
-		}),
-
-	/** Backdating, for a date got wrong. Only ever set on a published post. */
-	setPublishedAt: adminProcedure
-		.input(z.object({ id: z.uuid(), publishedAt: z.date() }))
-		.mutation(async ({ ctx, input }) => {
-			const [row] = await ctx.db
-				.update(post)
-				.set({ publishedAt: input.publishedAt, updatedAt: new Date() })
-				.where(eq(post.id, input.id))
-				.returning();
-
-			if (!row) {
-				throw new TRPCError({ code: "NOT_FOUND", message: "No such post." });
-			}
-
-			return row;
-		}),
-
-	/**
-	 * Gone, with its revisions. The database refuses this while links point at
-	 * it (`on delete restrict`); the check here is so the refusal arrives as a
-	 * sentence rather than a constraint violation.
-	 */
-	remove: adminProcedure
-		.input(z.object({ id: z.uuid() }))
-		.mutation(async ({ ctx, input }) => {
-			const row = await load(ctx.db, input.id);
-
-			const [sent] = await ctx.db
-				.select({ id: link.id })
-				.from(link)
-				.where(eq(link.postId, input.id))
-				.limit(1);
-
-			if (sent) {
-				throw new TRPCError({
-					code: "CONFLICT",
-					message: "This has been sent. Revoke its links first.",
-				});
-			}
-
-			await ctx.db.delete(post).where(eq(post.id, input.id));
-
-			await logActivity({
-				actorUserId: ctx.user.id,
-				entityType: "post",
-				entityId: row.id,
-				verb: "deleted",
-				oldValue: row.name,
-			});
-
-			return { deleted: true };
-		}),
-
-	/* ---------------------------------------------------------------- *
-	 * In bulk, from the list's selection.
-	 *
-	 * One request rather than one per row, and each of these reports what it
-	 * actually did: a bulk action that silently skips half its input is worse
-	 * than one that refuses outright.
-	 * ---------------------------------------------------------------- */
-
-	publishMany: adminProcedure
-		.input(z.object({ ids: z.array(z.uuid()).min(1).max(200) }))
+		.input(z.object({ ids }))
 		.mutation(async ({ ctx, input }) => {
 			const rows = await ctx.db
 				.select()
@@ -457,28 +284,25 @@ export const postsRouter = createTRPCRouter({
 
 			if (rows.length === 0) return { published: 0, skipped: input.ids.length };
 
-			// The same snapshot `publish` takes, for the same reason: this is
-			// the moment the text stops being only yours.
-			await ctx.db.insert(postRevision).values(
-				rows.map((row) => ({
-					postId: row.id,
-					name: row.name,
-					doc: row.doc,
-					createdBy: ctx.user.id,
-				})),
-			);
-
-			const now = new Date();
-			for (const row of rows) {
-				await ctx.db
+			const published = rows.map((row) => row.id);
+			await ctx.db.batch([
+				ctx.db.insert(postRevision).values(
+					rows.map((row) => ({
+						postId: row.id,
+						name: row.name,
+						doc: row.doc,
+						createdBy: ctx.user.id,
+					})),
+				),
+				ctx.db
 					.update(post)
 					.set({
 						status: "published",
-						publishedAt: row.publishedAt ?? now,
-						updatedAt: now,
+						publishedAt: sql`coalesce(${post.publishedAt}, now())`,
+						updatedAt: new Date(),
 					})
-					.where(eq(post.id, row.id));
-			}
+					.where(inArray(post.id, published)),
+			]);
 
 			await logActivity(
 				rows.map((row) => ({
@@ -490,9 +314,7 @@ export const postsRouter = createTRPCRouter({
 				})),
 			);
 
-			await reindexQuietly(() =>
-				indexPosts({ ids: rows.map((row) => row.id) }),
-			);
+			await reindexQuietly(() => indexPosts({ ids: published }));
 
 			return {
 				published: rows.length,
@@ -500,8 +322,8 @@ export const postsRouter = createTRPCRouter({
 			};
 		}),
 
-	unpublishMany: adminProcedure
-		.input(z.object({ ids: z.array(z.uuid()).min(1).max(200) }))
+	unpublish: adminProcedure
+		.input(z.object({ ids }))
 		.mutation(async ({ ctx, input }) => {
 			const rows = await ctx.db
 				.update(post)
@@ -525,19 +347,8 @@ export const postsRouter = createTRPCRouter({
 			};
 		}),
 
-	/**
-	 * Listed at `/writing`, or not. Letters are left alone: a letter is
-	 * unlisted by definition, and quietly publishing a batch of them to the
-	 * blog because they were caught in a selection is the one mistake here
-	 * that cannot be taken back.
-	 */
-	setVisibilityMany: adminProcedure
-		.input(
-			z.object({
-				ids: z.array(z.uuid()).min(1).max(200),
-				visibility: z.enum(POST_VISIBILITIES),
-			}),
-		)
+	setVisibility: adminProcedure
+		.input(z.object({ ids, visibility: z.enum(POST_VISIBILITIES) }))
 		.mutation(async ({ ctx, input }) => {
 			const rows = await ctx.db
 				.update(post)
@@ -559,13 +370,8 @@ export const postsRouter = createTRPCRouter({
 			return { changed: rows.length, skipped: input.ids.length - rows.length };
 		}),
 
-	/**
-	 * Deletes the ones nobody has been sent. The rest are reported back by
-	 * name, because "3 of 5 deleted" without saying which three is a worse
-	 * answer than not running at all.
-	 */
-	removeMany: adminProcedure
-		.input(z.object({ ids: z.array(z.uuid()).min(1).max(200) }))
+	remove: adminProcedure
+		.input(z.object({ ids }))
 		.mutation(async ({ ctx, input }) => {
 			const sent = new Set(
 				(
@@ -605,74 +411,5 @@ export const postsRouter = createTRPCRouter({
 				deleted: deletable.length,
 				kept: rows.filter((row) => sent.has(row.id)).map((row) => row.name),
 			};
-		}),
-
-	/** What was published, when. The document is fetched one at a time. */
-	revisions: protectedProcedure
-		.input(z.object({ postId: z.uuid() }))
-		.query(async ({ ctx, input }) =>
-			ctx.db
-				.select({
-					id: postRevision.id,
-					name: postRevision.name,
-					createdAt: postRevision.createdAt,
-					createdBy: postRevision.createdBy,
-				})
-				.from(postRevision)
-				.where(eq(postRevision.postId, input.postId))
-				.orderBy(desc(postRevision.createdAt)),
-		),
-
-	/**
-	 * Puts a revision back into the post, after snapshotting what is there now.
-	 * Restoring is itself undoable, which is the only thing that makes pressing
-	 * it reasonable.
-	 */
-	restoreRevision: adminProcedure
-		.input(z.object({ id: z.uuid() }))
-		.mutation(async ({ ctx, input }) => {
-			const [revision] = await ctx.db
-				.select()
-				.from(postRevision)
-				.where(eq(postRevision.id, input.id))
-				.limit(1);
-
-			if (!revision) {
-				throw new TRPCError({
-					code: "NOT_FOUND",
-					message: "No such revision.",
-				});
-			}
-
-			const before = await load(ctx.db, revision.postId);
-
-			await ctx.db.insert(postRevision).values({
-				postId: before.id,
-				name: before.name,
-				doc: before.doc,
-				createdBy: ctx.user.id,
-			});
-
-			const [row] = await ctx.db
-				.update(post)
-				.set({
-					name: revision.name,
-					doc: revision.doc,
-					updatedAt: new Date(),
-				})
-				.where(eq(post.id, revision.postId))
-				.returning();
-
-			await logActivity({
-				actorUserId: ctx.user.id,
-				entityType: "post",
-				entityId: row.id,
-				verb: "restored",
-				newValue: revision.createdAt.toISOString(),
-			});
-
-			await reindexQuietly(() => indexPosts({ ids: [row.id] }));
-
-			return row;
 		}),
 });

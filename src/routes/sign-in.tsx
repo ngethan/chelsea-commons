@@ -18,7 +18,6 @@ import { z } from "zod";
 const searchSchema = z.object({
 	error: z.string().optional(),
 	next: z.string().optional(),
-	/** `create`: the same page, making an account instead of entering one. */
 	mode: z.enum(["create"]).optional(),
 });
 
@@ -31,20 +30,11 @@ export const Route = createFileRoute("/sign-in")({
 			path: "/sign-in",
 			robots: "noindex, nofollow",
 		}),
-		styles: [
-			// The page is exactly the viewport with a full-bleed plate down one
-			// side. The paper grain rides above everything at z-90, which over a
-			// dithered photograph reads as a second, competing texture.
-			{ children: "body::after{display:none}" },
-		],
+		styles: [{ children: "body::after{display:none}" }],
 	}),
 	component: SignIn,
 });
 
-/**
- * Where a rejected sign-in lands. Better Auth appends its code to the error
- * URL, so the only one worth naming is the one the roster produces.
- */
 function messageFor(code: string): string {
 	if (code === NOT_INVITED) {
 		return "That account is not on the list.";
@@ -66,8 +56,6 @@ function SignIn() {
 	useEffect(() => {
 		if (!error) return;
 		toast.error(messageFor(error));
-		// Clear it, so a refresh does not re-announce a failure from ten
-		// minutes ago.
 		navigate({ to: "/sign-in", search: { next, mode }, replace: true });
 	}, [error, next, mode, navigate]);
 
@@ -79,8 +67,6 @@ function SignIn() {
 			password,
 		});
 		if (failure) {
-			// Deliberately one message for both "no such account" and "wrong
-			// password": telling them apart is an account-enumeration oracle.
 			toast.error(
 				failure.status === 401 || failure.status === 403
 					? "That email and password do not match an account."
@@ -92,11 +78,6 @@ function SignIn() {
 		await navigate({ to: next ?? "/admin/contacts" });
 	}
 
-	/**
-	 * An account for an address on the roster. The server refuses any other
-	 * address (`validateUserInfo` runs for this path too), and the new
-	 * account is signed in on the way out.
-	 */
 	async function createAccount(event: React.FormEvent) {
 		event.preventDefault();
 		if (password !== confirm) {
@@ -136,13 +117,6 @@ function SignIn() {
 		}
 	}
 
-	// `h-dvh`, not the root layout's `--stable-vh`. That shim is measured once
-	// and then re-measured only when the window's *width* changes, which is
-	// correct for a long scrolling page (it stops mobile browser chrome
-	// reflowing the content mid-scroll) and wrong for this one: resize the
-	// height and the page keeps the stale value and comes up short of the
-	// viewport. This page does not scroll, so the dynamic viewport unit is
-	// both simpler and self-correcting.
 	return (
 		<>
 			<div className="relative z-10 grid h-dvh grid-cols-1 overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -272,22 +246,11 @@ function SignIn() {
 					<ArtworkPanel />
 				</div>
 			</div>
-			{/* Outside the grid on purpose. Sonner renders a static <section>
-			    wrapper, so as a child of the grid it became a second row and took
-			    150px off the one the page actually lives in. Its own list is
-			    position: fixed, so it does not care where it is mounted. */}
 			<Toaster />
 		</>
 	);
 }
 
-/**
- * Berth's split keeps this column in the DOM and hides it with `hidden
- * lg:block`. That is `display: none`, which still mounts the component, so a
- * phone would stand up a WebGL context for a panel nobody sees. Rendering it
- * conditionally instead costs one media query. The state starts false so the
- * server's markup and the first client render agree.
- */
 function ArtworkPanel() {
 	const [wide, setWide] = useState(false);
 

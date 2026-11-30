@@ -6,14 +6,6 @@ import type * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-/**
- * Right-click. The one place a table row offers more than "open".
- *
- * A floating surface, so it is rounded: the rule here is that things which
- * sit in the page have edges and things which float over it have corners,
- * and a menu that appears under the pointer is the clearest case of the
- * second kind. Same treatment as the dropdown and the palette.
- */
 function ContextMenu({
 	...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Root>) {

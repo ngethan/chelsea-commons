@@ -2,11 +2,6 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-/**
- * Square, hairline-divided, 13px. The header is a tracked caps label rather
- * than a bold one, so it reads as the axis of the table and not as its
- * first row.
- */
 const Table = React.forwardRef<
 	HTMLTableElement,
 	React.HTMLAttributes<HTMLTableElement>

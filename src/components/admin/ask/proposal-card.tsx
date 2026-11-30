@@ -1,18 +1,21 @@
-import type { ProposalState } from "@/components/admin/ask/use-ask";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Badge, type Tone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
+	type ApplyResult,
 	type EnrichedOperation,
-	OPERATION_LABEL,
+	OPERATIONS,
 	type OperationKind,
 	fieldChanges,
+	fieldLabel,
 	isDestructive,
 	summarizeCounts,
 } from "@/lib/ai-operations";
+import type { Card } from "@/lib/ai-protocol";
 import { STATUS_LABEL, normalizeStatus } from "@/lib/status";
 import { cn } from "@/lib/utils";
 import {
+	Briefcase,
 	Building2,
 	Check,
 	CreativeCommons,
@@ -28,23 +31,11 @@ import {
 import { motion } from "motion/react";
 import { useState } from "react";
 
-/**
- * The card. Everything the model wants to change, row by row, with what is
- * there now beside what it would become, and two buttons. This is the whole
- * of the safeguard: the model can describe a change in as much detail as it
- * likes, and none of it happens until the person reads this and presses
- * Apply. Removing anything asks twice.
- *
- * The rows never disappear. After Apply each one carries its own result, so
- * a batch where one row failed says which, and a discarded card stays in the
- * conversation greyed rather than vanishing, because "what did I just say
- * no to" is a question people ask.
- */
-
 const ICON: Record<OperationKind, typeof UserRound> = {
 	create_contact: UserPlus,
 	update_contact: UserRound,
 	remove_contact: UserMinus,
+	add_experience: Briefcase,
 	log_interaction: MessageSquare,
 	create_organization: Building2,
 	update_organization: Building2,
@@ -58,28 +49,30 @@ const ICON: Record<OperationKind, typeof UserRound> = {
 	restore_access: KeyRound,
 };
 
-const FIELD_LABEL: Record<string, string> = {
-	name: "name",
-	email: "email",
-	phone: "phone",
-	status: "status",
-	tags: "tags",
-	notes: "notes",
-	organization: "organization",
-	alternateEmails: "also",
-	domain: "domain",
-	slug: "post",
-};
+function badge(card: Card): { tone: Tone; text: string } | null {
+	switch (card.status) {
+		case "waiting":
+			return null;
+		case "applying":
+			return { tone: "neutral", text: "Applying" };
+		case "applied":
+			return outcomeBadge(card.result);
+		case "discarded":
+			return { tone: "neutral", text: "Discarded" };
+		case "skipped":
+			return { tone: "neutral", text: "Skipped" };
+	}
+}
 
-const STATUS_TONE: Record<ProposalState["status"], Tone> = {
-	pending: "neutral",
-	applying: "neutral",
-	applied: "success",
-	discarded: "neutral",
-	skipped: "neutral",
-};
+function outcomeBadge(result: ApplyResult): { tone: Tone; text: string } {
+	return result.failed > 0
+		? {
+				tone: "warning",
+				text: `${result.applied} of ${result.results.length} applied`,
+			}
+		: { tone: "success", text: "Applied" };
+}
 
-/** Rows beyond this fold away until asked for. */
 const FOLD_AT = 12;
 
 function value(field: string, raw: string | null) {
@@ -98,15 +91,16 @@ function Row({
 	const { operation, before } = entry;
 	const Icon = ICON[operation.op];
 	const destructive = isDestructive(operation);
-	const changes = fieldChanges(operation, before).map((change) => {
-		// The organization is given as a reference; the card shows its name.
-		if (change.field === "organization" && operation.op !== "create_links") {
-			const to =
-				entry.organization?.name ?? (change.to ? `${change.to} (new)` : null);
-			return { ...change, to };
-		}
-		return change;
-	});
+	const changes = fieldChanges(operation, before).map((change) =>
+		change.field === "organization"
+			? {
+					...change,
+					to:
+						entry.organization?.name ??
+						(change.to ? `${change.to} (new)` : null),
+				}
+			: change,
+	);
 
 	return (
 		<li className="grid grid-cols-[16px_minmax(0,1fr)_auto] gap-x-3 gap-y-1 px-4 py-2.5">
@@ -127,7 +121,7 @@ function Row({
 							destructive ? "text-destructive" : "text-muted-foreground",
 						)}
 					>
-						{OPERATION_LABEL[operation.op]}
+						{OPERATIONS[operation.op].label}
 					</span>
 				</div>
 
@@ -155,7 +149,7 @@ function Row({
 								className="flex flex-wrap items-baseline gap-x-1.5 text-[12px]"
 							>
 								<dt className="text-muted-foreground">
-									{FIELD_LABEL[change.field] ?? change.field}
+									{fieldLabel(change.field)}
 								</dt>
 								<dd className="min-w-0 break-words">
 									{before && change.from !== null && (
@@ -218,13 +212,14 @@ function Row({
 }
 
 export function ProposalCard({
-	entry,
+	card,
 	onDecide,
 }: {
-	entry: ProposalState;
+	card: Card;
 	onDecide: (decision: "apply" | "discard") => void;
 }) {
-	const { proposal, status, result } = entry;
+	const { proposal, status } = card;
+	const result = card.status === "applied" ? card.result : undefined;
 	const [confirming, setConfirming] = useState(false);
 	const [unfolded, setUnfolded] = useState(false);
 
@@ -235,21 +230,7 @@ export function ProposalCard({
 	const closed = status === "discarded" || status === "skipped";
 	const removed = operations.filter((o) => isDestructive(o.operation)).length;
 
-	const badge =
-		status === "applied"
-			? result && result.failed > 0
-				? {
-						tone: "warning" as Tone,
-						text: `${result.applied} of ${result.results.length} applied`,
-					}
-				: { tone: "success" as Tone, text: "Applied" }
-			: status === "applying"
-				? { tone: "neutral" as Tone, text: "Applying" }
-				: status === "discarded"
-					? { tone: "neutral" as Tone, text: "Discarded" }
-					: status === "skipped"
-						? { tone: "neutral" as Tone, text: "Skipped" }
-						: null;
+	const shownBadge = badge(card);
 
 	return (
 		<motion.div
@@ -258,7 +239,7 @@ export function ProposalCard({
 			transition={{ duration: 0.18, ease: "easeOut" }}
 			className={cn(
 				"my-3 border bg-card transition-colors",
-				proposal.destructive && status === "pending"
+				proposal.destructive && status === "waiting"
 					? "border-destructive/40"
 					: "border-border",
 				closed && "opacity-60",
@@ -268,7 +249,7 @@ export function ProposalCard({
 				<CreativeCommons
 					className={cn(
 						"mt-0.5 size-4 shrink-0",
-						status === "pending" ? "text-primary" : "text-muted-foreground",
+						status === "waiting" ? "text-primary" : "text-muted-foreground",
 					)}
 				/>
 				<div className="min-w-0 flex-1">
@@ -279,13 +260,7 @@ export function ProposalCard({
 						{counts}
 					</div>
 				</div>
-				{badge && (
-					<Badge
-						tone={STATUS_TONE[status] === "neutral" ? badge.tone : badge.tone}
-					>
-						{badge.text}
-					</Badge>
-				)}
+				{shownBadge && <Badge tone={shownBadge.tone}>{shownBadge.text}</Badge>}
 			</div>
 
 			<ul className="divide-y divide-border">
@@ -308,7 +283,7 @@ export function ProposalCard({
 				</button>
 			)}
 
-			{(status === "pending" || status === "applying") && (
+			{(status === "waiting" || status === "applying") && (
 				<div className="flex items-center gap-2 border-t border-border px-4 py-2.5">
 					<Button
 						size="sm"
