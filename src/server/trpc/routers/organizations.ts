@@ -11,12 +11,7 @@ import {
 	organizationTarget,
 	organizationTargetIds,
 } from "@/server/lists";
-import {
-	NO_LOGO,
-	fillLogos,
-	logosConfigured,
-	missingLogos,
-} from "@/server/logos";
+import { NO_LOGO, fillLogos, missingLogos } from "@/server/logos";
 import {
 	asWritten,
 	recordCreated,
@@ -34,6 +29,7 @@ import {
 	indexOrganizations,
 	reindexQuietly,
 } from "@/server/search";
+import { storageConfigured } from "@/server/storage";
 import { TRPCError } from "@trpc/server";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
@@ -253,10 +249,10 @@ export const organizationsRouter = createTRPCRouter({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
-			if (!logosConfigured())
+			if (!storageConfigured())
 				throw new TRPCError({
 					code: "PRECONDITION_FAILED",
-					message: "BLOB_READ_WRITE_TOKEN is not set, so logos are off.",
+					message: "R2 storage is not configured, so logos are off.",
 				});
 			const ids = await missingLogos(ctx.db, input.after, 24, input.again);
 			const fetched = await fillLogos(ctx.db, ids, {

@@ -27,3 +27,18 @@ export const formatDateTime = shape({
 	hour: "numeric",
 	minute: "2-digit",
 });
+
+export const formatDay = (day: string | null | undefined) =>
+	day ? formatDate(`${day}T00:00`) : "—";
+
+export const dayOf = (date: Date) =>
+	[
+		date.getFullYear(),
+		String(date.getMonth() + 1).padStart(2, "0"),
+		String(date.getDate()).padStart(2, "0"),
+	].join("-");
+
+export const dateOfDay = (day: string) => {
+	const [year, month, date] = day.split("-").map(Number);
+	return new Date(year, month - 1, date);
+};

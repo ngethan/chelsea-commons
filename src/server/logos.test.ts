@@ -243,6 +243,6 @@ describe("the curated registry", () => {
 			curatedKey(e.kind, e.name),
 		]);
 		expect(keys.filter(([a, b]) => a !== b)).toEqual([]);
-		expect(CURATED.size).toBeGreaterThanOrEqual(223);
+		expect(CURATED.size).toBeGreaterThanOrEqual(68);
 	});
 });

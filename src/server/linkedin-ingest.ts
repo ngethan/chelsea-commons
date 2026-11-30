@@ -10,9 +10,10 @@ import {
 import { indexPeople, reindexQuietly } from "@/server/search";
 import { and, desc, eq, isNotNull, isNull, ne } from "drizzle-orm";
 import { MAX_IMAGE, imageSize } from "./image-size";
-import { logosConfigured, storeBlob } from "./logos";
+import { storeBlob } from "./logos";
 import { linkEntries, recordCreated } from "./organization-names";
 import { safeGet } from "./safe-fetch";
+import { storageConfigured } from "./storage";
 import { logActivity } from "./trpc/activity";
 
 export type Ingested = {
@@ -59,8 +60,8 @@ export function entryChanges(before: Entry[], after: Entry[]) {
 	return { added, removed };
 }
 
-async function storePhoto(url: string): Promise<string | null> {
-	if (!logosConfigured()) return null;
+export async function storePhoto(url: string): Promise<string | null> {
+	if (!storageConfigured()) return null;
 	const got = await safeGet(url, MAX_IMAGE);
 	const picture = got ? imageSize(got.bytes) : null;
 	if (!got || !picture || !/^image\/(jpeg|png|webp|gif)$/.test(picture.type))

@@ -1,4 +1,3 @@
-import "./test-copy";
 import { existsSync } from "node:fs";
 import { db, runWrites } from "@/db";
 import { organization } from "@/db/schema";

@@ -1,4 +1,3 @@
-import "./test-copy";
 import { parseArgs } from "node:util";
 import { db } from "@/db";
 import { contact } from "@/db/schema";

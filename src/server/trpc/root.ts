@@ -5,6 +5,7 @@ import { applicationsRouter } from "./routers/applications";
 import { authRouter } from "./routers/auth";
 import { campaignsRouter } from "./routers/campaigns";
 import { contactsRouter } from "./routers/contacts";
+import { eventsRouter } from "./routers/events";
 import { experiencesRouter } from "./routers/experiences";
 import { integrationsRouter } from "./routers/integrations";
 import { interactionsRouter } from "./routers/interactions";
@@ -33,6 +34,7 @@ export const appRouter = createTRPCRouter({
 	...core,
 	ai: aiRouter,
 	campaigns: campaignsRouter,
+	events: eventsRouter,
 });
 
 export type AppRouter = typeof appRouter;

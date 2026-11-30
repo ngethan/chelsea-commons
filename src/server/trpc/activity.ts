@@ -9,7 +9,8 @@ export type EntityType =
 	| "link"
 	| "invite"
 	| "tag"
-	| "application";
+	| "application"
+	| "event";
 
 export type ActivityEntry = {
 	actorUserId: string | null;

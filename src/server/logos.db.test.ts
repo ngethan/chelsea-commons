@@ -6,21 +6,8 @@ import { curateLogo, fillLogos } from "./logos";
 import { type Pixels, encodePng } from "./png";
 import { RUN, describeDb, testDb } from "./test-db";
 
-const blobs = vi.hoisted(() => new Map<string, Uint8Array<ArrayBuffer>>());
-
-vi.mock("@vercel/blob", () => ({
-	put: vi.fn(
-		async (
-			path: string,
-			body: Buffer,
-			{ addRandomSuffix }: { addRandomSuffix?: boolean },
-		) => {
-			const url = `https://blob.test/${path}${addRandomSuffix ? `-${crypto.randomUUID().slice(0, 8)}` : ""}`;
-			blobs.set(url, new Uint8Array(body));
-			return { url };
-		},
-	),
-}));
+const blobs = new Map<string, Uint8Array<ArrayBuffer>>();
+const R2 = "https://acct.r2.cloudflarestorage.com/bucket/";
 
 vi.mock("node:dns/promises", () => ({
 	lookup: vi.fn(async () => [{ address: "93.184.216.34", family: 4 }]),
@@ -50,7 +37,15 @@ function serve() {
 		"fetch",
 		vi.fn(async (input: string | URL, init?: RequestInit) => {
 			const url = new URL(String(input));
-			if (url.hostname === "blob.test") {
+			if (url.href.startsWith(R2) && init?.method === "PUT") {
+				const key = url.href.slice(R2.length);
+				blobs.set(
+					`https://r2.test/${key}`,
+					new Uint8Array(init.body as Buffer),
+				);
+				return new Response(null, { status: 200 });
+			}
+			if (url.hostname === "r2.test" || url.hostname === "old.test") {
 				const bytes = blobs.get(url.href);
 				return bytes
 					? new Response(bytes, { headers: { "content-type": "image/png" } })
@@ -88,7 +83,11 @@ const read = async (id: string) =>
 
 describeDb("organization logos", () => {
 	beforeEach(() => {
-		vi.stubEnv("BLOB_READ_WRITE_TOKEN", "test");
+		vi.stubEnv("R2_ACCOUNT_ID", "acct");
+		vi.stubEnv("R2_BUCKET", "bucket");
+		vi.stubEnv("R2_ACCESS_KEY_ID", "id");
+		vi.stubEnv("R2_SECRET_ACCESS_KEY", "secret");
+		vi.stubEnv("R2_PUBLIC_URL", "https://r2.test");
 		icon = mark(20);
 		onIcon = async () => {};
 		hang = false;
@@ -107,13 +106,42 @@ describeDb("organization logos", () => {
 		const id = await make();
 		expect(await fillLogos(db(), [id])).toBe(1);
 		const first = await read(id);
-		expect(first.logoUrl).toMatch(/^https:\/\/blob\.test\/logos\//);
+		expect(first.logoUrl).toMatch(
+			/^https:\/\/r2\.test\/logos\/[0-9a-f]{32}\.png$/,
+		);
 		expect(await fillLogos(db(), [id], { again: true })).toBe(1);
 		const second = await read(id);
 		expect([second.logoUrl, second.logoOriginalUrl]).toEqual([
 			first.logoUrl,
 			first.logoOriginalUrl,
 		]);
+	});
+
+	it("finds a logo again on the site when its original can no longer be read", async () => {
+		const id = await make();
+		expect(await fillLogos(db(), [id])).toBe(1);
+		blobs.clear();
+		icon = mark(60);
+		expect(await fillLogos(db(), [id], { again: true })).toBe(1);
+		expect(blobs.get((await read(id)).logoOriginalUrl ?? "")).toEqual(icon);
+	});
+
+	it("copies an original kept in another store into this one", async () => {
+		const id = await make();
+		const old = mark(90);
+		blobs.set("https://old.test/logos/x.png", old);
+		await db()
+			.update(organization)
+			.set({
+				logoUrl: "https://old.test/logos/x.png",
+				logoStyle: "plain",
+				logoOriginalUrl: "https://old.test/logos/x.png",
+			})
+			.where(eq(organization.id, id));
+		expect(await fillLogos(db(), [id], { again: true })).toBe(1);
+		const after = await read(id);
+		expect(after.logoOriginalUrl).toMatch(/^https:\/\/r2\.test\/logos\//);
+		expect(blobs.get(after.logoOriginalUrl ?? "")).toEqual(old);
 	});
 
 	it("does not count a logo whose organization moved to another domain meanwhile", async () => {
@@ -163,7 +191,7 @@ describeDb("organization logos", () => {
 		await expect(
 			db()
 				.insert(organization)
-				.values({ name: `Half ${RUN}`, logoUrl: "https://blob.test/x.png" }),
+				.values({ name: `Half ${RUN}`, logoUrl: "https://r2.test/x.png" }),
 		).rejects.toThrow();
 	});
 });

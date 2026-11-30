@@ -33,7 +33,8 @@ easy to break by accident.
 ## The admin
 
 `/admin` is the private side: a contact list, the organizations people belong
-to, the investor updates that have gone out, and the settings, where the
+to, the investor updates that have gone out, the guest lists for events, and
+the settings, where the
 roster of who can sign in lives. Sign-in is Google or email and password, and
 either only admits an address that already has a live row in `invited_user`,
 which is the whole of "signups are by invitation". Somebody on the roster
@@ -72,10 +73,37 @@ reset either).
   scopes each asks for; widening a list makes every existing row read
   "Reconnect" (`missingScopes`). `accessTokenFor(userId, provider)` is what
   anything reading on a person's behalf calls: it refreshes and writes back.
-  Disconnect revokes at Google and deletes the row. Only Gmail today, and
-  nothing reads the mailbox yet: the grant is the first half of touch sync.
-  The callback URI (`<base>/api/integrations/gmail/callback`) has to be
-  registered in the Google Cloud console beside Better Auth's, per origin.
+  Disconnect revokes at Google and deletes the row. Two products: Gmail,
+  which nothing reads yet (the grant is the first half of touch sync), and
+  Google Sheets, which asks for `drive.file` only (the files the app makes,
+  nothing else in Drive) and is read by an event's Publish. Each product's
+  callback URI (`<base>/api/integrations/<provider>/callback`) has to be
+  registered in the Google Cloud console beside Better Auth's, per origin,
+  and the project needs the Sheets and Drive APIs enabled and `drive.file`
+  on its consent screen.
+- **Events are guest lists that become a spreadsheet.** `event` (name,
+  optional date and notes, and the spreadsheet's id and URL once published)
+  and `event_guest` (event, contact, `position`; one row per person per
+  event, gone with either; a merge moves it like an application). Nothing
+  to do with the public site's Luma events. `/admin/events` lists them and
+  `/admin/events/$id` is one: details, then the guests as the sheet's nine
+  columns. Guests come from a search picker (`ContactPicker`, which the
+  post's recipients use too) or the Contacts bar's Add to event, both
+  through `events.addGuests` with the selection target. `guestRows`
+  (`src/lib/guest-sheet.ts`) is the one place a guest becomes a row: name
+  split at the first space, the first education entry, up to three work
+  places in the drawer's order, the first work entry's title, and the
+  answer to "Top 3 Professional Accomplishments..." on the latest
+  application (`submitted_at`, then `created_at`), verbatim. The table,
+  Download CSV, Copy for Sheets and Publish all read it; the CSV and the
+  copy put an apostrophe before a cell starting `=`, `+`, `-` or `@` so a
+  bullet is not read as a formula. Publish (`events.publish`) uses the
+  signed-in person's own Sheets grant: the first time it makes a
+  spreadsheet in their Drive and stores it on the event, after that it
+  rewrites the same one, and a sheet that is deleted, in the bin or in
+  somebody else's Drive answers `gone`, which offers a new one. No sharing
+  is ever set. The requests are `src/server/integrations/sheets.ts`, with
+  `fetch` passed in and tested with a stub.
 
 - **Server calls are tRPC.** Routers live in `src/server/trpc/routers`, and
   `src/server/trpc/root.ts` is the one place every endpoint is visible.
@@ -241,7 +269,7 @@ reset either).
   cannot be undone), then logos. A logo (`src/server/logos.ts`) is the
   domain's square app icon (apple-touch-icon, manifest, `rel=icon`, then
   Google's favicon service), at least 64px (32px when nothing larger is
-  found), copied into Blob under a hash of its bytes; every fetch
+  found), copied into storage under a hash of its bytes; every fetch
   refuses anything but a public https host, because the domain may have
   come from the model. The icon is then fitted to the dark surface and the
   result baked into the shown image (`src/server/logo-treatment.ts`, read
@@ -251,9 +279,11 @@ reset either).
   lightened, hue kept; a badge (a solid shape holding a mark) is kept; a
   photo-like one gets `logo_style` `tile`, a light square behind it. The
   original is kept (`logo_original_url`), so a change to the treatment
-  reruns from Blob, not from the site. Before any fetch, the logo comes
+  reruns from storage, not from the site; an original that can no longer
+  be read is found again on the site (never for a curated one), and one
+  kept anywhere else is copied into storage. Before any fetch, the logo comes
   from `src/data/curated-logos.json` when the organization is there: icons
-  chosen by hand, already in Blob, keyed by kind and name and found by
+  chosen by hand, already stored, keyed by kind and name and found by
   the name or an alias, so a fresh
   database gets them without fetching. An entry may carry only a domain,
   which fills a missing one before the icon is fetched from the site.
@@ -264,7 +294,7 @@ reset either).
   `scripts/fetch-linkedin.ts` asks Treg (`TREG_API_KEY`) for each live
   contact with a profile key, under a hard `--max-usd`, and only records:
   every response goes whole into `profile_snapshot.raw` and into
-  `.data/linkedin/<contact id>/<time>.json` (git-ignored, never Blob), and
+  `.data/linkedin/<contact id>/<time>.json` (git-ignored, never storage), and
   the contact's `linkedin_checked_at` and `linkedin_outcome`. A re-pull
   with the same content moves `checked_at` instead of adding a row.
   `outcomeOf` (`src/lib/linkedin-profile.ts`) is the one reading: the
@@ -278,7 +308,7 @@ reset either).
   stay), in LinkedIn's order as `experience.listed`, with names taken as
   written through `linkEntries` (no model call), which matches the
   LinkedIn page first and never files an entry under an organization
-  with a different `linkedin_url`; the photo is copied into Blob under
+  with a different `linkedin_url`; the photo is copied into storage under
   `people/<hash>` as `contact.image`. A replay writes nothing, so edits
   made since survive until the next new snapshot; a change writes one
   "profile updated" activity line, which opens the snapshots sheet.
@@ -287,8 +317,7 @@ reset either).
   the order an admin drags. `scripts/fetch-linkedin-orgs.ts` saves the
   organization pages (by `linkedin_url`, for organizations without a
   logo) under `.data/linkedin-orgs/`, and `scripts/apply-linkedin-orgs.ts`
-  stores their logos with `adoptLogo`. The scripts refuse anything but
-  the test copy (`scripts/test-copy.ts`).
+  stores their logos with `adoptLogo`.
 - **Applications is where a cycle gets read.** `/admin/applications` pages
   one program's cycle (the latest by default) through
   `applications.review`, without the answers, the way Contacts does. A row
@@ -474,9 +503,11 @@ reset either).
 Environment: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`,
 `GOOGLE_CLIENT_SECRET`, `OPENAI_API_KEY` (embeddings; without it search is
 text only and the admin says so), `ANTHROPIC_API_KEY` (Ask AI; without it the
-page says it is off), `BLOB_READ_WRITE_TOKEN` (photo uploads; without it the
-editor says uploads are off), `RESEND_API_KEY` (campaigns; without it the
-page says sending is off), `RESEND_WEBHOOK_SECRET` (the webhook's `whsec_`
+page says it is off), `R2_ACCOUNT_ID`, `R2_BUCKET`,
+`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` and `R2_PUBLIC_URL` (image
+storage, see the photos rule; storage is on only when all five are set, and
+without it photo uploads, logos and LinkedIn photos are off),
+`RESEND_API_KEY` (campaigns; without it the page says sending is off), `RESEND_WEBHOOK_SECRET` (the webhook's `whsec_`
 signing secret; without it the route refuses), `MAIL_POSTAL_ADDRESS`
 (optional; the postal line in a campaign's footer, left out when unset).
 `BETTER_AUTH_URL` is optional and only needed where Vercel's own URL is
@@ -541,9 +572,18 @@ it has.
 - **The slug follows the title while a post is a draft and freezes on
   publish.** The address is in somebody's inbox. The title stays renameable
   forever.
-- **`photos` is the only custom node.** Images go to Vercel Blob through
-  `/api/upload`; the grid's shape lives in `src/lib/photos.ts` so the editor's
-  node view and the public renderer lay it out the same way.
+- **`photos` is the only custom node.** The editor posts each file to
+  `/api/upload` (admins, the five types, at most 4.5 MB, which is Vercel's
+  request cap), which stores it in R2; the grid's shape lives in
+  `src/lib/photos.ts` so the editor's node view and the public renderer lay
+  it out the same way.
+- **Images live in Cloudflare R2.** `src/server/storage.ts` signs S3
+  requests itself (SigV4, no SDK) and `storeBlob` (`src/server/logos.ts`)
+  is the one writer: `<folder>/<hash of the bytes>.<ext>` (`logos`,
+  `people`, `writing`), with the type and a year's immutable cache, served
+  at `${R2_PUBLIC_URL}/<key>`. R2's host is the only one in `optimizable`
+  and `vercel.json`. The Vercel Blob store that came before it is
+  disconnected, and no code or config names it.
 - **The preview is the real page.** `/admin/writing/<id>/preview` is routed
   from `admin_.writing.$id.preview.tsx`: the trailing underscore keeps it out
   of the admin layout, so it renders `PostPage`, grain and all, with a Draft

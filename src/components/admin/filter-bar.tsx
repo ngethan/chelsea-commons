@@ -147,9 +147,11 @@ export function FilterBar({
 							placeholder={
 								page ? `Search ${page.label.toLowerCase()}` : placeholder
 							}
-							onChange={(e) =>
-								page ? setOptionText(e.target.value) : type(e.target.value)
-							}
+							onChange={(e) => {
+								if (page) return setOptionText(e.target.value);
+								type(e.target.value);
+								setOpen(e.target.value === "");
+							}}
 							onFocus={() => setOpen(true)}
 							onClick={() => setOpen(true)}
 							onKeyDown={(e) => {

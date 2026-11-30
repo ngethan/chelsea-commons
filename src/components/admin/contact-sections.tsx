@@ -12,6 +12,7 @@ import { Timeline, TimelineItem } from "@/components/admin/timeline";
 import { ConfirmButton } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
+	FloatingDate,
 	FloatingInput,
 	FloatingTextarea,
 } from "@/components/ui/floating-field";
@@ -29,7 +30,7 @@ import {
 	TableRow,
 } from "@/components/ui/table";
 import { copyText } from "@/lib/clipboard";
-import { formatDate, formatMonthDayTime } from "@/lib/format";
+import { dayOf, formatDate, formatMonthDayTime } from "@/lib/format";
 import { PROFILE_UPDATED } from "@/lib/linkedin-profile";
 import { trackedUrl } from "@/lib/post-state";
 import { toast } from "@/lib/toast";
@@ -37,7 +38,7 @@ import { trpc } from "@/trpc/client";
 import { Copy, Link2Off, Plus, X } from "lucide-react";
 import { useState } from "react";
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => dayOf(new Date());
 
 export function Interactions({ contactId }: { contactId: string }) {
 	const utils = trpc.useUtils();
@@ -142,12 +143,7 @@ function LogInteraction({ contactId }: { contactId: string }) {
 							value={topic}
 							onChange={(e) => setTopic(e.target.value)}
 						/>
-						<FloatingInput
-							label="When"
-							type="date"
-							value={date}
-							onChange={(e) => setDate(e.target.value)}
-						/>
+						<FloatingDate label="When" value={date} onChange={setDate} />
 					</div>
 					<div className="flex justify-end">
 						<Button

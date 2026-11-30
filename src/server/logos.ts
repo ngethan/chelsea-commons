@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import type { Db } from "@/db";
 import { organization } from "@/db/schema";
 import type { OrganizationKind } from "@/lib/organization-kind";
-import { put } from "@vercel/blob";
 import { and, asc, eq, gt, inArray, isNull } from "drizzle-orm";
 import {
 	CURATED,
@@ -14,8 +13,7 @@ import { type Icon, findIcon } from "./find-icon";
 import { MAX_IMAGE, MIN_SMALL_SIDE, imageSize, usable } from "./image-size";
 import { treatIcon } from "./logo-treatment";
 import { safeGet } from "./safe-fetch";
-
-export const logosConfigured = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+import { bucketFromEnv, putObject, storageConfigured } from "./storage";
 
 export const NO_LOGO = {
 	logoUrl: null,
@@ -49,7 +47,7 @@ export async function fillLogos(
 	ids: string[],
 	{ budgetMs = 20_000, concurrency = 6, again = false } = {},
 ): Promise<number> {
-	if (!logosConfigured() || ids.length === 0) return 0;
+	if (!storageConfigured() || ids.length === 0) return 0;
 	const budget = AbortSignal.timeout(budgetMs);
 	try {
 		const rows = await db
@@ -83,15 +81,13 @@ export async function storeBlob(
 	folder = "logos",
 ) {
 	const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 32);
-	const { url } = await put(`${folder}/${hash}.${ext}`, Buffer.from(bytes), {
-		access: "public",
-		contentType: type,
-		addRandomSuffix: false,
-		allowOverwrite: true,
-		abortSignal: budget,
-	});
-	return url;
+	return putObject(`${folder}/${hash}.${ext}`, bytes, type, { signal: budget });
 }
+
+const isStored = (url: string) => {
+	const bucket = bucketFromEnv();
+	return Boolean(bucket && url.startsWith(`${bucket.publicUrl}/`));
+};
 
 async function readOriginal(
 	url: string,
@@ -119,21 +115,24 @@ async function storeLogo(
 				.where(and(eq(organization.id, row.id), isNull(organization.domain)));
 			row = { ...row, domain: chosen.domain };
 		}
-		let originalUrl = chosen?.original ?? row.logoOriginalUrl;
-		let icon: Icon | null = null;
-		if (originalUrl) icon = await readOriginal(originalUrl, budget);
-		else if (row.domain) {
-			icon = await findIcon(row.domain, budget);
-			if (icon)
-				originalUrl = await storeBlob(
-					icon.bytes,
-					icon.picture.type,
-					icon.picture.ext,
-					budget,
-				);
-		}
-		if (!icon || !originalUrl) return false;
-		return await showLogo(db, row, originalUrl, icon, budget);
+		const originalUrl = chosen?.original ?? row.logoOriginalUrl;
+		const read = originalUrl ? await readOriginal(originalUrl, budget) : null;
+		const icon =
+			read ??
+			(!chosen?.original && row.domain
+				? await findIcon(row.domain, budget)
+				: null);
+		if (!icon) return false;
+		const kept =
+			read && originalUrl && isStored(originalUrl)
+				? originalUrl
+				: await storeBlob(
+						icon.bytes,
+						icon.picture.type,
+						icon.picture.ext,
+						budget,
+					);
+		return await showLogo(db, row, kept, icon, budget);
 	} catch (err) {
 		console.error("[logos] store failed", row.domain, err);
 		return false;

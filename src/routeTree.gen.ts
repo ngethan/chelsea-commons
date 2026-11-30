@@ -29,6 +29,7 @@ import { Route as URefRouteImport } from './routes/u.$ref'
 import { Route as ApiUploadRouteImport } from './routes/api.upload'
 import { Route as AdminWritingRouteImport } from './routes/admin.writing'
 import { Route as AdminOrganizationsRouteImport } from './routes/admin.organizations'
+import { Route as AdminEventsRouteImport } from './routes/admin.events'
 import { Route as AdminContactsRouteImport } from './routes/admin.contacts'
 import { Route as AdminCampaignsRouteImport } from './routes/admin.campaigns'
 import { Route as AdminApplicationsRouteImport } from './routes/admin.applications'
@@ -42,6 +43,7 @@ import { Route as AdminWritingIdRouteImport } from './routes/admin.writing.$id'
 import { Route as AdminSettingsUsersRouteImport } from './routes/admin.settings.users'
 import { Route as AdminSettingsIntegrationsRouteImport } from './routes/admin.settings.integrations'
 import { Route as AdminOrganizationsIdRouteImport } from './routes/admin.organizations.$id'
+import { Route as AdminEventsIdRouteImport } from './routes/admin.events.$id'
 import { Route as AdminCampaignsIdRouteImport } from './routes/admin.campaigns.$id'
 import { Route as AdminWritingIdIndexRouteImport } from './routes/admin.writing.$id.index'
 import { Route as ApiIntegrationsProviderStartRouteImport } from './routes/api.integrations.$provider.start'
@@ -149,6 +151,11 @@ const AdminOrganizationsRoute = AdminOrganizationsRouteImport.update({
   path: '/organizations',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminEventsRoute = AdminEventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminContactsRoute = AdminContactsRouteImport.update({
   id: '/contacts',
   path: '/contacts',
@@ -215,6 +222,11 @@ const AdminOrganizationsIdRoute = AdminOrganizationsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => AdminOrganizationsRoute,
 } as any)
+const AdminEventsIdRoute = AdminEventsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AdminEventsRoute,
+} as any)
 const AdminCampaignsIdRoute = AdminCampaignsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -265,6 +277,7 @@ export interface FileRoutesByFullPath {
   '/admin/applications': typeof AdminApplicationsRoute
   '/admin/campaigns': typeof AdminCampaignsRouteWithChildren
   '/admin/contacts': typeof AdminContactsRoute
+  '/admin/events': typeof AdminEventsRouteWithChildren
   '/admin/organizations': typeof AdminOrganizationsRouteWithChildren
   '/admin/writing': typeof AdminWritingRouteWithChildren
   '/api/upload': typeof ApiUploadRoute
@@ -274,6 +287,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/writing/': typeof WritingIndexRoute
   '/admin/campaigns/$id': typeof AdminCampaignsIdRoute
+  '/admin/events/$id': typeof AdminEventsIdRoute
   '/admin/organizations/$id': typeof AdminOrganizationsIdRoute
   '/admin/settings/integrations': typeof AdminSettingsIntegrationsRoute
   '/admin/settings/users': typeof AdminSettingsUsersRoute
@@ -304,6 +318,7 @@ export interface FileRoutesByTo {
   '/admin/applications': typeof AdminApplicationsRoute
   '/admin/campaigns': typeof AdminCampaignsRouteWithChildren
   '/admin/contacts': typeof AdminContactsRoute
+  '/admin/events': typeof AdminEventsRouteWithChildren
   '/admin/organizations': typeof AdminOrganizationsRouteWithChildren
   '/admin/writing': typeof AdminWritingRouteWithChildren
   '/api/upload': typeof ApiUploadRoute
@@ -313,6 +328,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/writing': typeof WritingIndexRoute
   '/admin/campaigns/$id': typeof AdminCampaignsIdRoute
+  '/admin/events/$id': typeof AdminEventsIdRoute
   '/admin/organizations/$id': typeof AdminOrganizationsIdRoute
   '/admin/settings/integrations': typeof AdminSettingsIntegrationsRoute
   '/admin/settings/users': typeof AdminSettingsUsersRoute
@@ -345,6 +361,7 @@ export interface FileRoutesById {
   '/admin/applications': typeof AdminApplicationsRoute
   '/admin/campaigns': typeof AdminCampaignsRouteWithChildren
   '/admin/contacts': typeof AdminContactsRoute
+  '/admin/events': typeof AdminEventsRouteWithChildren
   '/admin/organizations': typeof AdminOrganizationsRouteWithChildren
   '/admin/writing': typeof AdminWritingRouteWithChildren
   '/api/upload': typeof ApiUploadRoute
@@ -354,6 +371,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/writing/': typeof WritingIndexRoute
   '/admin/campaigns/$id': typeof AdminCampaignsIdRoute
+  '/admin/events/$id': typeof AdminEventsIdRoute
   '/admin/organizations/$id': typeof AdminOrganizationsIdRoute
   '/admin/settings/integrations': typeof AdminSettingsIntegrationsRoute
   '/admin/settings/users': typeof AdminSettingsUsersRoute
@@ -388,6 +406,7 @@ export interface FileRouteTypes {
     | '/admin/applications'
     | '/admin/campaigns'
     | '/admin/contacts'
+    | '/admin/events'
     | '/admin/organizations'
     | '/admin/writing'
     | '/api/upload'
@@ -397,6 +416,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/writing/'
     | '/admin/campaigns/$id'
+    | '/admin/events/$id'
     | '/admin/organizations/$id'
     | '/admin/settings/integrations'
     | '/admin/settings/users'
@@ -427,6 +447,7 @@ export interface FileRouteTypes {
     | '/admin/applications'
     | '/admin/campaigns'
     | '/admin/contacts'
+    | '/admin/events'
     | '/admin/organizations'
     | '/admin/writing'
     | '/api/upload'
@@ -436,6 +457,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/writing'
     | '/admin/campaigns/$id'
+    | '/admin/events/$id'
     | '/admin/organizations/$id'
     | '/admin/settings/integrations'
     | '/admin/settings/users'
@@ -467,6 +489,7 @@ export interface FileRouteTypes {
     | '/admin/applications'
     | '/admin/campaigns'
     | '/admin/contacts'
+    | '/admin/events'
     | '/admin/organizations'
     | '/admin/writing'
     | '/api/upload'
@@ -476,6 +499,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/writing/'
     | '/admin/campaigns/$id'
+    | '/admin/events/$id'
     | '/admin/organizations/$id'
     | '/admin/settings/integrations'
     | '/admin/settings/users'
@@ -661,6 +685,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminOrganizationsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/events': {
+      id: '/admin/events'
+      path: '/events'
+      fullPath: '/admin/events'
+      preLoaderRoute: typeof AdminEventsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/contacts': {
       id: '/admin/contacts'
       path: '/contacts'
@@ -752,6 +783,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminOrganizationsIdRouteImport
       parentRoute: typeof AdminOrganizationsRoute
     }
+    '/admin/events/$id': {
+      id: '/admin/events/$id'
+      path: '/$id'
+      fullPath: '/admin/events/$id'
+      preLoaderRoute: typeof AdminEventsIdRouteImport
+      parentRoute: typeof AdminEventsRoute
+    }
     '/admin/campaigns/$id': {
       id: '/admin/campaigns/$id'
       path: '/$id'
@@ -809,6 +847,18 @@ const AdminCampaignsRouteWithChildren = AdminCampaignsRoute._addFileChildren(
   AdminCampaignsRouteChildren,
 )
 
+interface AdminEventsRouteChildren {
+  AdminEventsIdRoute: typeof AdminEventsIdRoute
+}
+
+const AdminEventsRouteChildren: AdminEventsRouteChildren = {
+  AdminEventsIdRoute: AdminEventsIdRoute,
+}
+
+const AdminEventsRouteWithChildren = AdminEventsRoute._addFileChildren(
+  AdminEventsRouteChildren,
+)
+
 interface AdminOrganizationsRouteChildren {
   AdminOrganizationsIdRoute: typeof AdminOrganizationsIdRoute
 }
@@ -850,6 +900,7 @@ interface AdminRouteChildren {
   AdminApplicationsRoute: typeof AdminApplicationsRoute
   AdminCampaignsRoute: typeof AdminCampaignsRouteWithChildren
   AdminContactsRoute: typeof AdminContactsRoute
+  AdminEventsRoute: typeof AdminEventsRouteWithChildren
   AdminOrganizationsRoute: typeof AdminOrganizationsRouteWithChildren
   AdminWritingRoute: typeof AdminWritingRouteWithChildren
   AdminIndexRoute: typeof AdminIndexRoute
@@ -862,6 +913,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminApplicationsRoute: AdminApplicationsRoute,
   AdminCampaignsRoute: AdminCampaignsRouteWithChildren,
   AdminContactsRoute: AdminContactsRoute,
+  AdminEventsRoute: AdminEventsRouteWithChildren,
   AdminOrganizationsRoute: AdminOrganizationsRouteWithChildren,
   AdminWritingRoute: AdminWritingRouteWithChildren,
   AdminIndexRoute: AdminIndexRoute,

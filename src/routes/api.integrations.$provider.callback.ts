@@ -5,6 +5,7 @@ import {
 	gmailProfile,
 	isProvider,
 } from "@/server/integrations/google";
+import { driveEmail } from "@/server/integrations/sheets";
 import { clearStateCookie, readState } from "@/server/integrations/state";
 import { createTRPCContext } from "@/server/trpc/init";
 import { createFileRoute } from "@tanstack/react-router";
@@ -27,6 +28,8 @@ async function granteeEmail(provider: Provider, accessToken: string) {
 	switch (provider) {
 		case "gmail":
 			return (await gmailProfile(accessToken)).emailAddress;
+		case "sheets":
+			return driveEmail({ fetch, token: accessToken });
 	}
 }
 

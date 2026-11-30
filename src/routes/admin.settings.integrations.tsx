@@ -52,7 +52,10 @@ export const Route = createFileRoute("/admin/settings/integrations")({
 
 type Row = inferRouterOutputs<AppRouter>["integrations"]["list"][number];
 
-const LOGO = { gmail: "/integrations/gmail.svg" } as const;
+const LOGO = {
+	gmail: "/integrations/gmail.svg",
+	sheets: "/integrations/sheets.svg",
+} satisfies Record<Row["provider"], string>;
 
 const ACTION_COL = "w-40 px-0! text-center";
 

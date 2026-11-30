@@ -1,18 +1,27 @@
 import { Button } from "@/components/ui/button";
-import { type Photo, parsePhotos, photoColumns } from "@/lib/photos";
+import {
+	MAX_UPLOAD_BYTES,
+	type Photo,
+	parsePhotos,
+	photoColumns,
+} from "@/lib/photos";
 import { toast } from "@/lib/toast";
 import { NodeViewWrapper, type ReactNodeViewProps } from "@tiptap/react";
-import { upload } from "@vercel/blob/client";
 import { ImagePlus, Trash2, X } from "lucide-react";
 import { useRef, useState } from "react";
 
 async function send(file: File): Promise<string> {
-	const blob = await upload(`writing/${file.name}`, file, {
-		access: "public",
-		handleUploadUrl: "/api/upload",
-		multipart: file.size > 5_000_000,
+	if (file.size > MAX_UPLOAD_BYTES)
+		throw new Error(`${file.name} is over 4.5 MB, which cannot be uploaded.`);
+	const res = await fetch("/api/upload", {
+		method: "POST",
+		headers: { "content-type": file.type },
+		body: file,
 	});
-	return blob.url;
+	const answer = await res.json().catch(() => null);
+	if (!res.ok || typeof answer?.url !== "string")
+		throw new Error(answer?.error ?? "Upload failed.");
+	return answer.url;
 }
 
 export function PhotosView({

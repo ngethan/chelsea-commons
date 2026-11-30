@@ -146,7 +146,7 @@ describeDb("organization names (database)", () => {
 	beforeEach(() => {
 		asked = [];
 		vi.stubEnv("OPENAI_API_KEY", "sk-test");
-		vi.stubEnv("BLOB_READ_WRITE_TOKEN", "");
+		vi.stubEnv("R2_PUBLIC_URL", "");
 		vi.stubGlobal("fetch", model());
 	});
 

@@ -18,7 +18,7 @@ const mine = sql`${contact.email} like ${`%@${domain}`}`;
 describeDb("applications (database)", () => {
 	beforeEach(async () => {
 		vi.stubEnv("OPENAI_API_KEY", "");
-		vi.stubEnv("BLOB_READ_WRITE_TOKEN", "");
+		vi.stubEnv("R2_PUBLIC_URL", "");
 		[{ id: ada }, { id: bob }] = await db()
 			.insert(contact)
 			.values([

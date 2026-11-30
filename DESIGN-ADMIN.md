@@ -79,6 +79,12 @@ screen without reading this file.
   Organizations (logo as `PageHead`'s `leading`, its fields, then its
   people in the shared list table), and its crumb carries the list's kind
   and search back.
+- An event is a page under Events the way an organization is: its fields,
+  then its guests in the shared list table, whose columns are exactly the
+  exported sheet's, headers included. The Guests heading carries the
+  exports, Publish and Add at its trailing edge. Guests reorder by
+  dragging, the whole row the handle as in Experience; a row opens the
+  contact drawer, and right-click removes it.
 - Password fields are `FloatingPassword`: one eye at the trailing edge, and
   a form with two of them (new and confirm) runs both from one eye.
 - Settings is one page with sections, and every section renders
@@ -168,8 +174,17 @@ screen without reading this file.
 
 - Every field is a floating-label field from `ui/floating-field`:
   `FloatingInput`, `FloatingTextarea`, `FloatingSelect` for a closed list,
-  `FloatingCombobox` (searchable) for anything that grows. There is no
-  stacked label primitive, on purpose.
+  `FloatingCombobox` (searchable) for anything that grows, `FloatingDate`
+  for a day. There is no stacked label primitive, on purpose.
+- A day is `FloatingDate`, never a native date input: the field shows
+  the day through `formatDay`, a cross at its trailing edge clears it,
+  and it opens `Calendar` (`ui/calendar`, react-day-picker) in the
+  field's popover. The value is a `YYYY-MM-DD` string read and written
+  as the local calendar day (`dayOf`, `dateOfDay` in `src/lib/format.ts`),
+  never through UTC. In the calendar, days are square cells, hover is
+  `--hover-accent`, the chosen day is filled with the foreground, today
+  is underlined, focus is the brighter neutral edge, and the month
+  arrows are circle icon buttons. Picking a day closes it.
 - 56px fields, 14px text, 16px gap, two columns in a drawer with notes
   spanning both.
 

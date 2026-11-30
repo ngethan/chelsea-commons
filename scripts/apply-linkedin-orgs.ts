@@ -1,4 +1,3 @@
-import "./test-copy";
 import { readFileSync, readdirSync } from "node:fs";
 import { db } from "@/db";
 import { organization } from "@/db/schema";

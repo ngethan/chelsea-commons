@@ -8,6 +8,7 @@ import {
 	ListHead,
 	ListRow,
 	ListSkeleton,
+	type Target,
 	paged,
 	useColumns,
 	usePagedList,
@@ -33,6 +34,7 @@ import {
 } from "@/components/ui/sheet";
 import { TableBody } from "@/components/ui/table";
 import { toast } from "@/lib/toast";
+import type { ContactQuery } from "@/server/lists";
 import type { AppRouter } from "@/server/trpc/root";
 import { trpc } from "@/trpc/client";
 import type { inferRouterOutputs } from "@trpc/server";
@@ -40,7 +42,10 @@ import { useMemo, useState } from "react";
 
 type Row = inferRouterOutputs<AppRouter>["contacts"]["list"]["rows"][number];
 
-const columnsFor = (linked: ReadonlySet<string>): Column<Row>[] => [
+const columnsFor = (
+	marked: ReadonlySet<string>,
+	markedLabel: string,
+): Column<Row>[] => [
 	{
 		id: "person",
 		head: "Person",
@@ -70,8 +75,8 @@ const columnsFor = (linked: ReadonlySet<string>): Column<Row>[] => [
 		cellClassName: "text-[12.5px]",
 		skeleton: "text",
 		cell: (row) =>
-			linked.has(row.id) ? (
-				<span className="text-muted-foreground">has a link</span>
+			marked.has(row.id) ? (
+				<span className="text-muted-foreground">{markedLabel}</span>
 			) : (
 				<StatusText status={row.status} />
 			),
@@ -90,25 +95,6 @@ export function RecipientsPicker({
 	onClose: () => void;
 }) {
 	const utils = trpc.useUtils();
-	const [q, setQ] = useState("");
-	const [values, setValues] = useState(NO_CONTACT_FILTER);
-	const [settledQ, typing] = useSettledSearch(q);
-	const filter = { q: settledQ, ...values };
-	const query = trpc.contacts.list.useInfiniteQuery(filter, paged);
-	const list = usePagedList(query, filter, typing);
-	const { rows, selection } = list;
-	const organizations = trpc.contacts.organizations.useQuery({});
-	const filters = useContactFilters(
-		organizations.data ?? [],
-		values,
-		setValues,
-	);
-	const columns = useMemo(
-		() => columnsFor(new Set(linkedContactIds)),
-		[linkedContactIds],
-	);
-	const cols = useColumns("recipients", columns);
-
 	const create = trpc.links.createForContacts.useMutation({
 		onSuccess: async (result) => {
 			await Promise.all([
@@ -124,13 +110,61 @@ export function RecipientsPicker({
 			onClose();
 		},
 	});
+	return (
+		<ContactPicker
+			title="Add recipients"
+			description={postName}
+			marked={linkedContactIds}
+			markedLabel="has a link"
+			pending={create.isPending}
+			onAdd={(target) => create.mutate({ postId, target })}
+			onClose={onClose}
+		/>
+	);
+}
+
+export function ContactPicker({
+	title,
+	description,
+	marked,
+	markedLabel,
+	pending,
+	onAdd,
+	onClose,
+}: {
+	title: string;
+	description: string;
+	marked: string[];
+	markedLabel: string;
+	pending: boolean;
+	onAdd: (target: Target<ContactQuery>) => void;
+	onClose: () => void;
+}) {
+	const [q, setQ] = useState("");
+	const [values, setValues] = useState(NO_CONTACT_FILTER);
+	const [settledQ, typing] = useSettledSearch(q);
+	const filter = { q: settledQ, ...values };
+	const query = trpc.contacts.list.useInfiniteQuery(filter, paged);
+	const list = usePagedList(query, filter, typing);
+	const { rows, selection } = list;
+	const organizations = trpc.contacts.organizations.useQuery({});
+	const filters = useContactFilters(
+		organizations.data ?? [],
+		values,
+		setValues,
+	);
+	const columns = useMemo(
+		() => columnsFor(new Set(marked), markedLabel),
+		[marked, markedLabel],
+	);
+	const cols = useColumns("recipients", columns);
 
 	return (
 		<Sheet open onOpenChange={(open) => !open && onClose()}>
 			<SheetContent>
 				<SheetHeader>
-					<SheetTitle>Add recipients</SheetTitle>
-					<SheetDescription>{postName}</SheetDescription>
+					<SheetTitle>{title}</SheetTitle>
+					<SheetDescription>{description}</SheetDescription>
 				</SheetHeader>
 
 				<SheetBody className="flex flex-col p-0">
@@ -172,14 +206,10 @@ export function RecipientsPicker({
 						</Button>
 					)}
 					<Button
-						disabled={
-							selection.count === 0 || !selection.ready || create.isPending
-						}
-						onClick={() =>
-							create.mutate({ postId, target: selection.target() })
-						}
+						disabled={selection.count === 0 || !selection.ready || pending}
+						onClick={() => onAdd(selection.target())}
 					>
-						{create.isPending
+						{pending
 							? "Adding"
 							: selection.count
 								? `Add ${selection.count}`

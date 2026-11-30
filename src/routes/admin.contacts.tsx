@@ -1,3 +1,4 @@
+import { AddToEvent } from "@/components/admin/add-to-event";
 import { ImportApplications } from "@/components/admin/application-import";
 import {
 	ContactDrawer,
@@ -78,6 +79,7 @@ import { toast } from "@/lib/toast";
 import { trpc } from "@/trpc/client";
 import { createFileRoute } from "@tanstack/react-router";
 import {
+	CalendarDays,
 	Copy,
 	FileText,
 	Link as LinkIcon,
@@ -212,7 +214,7 @@ function Contacts() {
 	const search = Route.useSearch();
 	const { set, drawer } = useSearchState(search);
 	const q = search.q;
-	const view: View = search.segment ?? "network";
+	const view: View = search.segment ?? "all";
 	const values: ContactFilterValues = {
 		statuses: csv.parse(search.status),
 		pocs: csv.parse(search.poc),
@@ -299,7 +301,7 @@ function Contacts() {
 						<Select
 							value={view}
 							onValueChange={(next: View) =>
-								set({ segment: next === "network" ? undefined : next })
+								set({ segment: next === "all" ? undefined : next })
 							}
 						>
 							<SelectTrigger
@@ -399,6 +401,12 @@ function Contacts() {
 								Add tag
 							</Button>
 						</TagChooser>
+						<AddToEvent target={selection.target()} onDone={selection.clear}>
+							<Button size="sm" variant="outline">
+								<CalendarDays />
+								Add to event
+							</Button>
+						</AddToEvent>
 						<IssueLink target={selection.target()} onDone={selection.clear}>
 							<Button size="sm">
 								<FileText />

@@ -4,6 +4,7 @@ import {
 	campaignRecipient,
 	contact,
 	duplicateDismissal,
+	eventGuest,
 	experience,
 	interaction,
 	link,
@@ -324,7 +325,11 @@ export async function findDuplicates(db: Db) {
 
 function moveUnlessKept(
 	db: Db,
-	table: typeof application | typeof campaignRecipient | typeof link,
+	table:
+		| typeof application
+		| typeof campaignRecipient
+		| typeof eventGuest
+		| typeof link,
 	key: PgColumn[],
 	keepId: string,
 	dropId: string,
@@ -413,6 +418,7 @@ export async function mergeContacts(db: Db, keepId: string, dropIds: string[]) {
 					dropId,
 				),
 				moveUnlessKept(db, link, [link.postId], keep.id, dropId),
+				moveUnlessKept(db, eventGuest, [eventGuest.eventId], keep.id, dropId),
 				moveExperience(db, keep.id, dropId),
 			]),
 		])

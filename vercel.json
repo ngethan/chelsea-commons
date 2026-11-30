@@ -12,7 +12,7 @@
     "remotePatterns": [
       {
         "protocol": "https",
-        "hostname": "**.public.blob.vercel-storage.com"
+        "hostname": "pub-1fdb0e89f8c6405f96c17c21c857b717.r2.dev"
       }
     ]
   }

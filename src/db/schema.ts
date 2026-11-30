@@ -18,11 +18,13 @@ import {
 	bigserial,
 	boolean,
 	check,
+	date,
 	doublePrecision,
 	index,
 	integer,
 	jsonb,
 	pgTable,
+	primaryKey,
 	text,
 	timestamp,
 	uniqueIndex,
@@ -470,6 +472,44 @@ export const campaignRecipient = pgTable(
 		index("campaign_recipient_status_idx").on(t.campaignId, t.status),
 		index("campaign_recipient_batch_idx").on(t.batchId),
 		index("campaign_recipient_resend_idx").on(t.resendId),
+	],
+);
+
+export const event = pgTable("event", {
+	id: uuid("id").primaryKey().defaultRandom(),
+	name: text("name").notNull(),
+	date: date("date", { mode: "string" }),
+	notes: text("notes"),
+	createdBy: text("created_by").references(() => user.id, {
+		onDelete: "set null",
+	}),
+	spreadsheetId: text("spreadsheet_id"),
+	spreadsheetUrl: text("spreadsheet_url"),
+	createdAt: timestamp("created_at", { withTimezone: true })
+		.notNull()
+		.defaultNow(),
+	updatedAt: timestamp("updated_at", { withTimezone: true })
+		.notNull()
+		.defaultNow(),
+});
+
+export const eventGuest = pgTable(
+	"event_guest",
+	{
+		eventId: uuid("event_id")
+			.notNull()
+			.references(() => event.id, { onDelete: "cascade" }),
+		contactId: uuid("contact_id")
+			.notNull()
+			.references(() => contact.id, { onDelete: "cascade" }),
+		position: integer("position").notNull().default(0),
+		createdAt: timestamp("created_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+	},
+	(t) => [
+		primaryKey({ columns: [t.eventId, t.contactId] }),
+		index("event_guest_contact_idx").on(t.contactId),
 	],
 );
 

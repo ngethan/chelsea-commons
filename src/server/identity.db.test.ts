@@ -126,7 +126,7 @@ async function drift() {
 describeDb("identity, experience and tokens (database)", () => {
 	beforeEach(() => {
 		vi.stubEnv("OPENAI_API_KEY", "");
-		vi.stubEnv("BLOB_READ_WRITE_TOKEN", "");
+		vi.stubEnv("R2_PUBLIC_URL", "");
 	});
 
 	afterEach(async () => {

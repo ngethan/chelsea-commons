@@ -8,6 +8,10 @@ export const INTEGRATIONS = {
 		label: "Gmail",
 		scopes: ["https://www.googleapis.com/auth/gmail.readonly"],
 	},
+	sheets: {
+		label: "Google Sheets",
+		scopes: ["https://www.googleapis.com/auth/drive.file"],
+	},
 } as const;
 
 export type Provider = keyof typeof INTEGRATIONS;
@@ -20,6 +24,7 @@ export function isProvider(value: unknown): value is Provider {
 
 const SCOPE_LABEL: Record<string, string> = {
 	"https://www.googleapis.com/auth/gmail.readonly": "Read mail",
+	"https://www.googleapis.com/auth/drive.file": "Make and edit its own sheets",
 };
 
 export function scopeLabel(scope: string): string {
@@ -59,7 +64,6 @@ export function authorizationUrl(opts: {
 	url.searchParams.set("scope", INTEGRATIONS[opts.provider].scopes.join(" "));
 	url.searchParams.set("access_type", "offline");
 	url.searchParams.set("prompt", "select_account consent");
-	url.searchParams.set("include_granted_scopes", "true");
 	url.searchParams.set("state", opts.state);
 	return url.toString();
 }
@@ -74,8 +78,9 @@ type TokenResponse = {
 
 async function tokenRequest(
 	body: Record<string, string>,
+	fetcher: typeof fetch = fetch,
 ): Promise<TokenResponse> {
-	const res = await fetch(TOKEN_URL, {
+	const res = await fetcher(TOKEN_URL, {
 		method: "POST",
 		headers: { "content-type": "application/x-www-form-urlencoded" },
 		body: new URLSearchParams(body),
@@ -159,20 +164,30 @@ export async function accessTokenFor(
 		row.accessTokenExpiresAt.getTime() - Date.now() > 60_000;
 	if (fresh) return row.accessToken;
 
-	const { clientId, clientSecret } = credentials();
-	const tokens = await tokenRequest({
-		refresh_token: row.refreshToken,
-		client_id: clientId,
-		client_secret: clientSecret,
-		grant_type: "refresh_token",
-	});
+	const tokens = await refreshAccessToken(row.refreshToken);
 	await db()
 		.update(integration)
-		.set({
-			accessToken: tokens.access_token,
-			accessTokenExpiresAt: expiry(tokens.expires_in),
-			updatedAt: new Date(),
-		})
+		.set({ ...tokens, updatedAt: new Date() })
 		.where(eq(integration.id, row.id));
-	return tokens.access_token;
+	return tokens.accessToken;
+}
+
+export async function refreshAccessToken(
+	refreshToken: string,
+	fetcher: typeof fetch = fetch,
+) {
+	const { clientId, clientSecret } = credentials();
+	const tokens = await tokenRequest(
+		{
+			refresh_token: refreshToken,
+			client_id: clientId,
+			client_secret: clientSecret,
+			grant_type: "refresh_token",
+		},
+		fetcher,
+	);
+	return {
+		accessToken: tokens.access_token,
+		accessTokenExpiresAt: expiry(tokens.expires_in),
+	};
 }

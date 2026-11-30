@@ -47,7 +47,7 @@ describeDb("LinkedIn ingest", () => {
 
 	beforeEach(async () => {
 		vi.stubEnv("OPENAI_API_KEY", "");
-		vi.stubEnv("BLOB_READ_WRITE_TOKEN", "");
+		vi.stubEnv("R2_PUBLIC_URL", "");
 		const [person] = await db()
 			.insert(contact)
 			.values({ name: n("Ada"), linkedinUrl: url })

@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
 import {
 	Command,
 	CommandEmpty,
@@ -15,18 +16,21 @@ import {
 	PopoverTrigger,
 } from "@/components/ui/popover";
 import { SelectContent, SelectItem } from "@/components/ui/select";
+import { dateOfDay, dayOf, formatDay } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
+	CalendarDays,
 	Check,
 	ChevronDown,
 	ChevronsUpDown,
 	Eye,
 	EyeOff,
 	Plus,
+	X,
 } from "lucide-react";
 import { Select as SelectPrimitive } from "radix-ui";
 import type * as React from "react";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 const box =
 	"relative flex w-full min-w-0 items-center rounded-none border border-input bg-card transition-colors has-[:focus-visible]:border-input-focus has-[[aria-invalid=true]]:border-destructive data-[open=true]:border-input-focus";
@@ -389,6 +393,75 @@ export function FloatingCombobox({
 						</CommandGroup>
 					</CommandList>
 				</Command>
+			</PopoverContent>
+		</Popover>
+	);
+}
+
+export function FloatingDate({
+	label,
+	value,
+	onChange,
+	className,
+	disabled,
+}: {
+	label: string;
+	value: string;
+	onChange: (value: string) => void;
+	className?: string;
+	disabled?: boolean;
+}) {
+	const [open, setOpen] = useState(false);
+	const trigger = useRef<HTMLButtonElement>(null);
+	const selected = value ? dateOfDay(value) : undefined;
+
+	return (
+		<Popover open={open} onOpenChange={setOpen}>
+			<div data-open={open} className={cn(box, className)}>
+				<PopoverTrigger asChild>
+					<button
+						ref={trigger}
+						type="button"
+						disabled={disabled}
+						className="h-14 w-full cursor-pointer truncate px-3.5 pt-5 pr-12 pb-1.5 text-left text-[14px] text-foreground outline-none disabled:cursor-not-allowed disabled:opacity-60"
+					>
+						{value && formatDay(value)}
+						<span className={cn("fl-label", (value || open) && "fl-up")}>
+							{label}
+						</span>
+					</button>
+				</PopoverTrigger>
+				<div className="absolute inset-y-0 right-2 flex items-center">
+					{value && !disabled ? (
+						<Button
+							type="button"
+							variant="icon"
+							size="icon-xs"
+							aria-label={`Clear ${label.toLowerCase()}`}
+							onClick={() => {
+								onChange("");
+								trigger.current?.focus();
+							}}
+						>
+							<X />
+						</Button>
+					) : (
+						<CalendarDays className="pointer-events-none mr-1.5 size-4 text-muted-foreground" />
+					)}
+				</div>
+			</div>
+			<PopoverContent className="w-auto min-w-0 p-0">
+				<Calendar
+					mode="single"
+					required
+					autoFocus
+					selected={selected}
+					defaultMonth={selected}
+					onSelect={(day) => {
+						onChange(dayOf(day));
+						setOpen(false);
+					}}
+				/>
 			</PopoverContent>
 		</Popover>
 	);

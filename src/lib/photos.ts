@@ -11,9 +11,13 @@ export function optimized(src: string, width: number): string {
 	return `/_vercel/image?url=${encodeURIComponent(src)}&w=${width}&q=80`;
 }
 
+export const MAX_UPLOAD_BYTES = 4_500_000;
+
+const STORE = "https://pub-1fdb0e89f8c6405f96c17c21c857b717.r2.dev/";
+
 export function optimizable(src: string): boolean {
 	if (import.meta.env.DEV) return false;
-	return src.includes(".public.blob.vercel-storage.com");
+	return src.startsWith(STORE);
 }
 
 export function parsePhotos(value: unknown): Photo[] {
