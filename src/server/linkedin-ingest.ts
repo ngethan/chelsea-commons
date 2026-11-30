@@ -9,7 +9,7 @@ import {
 } from "@/lib/linkedin-profile";
 import { indexPeople, reindexQuietly } from "@/server/search";
 import { and, desc, eq, isNotNull, isNull, ne } from "drizzle-orm";
-import { MAX_IMAGE, imageSize } from "./image-size";
+import { imageSize } from "./image-size";
 import { storeBlob } from "./logos";
 import { linkEntries, recordCreated } from "./organization-names";
 import { safeGet } from "./safe-fetch";
@@ -62,7 +62,7 @@ export function entryChanges(before: Entry[], after: Entry[]) {
 
 export async function storePhoto(url: string): Promise<string | null> {
 	if (!storageConfigured()) return null;
-	const got = await safeGet(url, MAX_IMAGE);
+	const got = await safeGet(url, 4_000_000);
 	const picture = got ? imageSize(got.bytes) : null;
 	if (!got || !picture || !/^image\/(jpeg|png|webp|gif)$/.test(picture.type))
 		return null;
