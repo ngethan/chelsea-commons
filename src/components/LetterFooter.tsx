@@ -239,7 +239,9 @@ export function LetterFooter() {
 			cut.globalCompositeOperation = "source-atop";
 			const slide = glide(clamp((elapsed - glyph.due) / SLIDE));
 			const push = slide * glyph.way * vw;
-			const early = since < CUT ? guests[(i + 7) % guests.length] : glyph.now;
+			// Flash one of the photos no letter starts with, so none shows twice.
+			const early =
+				since < CUT ? COUNT + (i % (photos.length - COUNT)) : glyph.now;
 			show(early, [vx + push, vy, vw, vh]);
 			if (slide) show(glyph.next, [vx + push - glyph.way * vw, vy, vw, vh]);
 			cut.restore();
@@ -311,7 +313,8 @@ export function LetterFooter() {
 				near.disconnect();
 				const loads = images.map((image, i) => {
 					image.src = `/orbit/${photos[i][0]}.webp`;
-					return image.decode().catch(() => {});
+					// A photo that arrives late still replaces its black letter.
+					return image.decode().then(request, () => {});
 				});
 				const patience = new Promise((done) => setTimeout(done, 2500));
 				text.style.color = "transparent";
