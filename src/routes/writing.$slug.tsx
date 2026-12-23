@@ -1,9 +1,9 @@
 import { PostPage } from "@/components/blog/post-page";
 import { fetchPost } from "@/lib/posts-server";
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
-import { Footer } from "../components/Footer";
 import { Navbar } from "../components/Navbar";
 import { PageTitle } from "../components/PageTitle";
+import { TwoCoastsFooter } from "../components/TwoCoastsFooter";
 import { buildSeoTags } from "../site-config";
 
 export const Route = createFileRoute("/writing/$slug")({
@@ -43,7 +43,7 @@ function NotFound() {
 					</Link>
 				</p>
 			</main>
-			<Footer />
+			<TwoCoastsFooter />
 		</div>
 	);
 }

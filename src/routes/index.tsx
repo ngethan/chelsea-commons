@@ -1,9 +1,9 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import { Footer } from "../components/Footer";
 import { LogoMarquee, PARTNERS } from "../components/LogoMarquee";
 import { Navbar } from "../components/Navbar";
 import { PhotoOrbit } from "../components/PhotoOrbit";
+import { TwoCoastsFooter } from "../components/TwoCoastsFooter";
 import { buildSeoTags, homeDescription } from "../site-config";
 
 export const Route = createFileRoute("/")({
@@ -105,7 +105,7 @@ function App() {
 					</p>
 				</section>
 			</main>
-			<Footer />
+			<TwoCoastsFooter />
 		</div>
 	);
 }

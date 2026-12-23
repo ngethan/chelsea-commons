@@ -1,8 +1,8 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Footer } from "../components/Footer";
 import { Navbar } from "../components/Navbar";
 import { PageTitle } from "../components/PageTitle";
 import { PhotoStrip } from "../components/PhotoStrip";
+import { TwoCoastsFooter } from "../components/TwoCoastsFooter";
 import { getDisplayEvents, isUpcoming, useToday } from "../lib/lumaEvents";
 import { buildSeoTags } from "../site-config";
 
@@ -110,7 +110,7 @@ function WhoWeAre() {
 					</p>
 				</section>
 			</main>
-			<Footer />
+			<TwoCoastsFooter />
 		</div>
 	);
 }

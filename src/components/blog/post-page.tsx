@@ -1,6 +1,6 @@
-import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { PageTitle } from "@/components/PageTitle";
+import { TwoCoastsFooter } from "@/components/TwoCoastsFooter";
 import { PostBody, headingsOf } from "@/components/blog/post-body";
 import { TableOfContents } from "@/components/blog/table-of-contents";
 import { CustomToast } from "@/components/custom-toast";
@@ -118,7 +118,7 @@ export function PostPage({ post }: { post: PublicPost }) {
 					</div>
 				</article>
 			</main>
-			<Footer />
+			<TwoCoastsFooter />
 			<Toaster position="bottom-center" />
 		</div>
 	);

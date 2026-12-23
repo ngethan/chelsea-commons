@@ -128,6 +128,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 			lang="en"
 			className={dark ? "dark" : undefined}
 			style={{ backgroundColor: ground }}
+			// The script below sets --stable-vh here before React hydrates.
+			suppressHydrationWarning
 		>
 			<head>
 				<HeadContent />

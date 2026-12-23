@@ -2,10 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { CalendarDays, ExternalLink, MapPin, X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { type RefObject, useRef, useState } from "react";
-import { Footer } from "../components/Footer";
 import { LogoMarquee, PARTNERS } from "../components/LogoMarquee";
 import { Navbar } from "../components/Navbar";
 import { PageTitle } from "../components/PageTitle";
+import { TwoCoastsFooter } from "../components/TwoCoastsFooter";
 import { Button } from "../components/ui/button";
 import { Sheet, SheetClose, SheetOverlay } from "../components/ui/sheet";
 import {
@@ -300,7 +300,7 @@ function Events() {
 
 			<LogoMarquee label="Thank you to our partners" logos={PARTNERS} fade />
 
-			<Footer />
+			<TwoCoastsFooter />
 
 			<EventDrawer
 				event={selectedEvent}

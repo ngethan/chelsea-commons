@@ -3,9 +3,9 @@ import { checkUnsubscribeToken } from "@/lib/unsubscribe-server";
 import { contactFromToken, optOut } from "@/server/unsubscribe";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { Footer } from "../components/Footer";
 import { Navbar } from "../components/Navbar";
 import { PageTitle } from "../components/PageTitle";
+import { TwoCoastsFooter } from "../components/TwoCoastsFooter";
 import { Button } from "../components/ui/button";
 import { buildSeoTags } from "../site-config";
 
@@ -85,7 +85,7 @@ function Unsubscribe() {
 					</form>
 				)}
 			</main>
-			<Footer />
+			<TwoCoastsFooter />
 		</div>
 	);
 }
