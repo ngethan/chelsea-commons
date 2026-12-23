@@ -661,46 +661,6 @@ body:has(.home)::after {
 	visibility: var(--cue-visibility, visible);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-	.orbit-shade {
-		animation: orbit-fade .32s ease both;
-	}
-	.orbit-view {
-		animation: orbit-open .46s cubic-bezier(0.18, 0.78, 0.2, 1) both;
-	}
-	.orbit-view img {
-		animation: orbit-fade .28s ease both;
-	}
-	.orbit-shade[data-state="closed"] {
-		animation: orbit-out .32s ease both;
-	}
-	.orbit-view[data-state="closed"] {
-		animation: orbit-close .3s cubic-bezier(0.45, 0, 0.8, 0.45) both;
-	}
-}
-@keyframes orbit-out {
-	to {
-		opacity: 0;
-	}
-}
-@keyframes orbit-close {
-	to {
-		opacity: 0;
-		transform: scale(0.72);
-	}
-}
-@keyframes orbit-fade {
-	from {
-		opacity: 0;
-	}
-}
-@keyframes orbit-open {
-	from {
-		opacity: 0;
-		transform: scale(0.56);
-	}
-}
-
 /* Fog in the page's own white. The texture tiles, so one tile of travel loops. */
 .footer-fog {
 	position: absolute;

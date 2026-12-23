@@ -275,7 +275,7 @@ function Scene({
 	return (
 		<div
 			ref={scene}
-			className={cn("relative select-none pointer-events-none", className)}
+			className={cn("relative -mb-px select-none pointer-events-none", className)}
 			style={{ aspectRatio: `${width} / ${height}` }}
 		>
 			<div ref={bridge} className="absolute inset-0">
