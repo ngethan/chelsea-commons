@@ -1,7 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { FitText } from "./FitText";
 
-export function Footer() {
+export function Footer({
+	location = "Chelsea, New York, NY",
+}: { location?: string } = {}) {
 	return (
 		<footer className="relative flex flex-col overflow-hidden border-t border-border pb-[env(safe-area-inset-bottom)]">
 			<div
@@ -43,7 +45,7 @@ export function Footer() {
 						>
 							hey@chelseacommons.co
 						</a>
-						<p>Chelsea, New York, NY</p>
+						<p>{location}</p>
 					</div>
 					<div className="flex items-center gap-6 text-sm text-muted-foreground">
 						<Link

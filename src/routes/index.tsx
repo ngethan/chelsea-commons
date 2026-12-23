@@ -1,45 +1,47 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
-import {
-	motion,
-	useAnimationFrame,
-	useMotionValueEvent,
-	useReducedMotion,
-	useScroll,
-} from "motion/react";
-import { useRef, useState } from "react";
-import { EventPhotos } from "../components/EventPhotos";
+import { ArrowUpRight } from "lucide-react";
+import { useState } from "react";
 import { Footer } from "../components/Footer";
 import {
 	LogoMarquee,
 	MEMBER_COMPANIES,
 	PARTNERS,
 } from "../components/LogoMarquee";
-import { Navbar } from "../components/Navbar";
+import { PhotoOrbit } from "../components/PhotoOrbit";
+
 import {
 	Accordion,
 	AccordionContent,
 	AccordionItem,
 	AccordionTrigger,
 } from "../components/ui/accordion";
-import { buildSeoTags } from "../site-config";
+import { buildSeoTags, homeDescription } from "../site-config";
 
 export const Route = createFileRoute("/")({
-	head: () =>
-		buildSeoTags({
+	head: () => {
+		const seo = buildSeoTags({
 			title: "Chelsea Commons",
-			description:
-				"A community of young, ambitious builders, operators, and founders in New York.",
+			description: homeDescription,
 			path: "/",
-		}),
+		});
+		return {
+			...seo,
+			meta: [...seo.meta, { name: "theme-color", content: "#ffffff" }],
+			styles: [
+				{
+					children:
+						"html,body{background-color:white!important}#loading-screen{display:none}",
+				},
+			],
+		};
+	},
 	component: App,
 });
 
 const FAQS = [
 	{
 		question: "What is Chelsea Commons?",
-		answer:
-			"A community of young, ambitious builders, operators, and founders in New York. It started as twelve people living together in Chelsea, and it's growing into a network that hosts dinners, mixers, and events across the city.",
+		answer: `${homeDescription} It started as twelve people living together in Chelsea, and it's growing into a network that hosts dinners, mixers, and events.`,
 	},
 	{
 		question: "Who is it for?",
@@ -52,9 +54,9 @@ const FAQS = [
 			"Come to an event. We host mixers, dinners, and gatherings throughout the summer. Sign up on our events page.",
 	},
 	{
-		question: "How does the house work?",
+		question: "How do summer cohorts work?",
 		answer:
-			"Each summer we bring together a new cohort of residents to live in the house in Chelsea. Batches change year to year, and the community keeps growing as they cycle through.",
+			"Each summer a new cohort of residents lives together. Batches change year to year, and the community keeps growing as they cycle through.",
 	},
 	{
 		question: "Can I join a future cohort?",
@@ -69,7 +71,7 @@ const FAQS = [
 	{
 		question: "Where are you based?",
 		answer:
-			"Chelsea, Manhattan. The community grew out of a house in the neighborhood, and most of our events happen nearby.",
+			"New York and San Francisco. We started in Chelsea and are opening a house in San Francisco.",
 	},
 	{
 		question: "Are there organized events?",
@@ -79,7 +81,7 @@ const FAQS = [
 	{
 		question: "What does it cost?",
 		answer:
-			"Events are mostly free, just sign up. Residents in each summer cohort pay rent for their room in the house, and we work with partners and sponsors to bring that cost down.",
+			"Events are mostly free, just sign up. Residents in each summer cohort pay rent for their room, and we work with partners and sponsors to bring that cost down.",
 	},
 	{
 		question: "What do members do during the day?",
@@ -87,38 +89,6 @@ const FAQS = [
 			"Most are at their jobs, internships, or startups during the day. Evenings and weekends are for the community: exploring the city, hosting events, and building together.",
 	},
 ];
-
-function ScrollSpinGlyph() {
-	const ref = useRef<HTMLSpanElement>(null);
-	const reduced = useReducedMotion();
-	const { scrollY } = useScroll();
-	const rotation = useRef(0);
-	const spin = useRef(0);
-
-	useMotionValueEvent(scrollY, "change", () => {
-		const v = scrollY.getVelocity() * 0.35;
-		spin.current = Math.max(-1440, Math.min(1440, v));
-	});
-
-	useAnimationFrame((_, delta) => {
-		const el = ref.current;
-		if (!el || reduced) return;
-		const dt = delta / 1000;
-		rotation.current = (rotation.current + spin.current * dt) % 360;
-		spin.current *= Math.exp(-2.5 * dt);
-		el.style.transform = `rotate(${rotation.current}deg)`;
-	});
-
-	return (
-		<span
-			ref={ref}
-			aria-hidden="true"
-			className="inline-block text-[0.6em] align-super will-change-transform"
-		>
-			{"✳︎"}
-		</span>
-	);
-}
 
 function FAQSection() {
 	const [openItem, setOpenItem] = useState<string | undefined>(undefined);
@@ -129,7 +99,7 @@ function FAQSection() {
 
 	return (
 		<section className="relative px-6 md:px-12 py-16 border-t border-border">
-			<h2 className="font-serif italic text-3xl md:text-4xl text-foreground mb-10">
+			<h2 className="tracking-[-.045em] text-4xl md:text-6xl text-foreground mb-10">
 				Common questions
 			</h2>
 			<div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 items-start">
@@ -143,7 +113,9 @@ function FAQSection() {
 					>
 						{leftFaqs.map((faq, index) => (
 							<AccordionItem key={faq.question} value={`item-${index}`}>
-								<AccordionTrigger>{faq.question}</AccordionTrigger>
+								<AccordionTrigger className="font-normal">
+									{faq.question}
+								</AccordionTrigger>
 								<AccordionContent>{faq.answer}</AccordionContent>
 							</AccordionItem>
 						))}
@@ -159,7 +131,9 @@ function FAQSection() {
 					>
 						{rightFaqs.map((faq, index) => (
 							<AccordionItem key={faq.question} value={`item-${index + half}`}>
-								<AccordionTrigger>{faq.question}</AccordionTrigger>
+								<AccordionTrigger className="font-normal">
+									{faq.question}
+								</AccordionTrigger>
 								<AccordionContent>{faq.answer}</AccordionContent>
 							</AccordionItem>
 						))}
@@ -172,114 +146,112 @@ function FAQSection() {
 
 function App() {
 	return (
-		<div className="relative z-10">
-			<Link to="/fall2026" className="block bg-foreground text-background">
-				<div className="h-10 px-6 md:px-12 flex items-center justify-center gap-2 md:gap-4 text-center">
-					<span aria-hidden="true" className="text-xs">
-						{"✳︎"}
-					</span>
-					<span className="font-mono font-medium uppercase tracking-[0.18em] text-[11px] md:text-[13px] whitespace-nowrap">
-						<span className="hidden md:inline">
-							Chelsea Commons is coming to six cities this fall.
-						</span>
-						<span className="md:hidden">Six cities this fall.</span>
-					</span>
-					<span className="font-mono font-medium uppercase tracking-[0.18em] text-[11px] md:text-[13px] whitespace-nowrap underline underline-offset-4 hover:opacity-70 transition-opacity inline-flex items-center gap-1.5">
-						More info
-						<ArrowRight aria-hidden="true" className="size-3.5" />
-					</span>
-				</div>
-			</Link>
-
-			<Navbar />
-
-			<main>
-				<section className="relative flex flex-col h-[calc(var(--stable-vh,100svh)-8.25rem)] md:h-[calc(var(--stable-vh,100svh)-7.75rem)] min-h-[34rem] overflow-hidden">
-					<motion.div
-						initial={{ opacity: 0 }}
-						animate={{ opacity: 1 }}
-						transition={{ duration: 0.6, ease: "easeOut" }}
-						className="absolute inset-0"
+		<div className="home relative bg-white text-black">
+			<header className="absolute top-0 inset-x-0 flex items-center justify-between px-4 md:px-10 py-5 md:py-7 z-10">
+				<Link
+					to="/"
+					className="whitespace-nowrap text-[clamp(15px,4.65vw,20px)] md:text-[26px] leading-none tracking-[-.04em] text-black"
+				>
+					Chelsea Commons
+				</Link>
+				<nav className="flex gap-2.5 max-[355px]:gap-1.5 max-[355px]:text-[13px] md:gap-8 items-center text-sm md:text-base tracking-tight">
+					<Link className="hover:underline underline-offset-4" to="/about">
+						About
+					</Link>
+					<Link className="hover:underline underline-offset-4" to="/events">
+						Events
+					</Link>
+					<Link
+						className="inline-flex items-center gap-1 rounded-full bg-black text-white px-3 max-[355px]:px-2 py-2 md:px-5 md:py-2.5 hover:bg-neutral-700"
+						to="/rsvp"
+						target="_blank"
+						rel="noopener noreferrer"
 					>
-						<div className="relative w-full overflow-hidden h-full">
+						RSVP{" "}
+						<ArrowUpRight className="hidden min-[380px]:block size-4 md:size-5" />
+					</Link>
+				</nav>
+			</header>
+			<main>
+				<section className="relative grid place-items-center h-[var(--stable-vh,100svh)] min-h-[540px] overflow-clip">
+					<PhotoOrbit />
+					<h1 className="relative pointer-events-none select-none font-medium text-center text-[min(17vw,8.5svh)] min-[700px]:text-[min(7.75vw,11.8svh)] tracking-[-.045em] leading-[.94]">
+						Ambition
+						<br />
+						loves<span className="hidden min-[700px]:inline"> </span>
+						<br className="min-[700px]:hidden" />
+						company
+					</h1>
+					<span className="orbit-cue absolute bottom-4 left-4 md:bottom-8 md:left-10 text-[13px] md:text-sm leading-snug pointer-events-none">
+						New York, NY
+						<br />
+						San Francisco, CA
+					</span>
+				</section>
+				<section
+					id="community"
+					className="px-6 md:px-12 py-24 md:py-40 border-t border-border"
+				>
+					<p className="max-w-[27em] text-[clamp(2rem,4vw,5rem)] leading-[1.07] tracking-[-.03em] text-pretty">
+						A community of young, ambitious builders, operators, and founders in
+						New York and San Francisco, born out of a house in Chelsea.{" "}
+						<span className="text-neutral-500">
+							We host dinners, mixers, and events.
+						</span>
+					</p>
+					<p className="mt-10 text-lg">
+						Want to come to an event? Fill out our{" "}
+						<Link
+							to="/rsvp"
+							target="_blank"
+							rel="noopener noreferrer"
+							className="underline underline-offset-4"
+						>
+							interest form
+						</Link>
+						!
+					</p>
+				</section>
+				<LogoMarquee label="In partnership with" logos={PARTNERS} />
+				<section className="bg-black text-white py-14 md:py-24 px-6 md:px-12">
+					<Link to="/events" className="group no-underline block">
+						<div className="flex items-center justify-between mb-10">
+							<h2 className="text-4xl md:text-6xl tracking-[-.045em]">
+								Past events
+							</h2>
+							<span className="inline-flex items-center gap-1 group-hover:underline underline-offset-4">
+								See all <ArrowUpRight size={18} />
+							</span>
+						</div>
+						<div className="grid md:grid-cols-2 gap-3">
 							<img
-								src="/assets/creation-of-adam.png"
-								alt="The hands of Adam and God reaching toward each other, after Michelangelo — rendered in halftone"
-								className="absolute inset-0 h-full w-full object-cover"
+								loading="lazy"
+								src="/orbit/14.webp"
+								alt="Making pasta"
+								className="w-full aspect-[3/2] object-cover"
+							/>
+							<img
+								loading="lazy"
+								src="/orbit/10.webp"
+								alt="Boat party"
+								className="w-full"
 							/>
 						</div>
-						<div className="absolute inset-x-0 top-0 h-3/4 lg:h-1/2 bg-gradient-to-b from-background via-background/85 to-transparent lg:via-background/70 pointer-events-none" />
-						<div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-background via-background/60 to-transparent pointer-events-none" />
-					</motion.div>
-
-					<div className="relative z-10 px-6 md:px-12 pt-10 md:pt-16">
-						<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
-							<motion.h1
-								initial={{ opacity: 0, y: 15 }}
-								animate={{ opacity: 1, y: 0 }}
-								transition={{ duration: 0.4, ease: "easeOut" }}
-								className="w-full min-w-0 lg:col-span-8 font-serif text-foreground text-[clamp(2.75rem,6.5vw,5.25rem)] leading-[1.05]"
-							>
-								Ambition
-								<br />
-								loves company
-								<ScrollSpinGlyph />
-							</motion.h1>
-							<div className="lg:col-span-4 lg:justify-self-end lg:max-w-md flex flex-col gap-5">
-								<motion.p
-									initial={{ opacity: 0, y: 15 }}
-									animate={{ opacity: 1, y: 0 }}
-									transition={{ duration: 0.4, ease: "easeOut", delay: 0.1 }}
-									className="text-lg md:text-xl text-foreground/90 leading-relaxed text-pretty"
-								>
-									A community of young, ambitious builders, operators, and
-									founders in New York, born out of a house in Chelsea. We host
-									dinners, mixers, and events across the city.
-								</motion.p>
-								<motion.p
-									initial={{ opacity: 0, y: 15 }}
-									animate={{ opacity: 1, y: 0 }}
-									transition={{ duration: 0.4, ease: "easeOut", delay: 0.15 }}
-									className="text-base md:text-lg text-foreground/90 leading-relaxed"
-								>
-									Want to come to an event? Fill out our{" "}
-									<Link
-										to="/rsvp"
-										target="_blank"
-										rel="noopener noreferrer"
-										className="link-static text-foreground underline underline-offset-4 decoration-1"
-									>
-										interest form
-									</Link>
-									!
-								</motion.p>
-							</div>
-						</div>
-					</div>
-
-					<motion.div
-						initial={{ opacity: 0, y: 15 }}
-						animate={{ opacity: 1, y: 0 }}
-						transition={{ duration: 0.4, ease: "easeOut", delay: 0.25 }}
-						className="relative z-10 mt-auto"
-					>
-						<LogoMarquee
-							label="In partnership with"
-							logos={PARTNERS}
-							overlay
-							fade
-						/>
-					</motion.div>
+					</Link>
+					<p className="mt-8 text-lg">
+						Want to host or sponsor an event with us?{" "}
+						<a
+							href="mailto:hey@chelseacommons.co"
+							className="link-static underline underline-offset-4"
+						>
+							hey@chelseacommons.co
+						</a>
+					</p>
 				</section>
+				<LogoMarquee label="Our members work at" logos={MEMBER_COMPANIES} />
+				<FAQSection />
 			</main>
-
-			<EventPhotos />
-
-			<LogoMarquee label="Our members work at" logos={MEMBER_COMPANIES} />
-
-			<FAQSection />
-
-			<Footer />
+			<Footer location="New York and San Francisco" />
 		</div>
 	);
 }
