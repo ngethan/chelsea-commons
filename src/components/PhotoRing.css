@@ -131,3 +131,10 @@
 		transform: rotate(36deg);
 	}
 }
+
+/* React streams the homepage inside a hidden wrapper until its inline script runs. */
+@media (scripting: none) {
+	[hidden]:has(> .home) {
+		display: block;
+	}
+}
