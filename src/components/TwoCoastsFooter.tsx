@@ -363,9 +363,9 @@ export function TwoCoastsFooter() {
 	const [paused, setPaused] = useState(false);
 	return (
 		<footer className="relative overflow-clip bg-white text-black">
-			<div className="flex flex-col gap-8 px-6 pt-24 pb-10 min-[700px]:flex-row min-[700px]:items-start min-[700px]:justify-between min-[700px]:px-12 min-[700px]:pt-32 min-[700px]:pb-6">
+			<div className="flex flex-col gap-8 px-6 pt-24 pb-10 min-[700px]:flex-row min-[700px]:items-start min-[700px]:justify-between md:px-12 min-[700px]:pt-32 min-[700px]:pb-6">
 				<div className="shrink-0">
-					<p className="text-[26px] font-bold leading-none tracking-[-.04em]">
+					<p className="text-[26px] leading-none tracking-[-.04em]">
 						Chelsea Commons
 					</p>
 					<p className="mt-3 text-base text-neutral-600">
