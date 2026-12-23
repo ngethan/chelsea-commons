@@ -215,11 +215,18 @@ export function PhotoOrbit() {
 				if (renderer) {
 					const ring = 1 - flat;
 					const turn = phone ? side * 2.05 : side;
-					const tip = Math.min(1, Math.abs(turn));
+					// Start turning the outgoing print about a quarter-screen from center.
+					const outward = Math.max(0, Math.sign(side) * bank * depth);
+					const tip = Math.min(
+						1,
+						Math.abs(turn) * (phone ? 1 + 0.72 * Math.min(1, outward * 3) : 1),
+					);
 					const yaw =
 						(turn * 0.43 +
 							x * 0.46 +
-							Math.sign(turn) * tip ** 10 * (0.58 + Math.abs(bank) * 2) +
+							Math.sign(turn) *
+								tip ** (phone ? 6 : 10) *
+								(0.58 + Math.abs(bank) * 2) +
 							bank * 0.54) *
 						ring;
 					const pitch =
