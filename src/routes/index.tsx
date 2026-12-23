@@ -1,7 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
-import { Footer } from "../components/Footer";
+import { SkyFooter } from "../components/SkyFooter";
 import {
 	LogoMarquee,
 	MEMBER_COMPANIES,
@@ -247,7 +247,7 @@ function App() {
 				<LogoMarquee label="Our members work at" logos={MEMBER_COMPANIES} />
 				<FAQSection />
 			</main>
-			<Footer location="New York and San Francisco" />
+			<SkyFooter />
 		</div>
 	);
 }
