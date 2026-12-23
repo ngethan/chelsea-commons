@@ -98,6 +98,10 @@ values.
   is for large text only.
 - `destructive` is for errors. No other saturated colour appears in the
   interface. The footer's gradient is shown in greyscale.
+- The home hero is the one place with a full painted sky. Its colours come from
+  the paintings in `public/hero`, and the fog below them (`--fog-*` in
+  `src/styles.css`) carries the current light into the next section before it
+  reaches white. Text over it is black by day and white once the sky is dark.
 - `.dark` in the same file overrides all of this for the admin and sign-in.
   Changing a `:root` colour must not change those screens.
 
@@ -136,7 +140,11 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
   menu button. The current page is underlined. Page titles match these labels.
 - **Buttons:** black pills with white text. Text links are underlined.
 - **PhotoOrbit** (home): photos circle the headline and open into a filmstrip on
-  scroll. They are not clickable. It has a pause button.
+  scroll. They are not clickable. It has a pause button. The ring goes behind
+  and in front of a painted New York water tower and San Francisco bridge, and
+  one turn of it is one day: `lightAt` (`src/lib/orbit-light.ts`) says how much
+  dusk and night cover the day painting. All three paintings share one outline,
+  so replace them together. They are AI-generated and show no people.
 - **PhotoStrip** (`src/components/PhotoStrip.tsx`): small, slightly tilted prints
   in a slow row. Used on Who we are and the 404 page.
 - **Logo row** (`src/components/LogoMarquee.tsx`, which holds the partner list):

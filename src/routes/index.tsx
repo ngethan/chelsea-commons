@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Footer } from "../components/Footer";
 import { LogoMarquee, PARTNERS } from "../components/LogoMarquee";
 import { Navbar } from "../components/Navbar";
-import { PhotoOrbit } from "../components/PhotoOrbit";
+import { Fog, PhotoOrbit } from "../components/PhotoOrbit";
 import { buildSeoTags, homeDescription } from "../site-config";
 
 export const Route = createFileRoute("/")({
@@ -29,7 +29,7 @@ const PAST_EVENT_PHOTOS = [
 
 function App() {
 	return (
-		<div className="relative">
+		<div className="hero relative">
 			<Navbar className="absolute top-0 inset-x-0 z-10" />
 			<main>
 				<section className="relative grid place-items-center h-[var(--stable-vh,100svh)] min-h-[540px] overflow-clip">
@@ -41,7 +41,7 @@ function App() {
 						<br className="min-[700px]:hidden" />
 						company
 					</h1>
-					<span className="orbit-cue absolute bottom-4 left-4 md:bottom-8 md:left-10 text-[13px] md:text-sm leading-snug pointer-events-none">
+					<span className="orbit-cue text-black absolute bottom-4 left-4 md:bottom-8 md:left-10 text-[13px] md:text-sm leading-snug pointer-events-none">
 						New York, NY
 						<br />
 						San Francisco, CA
@@ -49,12 +49,13 @@ function App() {
 				</section>
 				<section
 					id="community"
-					className="px-4 md:px-10 py-24 md:py-40 border-t border-border"
+					className="relative isolate px-4 md:px-10 py-24 md:py-40"
 				>
+					<Fog className="painted-ground inset-y-0 -z-1" />
 					<p className="max-w-[27em] text-[clamp(2rem,4vw,5rem)] leading-[1.07] tracking-[-.03em] text-pretty">
 						A community of young, ambitious builders, operators, and founders in
 						New York and San Francisco, born out of a house in Chelsea.{" "}
-						<span className="text-neutral-500">
+						<span className="text-black/65">
 							We host dinners, mixers, and events.
 						</span>
 					</p>

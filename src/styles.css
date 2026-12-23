@@ -641,6 +641,30 @@ html[data-resizing] * {
 	visibility: var(--cue-visibility, visible);
 }
 
+/* Fog keeps the colour of the light on its way down to the white page. */
+.hero {
+	--fog-day: #bfe4fa;
+	--fog-dusk: #d8b4f3;
+	--fog-night: #8d9ef0;
+}
+.painted-ground {
+	--fog-day: linear-gradient(#bfe4fa, #e4f3ff 55%, #fff);
+	--fog-dusk: linear-gradient(#d8b4f3, #ffc6cb 55%, #fff);
+	--fog-night: linear-gradient(#8d9ef0, #cbc3fb 55%, #fff);
+}
+
+/* The name, nav and headline turn white when the painted sky gets dark. */
+.hero > header,
+.hero h1 {
+	transition: color 0.18s;
+}
+.hero[data-dark~="nav"] > header,
+.hero[data-dark~="headline"] h1 {
+	--foreground: #fff;
+	--background: #000;
+	color: #fff;
+}
+
 /* React streams a long page into a hidden container that a script reveals.
    Without scripts, show it. Sharing Tailwind's layer lets it beat [hidden]. */
 @layer base {
