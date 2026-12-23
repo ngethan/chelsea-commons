@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CityDitherPlate, loadCityImage } from "../components/CityDitherPlate";
 import { FitText } from "../components/FitText";
+import { Navbar } from "../components/Navbar";
 import { Button } from "../components/ui/button";
 import { buildSeoTags } from "../site-config";
 
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/fall2026")({
 			styles: [
 				{
 					children:
-						"html,body{background-color:#2b2b2b!important}#loading-screen{background-color:#2b2b2b!important}",
+						"html,body{background-color:#000000!important}#loading-screen{background-color:#000000!important}",
 				},
 			],
 		};
@@ -237,19 +238,22 @@ function Fall2026() {
 
 			<div
 				ref={headerRef}
-				className="fixed top-0 right-0 left-0 z-(--z-nav) px-6 pt-10 pb-10 md:px-12 md:pt-14 md:pb-14"
+				className="fixed top-0 right-0 left-0 z-(--z-nav) pb-10 md:pb-14"
 			>
-				<div className="flex flex-col md:flex-row md:items-start md:justify-between md:gap-16">
-					<h1 className="font-serif text-[clamp(2.25rem,5vw,3.75rem)] leading-[1.05] text-background">
+				<div className="[--background:black] [--foreground:white]">
+					<Navbar />
+				</div>
+				<div className="px-4 pt-4 md:px-10 md:pt-8 flex flex-col md:flex-row md:items-start md:justify-between md:gap-16">
+					<h1 className="font-medium text-[clamp(2.25rem,5vw,3.75rem)] leading-[1] tracking-[-.045em] text-background">
 						Chelsea Commons
 						<br />
-						<span className="italic">Fall 2026</span>
+						Fall 2026
 					</h1>
 
 					<div className="mt-7 shrink-0 md:mt-0">
 						<Button
 							size="xl"
-							className="link-static bg-background uppercase text-foreground hover:bg-background/90"
+							className="link-static rounded-full bg-background font-normal text-foreground hover:bg-background/75"
 							asChild
 						>
 							<Link to="/rsvp" target="_blank" rel="noopener noreferrer">
@@ -266,7 +270,7 @@ function Fall2026() {
 				style={listPad.top ? { paddingTop: listPad.top } : undefined}
 			>
 				<ul
-					className="px-6 md:px-12"
+					className="px-4 md:px-10"
 					style={listPad.bottom ? { paddingBottom: listPad.bottom } : undefined}
 				>
 					{CITIES.map((city, i) => (
@@ -293,7 +297,7 @@ function Fall2026() {
 									{String(i + 1).padStart(2, "0")}
 								</span>
 								<span
-									className={`text-4xl font-medium leading-none text-background transition-opacity duration-500 md:text-7xl ${
+									className={`text-4xl leading-none tracking-[-.04em] text-background transition-opacity duration-500 md:text-7xl ${
 										i === index ? "opacity-100" : "opacity-75"
 									}`}
 								>
@@ -312,10 +316,10 @@ function Fall2026() {
 				</ul>
 
 				<div ref={footerRef} className="overflow-hidden pb-[8svh] select-none">
-					<FitText className="font-serif text-8xl leading-none text-background opacity-90">
+					<FitText className="tracking-[-.045em] text-8xl leading-none text-background opacity-90">
 						SEE YOU
 					</FitText>
-					<FitText className="font-serif text-8xl leading-none text-background opacity-90">
+					<FitText className="tracking-[-.045em] text-8xl leading-none text-background opacity-90">
 						THERE
 					</FitText>
 				</div>

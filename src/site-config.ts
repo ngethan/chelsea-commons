@@ -9,7 +9,7 @@ export const homeDescription =
 export const siteConfig = {
 	name: "Chelsea Commons",
 	shortName: "Chelsea Commons",
-	themeColor: "#f2f1e8",
+	themeColor: "#ffffff",
 	url: SITE_URL,
 	defaultOgImagePath: "/og.png",
 	locale: "en_US",

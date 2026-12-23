@@ -1,5 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
+import { Navbar } from "../components/Navbar";
 import { buildSeoTags } from "../site-config";
 
 export const Route = createFileRoute("/build")({
@@ -143,7 +144,6 @@ function makeGrid(
 	height: number,
 	ink: string,
 	font: string,
-	serif: string,
 ): Grid {
 	const cellW = width < 640 ? 7 : 9;
 	const cellH = Math.round(cellW * 1.25);
@@ -156,7 +156,7 @@ function makeGrid(
 		cellH,
 		cols,
 		rows,
-		word: renderWord(width * 0.82, serif, cellW / 2),
+		word: renderWord(width * 0.82, font, cellW / 2),
 		sprites: renderSprites(cellW, cellH, ink, font),
 		glow: new Float32Array(cols * rows),
 		grain: Float32Array.from({ length: cols * rows }, () => Math.random()),
@@ -328,9 +328,8 @@ function LetterField() {
 		if (!ctx) return;
 
 		const styles = getComputedStyle(document.documentElement);
-		const ink = styles.getPropertyValue("--foreground").trim() || "#2b2b2b";
+		const ink = styles.getPropertyValue("--foreground").trim() || "#000";
 		const font = styles.getPropertyValue("--font-sans").trim() || "sans-serif";
-		const serif = styles.getPropertyValue("--font-serif").trim() || "serif";
 		const reduce = window.matchMedia(
 			"(prefers-reduced-motion: reduce)",
 		).matches;
@@ -374,7 +373,7 @@ function LetterField() {
 			canvas.style.width = `${width}px`;
 			canvas.style.height = `${height}px`;
 			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-			grid = makeGrid(width, height, ink, font, serif);
+			grid = makeGrid(width, height, ink, font);
 			draw(0);
 		};
 
@@ -461,43 +460,46 @@ function LetterField() {
 
 function BuildPage() {
 	return (
-		<main className="relative min-h-[100svh] bg-background text-foreground">
-			<h1 className="sr-only">Build</h1>
-			<LetterField />
-			<div className="fixed inset-x-0 bottom-0 px-6 md:px-12 pb-[max(2rem,env(safe-area-inset-bottom))] flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-				<p className="text-base leading-snug text-foreground lg:whitespace-nowrap">
-					We are first believers in the most ambitious students across the
-					world.
-				</p>
-				<nav
-					aria-label="Build"
-					className="flex items-center gap-3 text-base text-foreground"
-				>
-					<Link to="/" className="no-underline hover:text-muted-foreground">
-						Home
-					</Link>
-					<span aria-hidden="true" className="text-muted-foreground">
-						·
-					</span>
-					<a
-						href="https://www.linkedin.com/company/the-chelsea-commons/"
-						target="_blank"
-						rel="noopener noreferrer"
-						className="no-underline hover:text-muted-foreground"
+		<div className="relative min-h-[100svh] bg-background text-foreground">
+			<Navbar className="relative z-10" />
+			<main>
+				<h1 className="sr-only">Build</h1>
+				<LetterField />
+				<div className="fixed inset-x-0 bottom-0 px-4 md:px-10 pb-[max(2rem,env(safe-area-inset-bottom))] flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+					<p className="text-base leading-snug text-foreground lg:whitespace-nowrap">
+						We are first believers in the most ambitious students across the
+						world.
+					</p>
+					<nav
+						aria-label="Build"
+						className="flex items-center gap-3 text-base text-foreground"
 					>
-						LinkedIn
-					</a>
-					<span aria-hidden="true" className="text-muted-foreground">
-						·
-					</span>
-					<a
-						href="mailto:hey@chelseacommons.co"
-						className="no-underline hover:text-muted-foreground"
-					>
-						Contact
-					</a>
-				</nav>
-			</div>
-		</main>
+						<Link to="/" className="no-underline hover:text-muted-foreground">
+							Home
+						</Link>
+						<span aria-hidden="true" className="text-muted-foreground">
+							·
+						</span>
+						<a
+							href="https://www.linkedin.com/company/the-chelsea-commons/"
+							target="_blank"
+							rel="noopener noreferrer"
+							className="no-underline hover:text-muted-foreground"
+						>
+							LinkedIn
+						</a>
+						<span aria-hidden="true" className="text-muted-foreground">
+							·
+						</span>
+						<a
+							href="mailto:hey@chelseacommons.co"
+							className="no-underline hover:text-muted-foreground"
+						>
+							Contact
+						</a>
+					</nav>
+				</div>
+			</main>
+		</div>
 	);
 }

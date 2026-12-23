@@ -72,42 +72,10 @@
 }
 
 @font-face {
-	font-family: "Sohne Mono";
-	font-style: normal;
-	font-weight: 400;
-	font-display: swap;
-	src: url("/fonts/SohneMono-Buch.woff2") format("woff2");
-}
-
-@font-face {
-	font-family: "Sohne Mono";
-	font-style: italic;
-	font-weight: 400;
-	font-display: swap;
-	src: url("/fonts/SohneMono-BuchKursiv.woff2") format("woff2");
-}
-
-@font-face {
-	font-family: "Sohne Mono";
-	font-style: normal;
-	font-weight: 500;
-	font-display: swap;
-	src: url("/fonts/SohneMono-Kraftig.woff2") format("woff2");
-}
-
-@font-face {
-	font-family: "Sohne Mono";
-	font-style: normal;
-	font-weight: 600;
-	font-display: swap;
-	src: url("/fonts/SohneMono-Halbfett.woff2") format("woff2");
-}
-
-@font-face {
 	font-family: "Geist Mono";
 	font-style: normal;
 	font-weight: 100 900;
 	font-display: swap;
-	src: url("geist/dist/fonts/geist-mono/GeistMono-Variable.woff2")
+	src: url("../../node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2")
 		format("woff2");
 }

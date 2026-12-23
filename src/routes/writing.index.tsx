@@ -1,6 +1,8 @@
 import { fetchPublicPosts } from "@/lib/posts-server";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { Footer } from "../components/Footer";
+import { Navbar } from "../components/Navbar";
+import { PageTitle } from "../components/PageTitle";
 import { buildSeoTags } from "../site-config";
 
 const DESCRIPTION = "Thoughts on building, technology, and design.";
@@ -20,54 +22,41 @@ function BlogIndex() {
 	const posts = Route.useLoaderData()?.posts ?? [];
 
 	return (
-		<div className="relative z-10 min-h-svh text-muted-foreground">
-			<Link
-				to="/"
-				className="fixed top-6 left-6 z-20 inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground md:top-12 md:left-12"
-			>
-				<ArrowLeft className="h-4 w-4" />
-				Back
-			</Link>
+		<div className="min-h-svh flex flex-col">
+			<Navbar />
+			<main className="flex-1 px-4 md:px-10 pt-14 md:pt-28 pb-20 md:pb-36">
+				<PageTitle>Writing</PageTitle>
+				<p className="mt-8 md:mt-12 max-w-[30em] text-xl md:text-3xl leading-[1.2] tracking-[-.02em] text-pretty">
+					{DESCRIPTION}
+				</p>
 
-			<div className="mx-auto max-w-2xl px-6 py-12 md:py-24">
-				<div className="space-y-12">
-					<div className="space-y-2">
-						<h1 className="font-medium text-4xl text-foreground">Writing</h1>
-						<p className="text-muted-foreground">{DESCRIPTION}</p>
-					</div>
-
-					<div className="space-y-6">
-						{posts.length === 0 && (
-							<p className="py-6 text-muted-foreground">
-								Nothing published yet.
-							</p>
-						)}
-						{posts.map((post) => (
-							<Link
-								key={post.slug}
-								to="/writing/$slug"
-								params={{ slug: post.slug }}
-								className="group block no-underline"
-							>
-								<article className="space-y-2 border-foreground/20 border-b py-6 transition-all duration-300 group-hover:border-foreground/50">
-									<div className="flex flex-wrap items-baseline justify-between gap-4">
-										<h2 className="font-medium text-foreground text-xl transition-colors group-hover:text-foreground">
-											{post.name}
-										</h2>
-										<time className="flex-shrink-0 text-muted-foreground text-sm">
-											{post.date}
-										</time>
-									</div>
-
-									<p className="text-muted-foreground leading-relaxed">
-										{post.description}
-									</p>
-								</article>
-							</Link>
-						))}
-					</div>
+				<div className="mt-14 md:mt-24 border-t border-border">
+					{posts.length === 0 && (
+						<p className="py-8 text-lg text-muted-foreground">
+							Nothing published yet.
+						</p>
+					)}
+					{posts.map((post) => (
+						<Link
+							key={post.slug}
+							to="/writing/$slug"
+							params={{ slug: post.slug }}
+							className="group block no-underline"
+						>
+							<article className="grid gap-x-10 gap-y-3 border-b border-border py-8 md:grid-cols-[2fr_1fr] md:py-10">
+								<h2 className="text-3xl md:text-5xl leading-[1.05] tracking-[-.04em] text-pretty group-hover:underline decoration-1 underline-offset-[.14em]">
+									{post.name}
+								</h2>
+								<div className="text-base leading-relaxed text-muted-foreground">
+									<time>{post.date}</time>
+									<p>{post.description}</p>
+								</div>
+							</article>
+						</Link>
+					))}
 				</div>
-			</div>
+			</main>
+			<Footer />
 		</div>
 	);
 }

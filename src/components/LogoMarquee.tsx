@@ -2,79 +2,16 @@ import { ScrollVelocityRow } from "./ui/scroll-based-velocity";
 
 type Logo = { name: string; logo: string; url: string };
 
-export const MEMBER_COMPANIES: Logo[] = [
-	{
-		name: "Y Combinator",
-		logo: "/assets/brands/yc-logo.svg",
-		url: "https://ycombinator.com",
-	},
-	{
-		name: "8VC",
-		logo: "/assets/brands/8vc-logo.png",
-		url: "https://8vc.com",
-	},
-	{
-		name: "BlackRock",
-		logo: "/assets/brands/blackrock-logo.png",
-		url: "https://blackrock.com",
-	},
-	{
-		name: "JPMorgan Chase",
-		logo: "/assets/brands/jpmc-logo.png",
-		url: "https://jpmorgan.com",
-	},
-	{
-		name: "KPMG",
-		logo: "/assets/brands/kpmg-logo.webp",
-		url: "https://kpmg.com",
-	},
-	{
-		name: "Ramp",
-		logo: "/assets/brands/ramp-logo.png",
-		url: "https://ramp.com",
-	},
-	{
-		name: "Warp",
-		logo: "/assets/brands/warp-logo.png",
-		url: "https://www.joinwarp.com",
-	},
-	{
-		name: "Scale AI",
-		logo: "/assets/brands/scale-logo.webp",
-		url: "https://scale.com",
-	},
-	{
-		name: "Robinhood",
-		logo: "/assets/brands/robinhood-logo.svg",
-		url: "https://robinhood.com",
-	},
-	{
-		name: "Figma",
-		logo: "/assets/brands/figma-logo.png",
-		url: "https://figma.com",
-	},
-	{
-		name: "Nvidia",
-		logo: "/assets/brands/nvidia-logo.png",
-		url: "https://nvidia.com",
-	},
-	{
-		name: "Teamworthy Ventures",
-		logo: "/assets/brands/teamworthy-logo.png",
-		url: "https://www.teamworthy.com",
-	},
-	{
-		name: "Verition Fund Management",
-		logo: "/assets/brands/verition-logo.webp",
-		url: "https://www.verition.com",
-	},
-];
-
 export const PARTNERS: Logo[] = [
 	{
 		name: "a16z",
 		logo: "/assets/partners/a16z-logo.webp",
 		url: "https://a16z.com",
+	},
+	{
+		name: "Accel",
+		logo: "/assets/partners/accel-logo.svg",
+		url: "https://accel.com",
 	},
 	{
 		name: "Amazon",
@@ -92,6 +29,16 @@ export const PARTNERS: Logo[] = [
 		url: "https://cursor.com",
 	},
 	{
+		name: "Deel",
+		logo: "/assets/partners/deel-logo.svg",
+		url: "https://deel.com",
+	},
+	{
+		name: "Factory",
+		logo: "/assets/partners/factory-logo.svg",
+		url: "https://factory.ai",
+	},
+	{
 		name: "Harvey AI",
 		logo: "/assets/partners/harvey-logo.png",
 		url: "https://harvey.ai",
@@ -107,9 +54,9 @@ export const PARTNERS: Logo[] = [
 		url: "https://generalcatalyst.com",
 	},
 	{
-		name: "Lerer Hippeau",
-		logo: "/assets/partners/lererhippeau-logo.png",
-		url: "https://lererhippeau.com",
+		name: "Google",
+		logo: "/assets/partners/google-logo.svg",
+		url: "https://google.com",
 	},
 	{
 		name: "M13",
@@ -132,11 +79,6 @@ export const PARTNERS: Logo[] = [
 		url: "https://openai.com",
 	},
 	{
-		name: "Pareto Holdings",
-		logo: "/assets/partners/pareto-logo.png",
-		url: "https://pareto20.com",
-	},
-	{
 		name: "Ramp",
 		logo: "/assets/partners/ramp-logo.png",
 		url: "https://ramp.com",
@@ -147,14 +89,9 @@ export const PARTNERS: Logo[] = [
 		url: "https://rho.co",
 	},
 	{
-		name: "TQ Ventures",
-		logo: "/assets/partners/tqventures-logo.png",
-		url: "https://tqventures.com",
-	},
-	{
-		name: "Z Fellows",
-		logo: "/assets/partners/zfellows-logo.png",
-		url: "https://zfellows.com",
+		name: "Stripe",
+		logo: "/assets/partners/stripe-logo.svg",
+		url: "https://stripe.com",
 	},
 ];
 
@@ -176,7 +113,7 @@ export function LogoMarquee({
 			}
 		>
 			<p
-				className={`text-xs uppercase text-muted-foreground px-6 md:px-12 ${
+				className={`text-xs uppercase text-muted-foreground px-4 md:px-10 ${
 					overlay ? "mb-5" : "mb-8"
 				}`}
 			>

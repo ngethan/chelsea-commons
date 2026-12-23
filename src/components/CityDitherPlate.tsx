@@ -7,7 +7,7 @@ const ImageDithering = lazy(() =>
 	})),
 );
 
-export const DITHER_BACK = "#2b2b2b";
+export const DITHER_BACK = "#000000";
 
 const decodedImages = new Map<string, Promise<HTMLImageElement>>();
 

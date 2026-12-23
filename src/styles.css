@@ -177,37 +177,37 @@ main.admin-main a:not(.no-underline):not(.link-static):hover {
 }
 
 :root {
-	--background: #f2f1e8;
-	--foreground: #2b2b2b;
-	--card: #f7f6ee;
-	--card-foreground: #2b2b2b;
-	--popover: #f7f6ee;
-	--popover-foreground: #2b2b2b;
-	--primary: #2b2b2b;
-	--primary-foreground: #f2f1e8;
-	--secondary: #e8e6da;
-	--secondary-foreground: #2b2b2b;
-	--muted: #e8e6da;
-	--muted-foreground: #6b6a62;
+	--background: #ffffff;
+	--foreground: #000000;
+	--card: #ffffff;
+	--card-foreground: #000000;
+	--popover: #ffffff;
+	--popover-foreground: #000000;
+	--primary: #000000;
+	--primary-foreground: #ffffff;
+	--secondary: #f3f3f3;
+	--secondary-foreground: #000000;
+	--muted: #f3f3f3;
+	--muted-foreground: #555555;
 	--semi-foreground: oklch(0.45 0.008 286);
-	--accent: #e8e6da;
-	--accent-foreground: #2b2b2b;
+	--accent: #f3f3f3;
+	--accent-foreground: #000000;
 
 	--success: oklch(0.48 0.13 150);
 	--warning: oklch(0.5 0.105 70);
 
 	--destructive: oklch(0.54 0.22 27.325);
 	--destructive-foreground: oklch(1.0 0 0);
-	--border: #dcd9c9;
-	--input: #dcd9c9;
+	--border: #dedede;
+	--input: #dedede;
 
-	--input-focus: #a3a091;
-	--ring: #a3a091;
+	--input-focus: #767676;
+	--ring: #767676;
 
-	--panel: #f7f6ee;
-	--avatar: #e8e6da;
-	--hover-muted: #e8e6da;
-	--hover-accent: #dcd9c9;
+	--panel: #ffffff;
+	--avatar: #f3f3f3;
+	--hover-muted: #f3f3f3;
+	--hover-accent: #dedede;
 	--toast-surface: var(--card);
 
 	--light_primary: oklch(0.42 0.1 39.95);
@@ -219,14 +219,14 @@ main.admin-main a:not(.no-underline):not(.link-static):hover {
 	--light_destructive: oklch(0.44 0.16 27);
 	--darkest_destructive: oklch(0.9 0.05 25);
 
-	--sidebar: #f7f6ee;
-	--sidebar-foreground: #2b2b2b;
-	--sidebar-border: #dcd9c9;
-	--sidebar-accent: #e8e6da;
-	--sidebar-accent-foreground: #2b2b2b;
-	--sidebar-primary: #2b2b2b;
-	--sidebar-primary-foreground: #f2f1e8;
-	--sidebar-ring: #a3a091;
+	--sidebar: #ffffff;
+	--sidebar-foreground: #000000;
+	--sidebar-border: #dedede;
+	--sidebar-accent: #f3f3f3;
+	--sidebar-accent-foreground: #000000;
+	--sidebar-primary: #000000;
+	--sidebar-primary-foreground: #ffffff;
+	--sidebar-ring: #767676;
 	--font-sans: "Neue Montreal", -apple-system, BlinkMacSystemFont, "Segoe UI",
 		"Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans",
 		"Helvetica Neue", sans-serif;
@@ -235,7 +235,8 @@ main.admin-main a:not(.no-underline):not(.link-static):hover {
 		serif;
 
 	--font-memoir: "Memoir", "Playfair Display Variable", Georgia, serif;
-	--font-mono: "Sohne Mono", "Geist Mono", Menlo, monospace;
+	--font-mono: "Geist Mono", Menlo, monospace;
+	--prose-heading-weight: 400;
 	--radius: 0.625rem;
 	--shadow-2xs: 0px 4px 12px -2px hsl(0 0% 0% / 0.1);
 	--shadow-xs: 0px 4px 12px -2px hsl(0 0% 0% / 0.1);
@@ -257,15 +258,17 @@ main.admin-main a:not(.no-underline):not(.link-static):hover {
 	--z-modal-backdrop: 60;
 	--z-modal: 70;
 	--z-splash: 80;
-	--z-grain: 90;
 
-	--prose-muted: #6b6a62;
+	--prose-muted: #555555;
 	--prose-accent: oklch(0.52 0.13 40);
 	--prose-success: oklch(0.48 0.13 150);
 	--prose-warning: oklch(0.5 0.105 70);
 }
 
 .dark {
+	--font-display: var(--font-serif);
+	--prose-heading-weight: 600;
+
 	--background: oklch(0.22 0 0);
 	--foreground: oklch(0.9851 0 0);
 	--card: oklch(1 0 0 / 0.05);
@@ -554,19 +557,6 @@ html[data-resizing] * {
 	body {
 		@apply bg-background text-foreground;
 		position: relative;
-
-		background-size: 500px 375px;
-		background-repeat: repeat;
-	}
-	body::after {
-		content: "";
-		position: fixed;
-		inset: 0;
-		background-image: url(/grain.avif);
-		background-size: 200px;
-		opacity: 0.07;
-		pointer-events: none;
-		z-index: var(--z-grain);
 	}
 	::selection {
 		background-color: var(--foreground);
@@ -646,19 +636,6 @@ html[data-resizing] * {
 	}
 }
 
-.home {
-	--background: white;
-	--foreground: black;
-	--border: #dedede;
-	--muted-foreground: #555;
-	--font-serif: var(--font-sans);
-}
-.home footer {
-	filter: grayscale(1);
-}
-body:has(.home)::after {
-	display: none;
-}
 .orbit-cue {
 	opacity: var(--cue, 1);
 	visibility: var(--cue-visibility, visible);

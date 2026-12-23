@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CalendarDays, ExternalLink, MapPin, X } from "lucide-react";
-import { motion } from "motion/react";
 import { Dialog } from "radix-ui";
 import { type RefObject, useRef, useState } from "react";
 import { Footer } from "../components/Footer";
 import { LogoMarquee, PARTNERS } from "../components/LogoMarquee";
 import { Navbar } from "../components/Navbar";
+import { PageTitle } from "../components/PageTitle";
 import { Button } from "../components/ui/button";
 import { Sheet, SheetClose, SheetOverlay } from "../components/ui/sheet";
 import {
@@ -27,6 +27,10 @@ export const Route = createFileRoute("/events")({
 	component: Events,
 });
 
+// Sachin's blurb. Write it between the quotes and it appears under the
+// "Events" title. While it is empty, nothing shows.
+const EVENTS_BLURB: string = "";
+
 function formatLongDate(dateStr: string): string {
 	const [y, m, day] = dateStr.split("-").map(Number);
 	const d = new Date(y, m - 1, day);
@@ -45,88 +49,68 @@ function formatShortDate(dateStr: string): string {
 
 function EventTile({
 	event,
-	index,
 	onClick,
 }: {
 	event: CCEvent;
-	index: number;
 	onClick: (tile: HTMLElement) => void;
 }) {
 	return (
-		<motion.button
+		<button
 			type="button"
 			onClick={(e) => onClick(e.currentTarget)}
-			initial={{ opacity: 0, y: 20 }}
-			whileInView={{ opacity: 1, y: 0 }}
-			viewport={{ once: true, margin: "-50px" }}
-			transition={{ duration: 0.4, delay: index * 0.05 }}
-			className="text-left group cursor-pointer w-full"
+			className="group block w-full cursor-pointer text-left"
 		>
-			<div className="aspect-square bg-muted mb-4 overflow-hidden relative">
+			<div className="relative aspect-square overflow-hidden rounded-[5px] bg-muted">
 				{event.image ? (
 					<img
 						src={event.image}
-						alt={event.title}
+						alt=""
 						loading="lazy"
-						className="absolute inset-0 w-full h-full object-cover"
+						className="absolute inset-0 size-full object-cover"
 					/>
 				) : (
-					<div className="absolute inset-0 flex items-center justify-center px-6 text-center">
-						<span className="font-serif italic text-foreground/80 text-3xl md:text-4xl leading-tight">
-							{event.title}
-						</span>
+					<div className="absolute inset-0 flex items-center justify-center px-4 text-center text-xl md:text-3xl leading-tight tracking-[-.03em]">
+						{event.title}
 					</div>
 				)}
 			</div>
-			<p className="text-foreground text-sm font-medium uppercase truncate">
+			<p className="mt-3 md:mt-4 text-base md:text-xl leading-tight tracking-[-.02em] text-pretty group-hover:underline underline-offset-4 decoration-1">
 				{event.title}
 			</p>
-			<p className="text-muted-foreground text-sm italic mt-1">
-				{formatShortDate(event.date)} · {event.time} · {event.location}
+			<p className="mt-1.5 text-sm md:text-base leading-snug text-muted-foreground">
+				{formatShortDate(event.date)}, {event.time}
+				<br />
+				{event.location}
 			</p>
-		</motion.button>
+		</button>
 	);
 }
 
 function Section({
 	title,
 	events,
-	emptyText,
 	onSelect,
 }: {
 	title: string;
 	events: CCEvent[];
-	emptyText: string;
 	onSelect: (e: CCEvent, tile: HTMLElement) => void;
 }) {
-	return (
-		<section>
-			<motion.h2
-				initial={{ opacity: 0, y: 15 }}
-				whileInView={{ opacity: 1, y: 0 }}
-				viewport={{ once: true, margin: "-50px" }}
-				transition={{ duration: 0.3 }}
-				className="text-foreground text-4xl md:text-5xl font-normal mb-10 md:mb-14"
-			>
-				{title}
-			</motion.h2>
+	if (events.length === 0) return null;
 
-			{events.length === 0 ? (
-				<p className="text-muted-foreground text-base md:text-lg italic">
-					{emptyText}
-				</p>
-			) : (
-				<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
-					{events.map((event, i) => (
-						<EventTile
-							key={event.id}
-							event={event}
-							index={i}
-							onClick={(tile) => onSelect(event, tile)}
-						/>
-					))}
-				</div>
-			)}
+	return (
+		<section className="border-t border-border px-4 md:px-10 pt-10 md:pt-16 pb-20 md:pb-32">
+			<h2 className="mb-8 md:mb-12 text-4xl md:text-6xl tracking-[-.045em]">
+				{title}
+			</h2>
+			<div className="grid grid-cols-2 items-start lg:grid-cols-3 gap-x-3 md:gap-x-5 gap-y-10 md:gap-y-16">
+				{events.map((event) => (
+					<EventTile
+						key={event.id}
+						event={event}
+						onClick={(tile) => onSelect(event, tile)}
+					/>
+				))}
+			</div>
 		</section>
 	);
 }
@@ -159,12 +143,12 @@ function EventDrawer({
 					{event && (
 						<>
 							<div className="shrink-0 flex items-center justify-between px-6 py-5 border-b border-border">
-								<span className="text-muted-foreground text-sm uppercase">
+								<span className="text-muted-foreground text-base">
 									Event details
 								</span>
 								<SheetClose
 									aria-label="Close"
-									className="p-2 rounded-lg hover:bg-foreground/10 transition-colors text-muted-foreground hover:text-foreground"
+									className="p-2 rounded-full hover:bg-foreground/10 transition-colors text-muted-foreground hover:text-foreground"
 								>
 									<X className="w-5 h-5" />
 								</SheetClose>
@@ -197,11 +181,11 @@ function EventDrawer({
 
 								<div className="p-6 flex flex-col gap-6">
 									<div>
-										<Dialog.Title className="text-foreground text-3xl font-serif italic leading-tight">
+										<Dialog.Title className="text-foreground text-3xl md:text-4xl leading-[1.05] tracking-[-.035em] text-pretty">
 											{event.title}
 										</Dialog.Title>
 										{event.hosts && event.hosts.length > 0 && (
-											<p className="text-muted-foreground text-sm italic mt-2">
+											<p className="text-muted-foreground text-base mt-3">
 												Hosted by {event.hosts.map((h) => h.name).join(", ")}
 											</p>
 										)}
@@ -237,7 +221,7 @@ function EventDrawer({
 
 									{event.description && (
 										<div>
-											<p className="text-muted-foreground text-xs uppercase mb-3">
+											<p className="text-muted-foreground text-base mb-2">
 												About
 											</p>
 											<p className="text-foreground/80 text-base leading-relaxed whitespace-pre-line">
@@ -251,7 +235,7 @@ function EventDrawer({
 											{event.rsvpUrl ? (
 												<Button
 													size="xl"
-													className="w-full bg-foreground text-background hover:bg-foreground/90 text-sm md:text-base uppercase"
+													className="w-full rounded-full bg-foreground text-background hover:bg-foreground/75 text-base font-normal"
 													asChild
 												>
 													<a
@@ -263,7 +247,7 @@ function EventDrawer({
 													</a>
 												</Button>
 											) : (
-												<p className="text-muted-foreground text-sm italic text-center">
+												<p className="text-muted-foreground text-base text-center">
 													By invitation only
 												</p>
 											)}
@@ -299,38 +283,19 @@ function Events() {
 	};
 
 	return (
-		<div className="min-h-svh relative z-10">
+		<div className="relative">
 			<Navbar />
-			<main className="px-6 md:px-12 pt-12 md:pt-16 pb-24">
-				<div className="flex items-end justify-between gap-6 mb-10 md:mb-14">
-					<div className="max-w-3xl">
-						<h1 className="text-foreground text-4xl md:text-6xl font-serif italic mb-5 leading-tight">
-							Events & Mixers
-						</h1>
-						<p className="text-muted-foreground text-base md:text-lg leading-relaxed">
-							Chelsea Commons is hosting curated dinners, mixers, and gatherings
-							all summer in NYC for builders, operators, and founders.
+			<main>
+				<div className="px-4 md:px-10 pt-14 md:pt-28 pb-12 md:pb-20">
+					<PageTitle>Events</PageTitle>
+					{EVENTS_BLURB && (
+						<p className="mt-8 md:mt-12 max-w-[30em] text-xl md:text-3xl leading-[1.2] tracking-[-.02em] text-pretty">
+							{EVENTS_BLURB}
 						</p>
-					</div>
+					)}
 				</div>
-
-				<div className="border-t border-border mb-10 md:mb-14" />
-
-				<Section
-					title="Upcoming Events"
-					events={upcoming}
-					emptyText="No upcoming events right now. Check back soon."
-					onSelect={select}
-				/>
-
-				<div className="border-t border-border my-10 md:my-14" />
-
-				<Section
-					title="Past Events"
-					events={past}
-					emptyText="No past events yet."
-					onSelect={select}
-				/>
+				<Section title="Upcoming events" events={upcoming} onSelect={select} />
+				<Section title="Past events" events={past} onSelect={select} />
 			</main>
 
 			<LogoMarquee label="Thank you to our partners" logos={PARTNERS} fade />

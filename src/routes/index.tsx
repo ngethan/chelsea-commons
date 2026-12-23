@@ -1,177 +1,36 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import { useState } from "react";
 import { Footer } from "../components/Footer";
-import {
-	LogoMarquee,
-	MEMBER_COMPANIES,
-	PARTNERS,
-} from "../components/LogoMarquee";
+import { LogoMarquee, PARTNERS } from "../components/LogoMarquee";
+import { Navbar } from "../components/Navbar";
 import { PhotoOrbit } from "../components/PhotoOrbit";
-
-import {
-	Accordion,
-	AccordionContent,
-	AccordionItem,
-	AccordionTrigger,
-} from "../components/ui/accordion";
 import { buildSeoTags, homeDescription } from "../site-config";
 
 export const Route = createFileRoute("/")({
-	head: () => {
-		const seo = buildSeoTags({
+	head: () => ({
+		...buildSeoTags({
 			title: "Chelsea Commons",
 			description: homeDescription,
 			path: "/",
-		});
-		return {
-			...seo,
-			meta: [...seo.meta, { name: "theme-color", content: "#ffffff" }],
-			styles: [
-				{
-					children:
-						"html,body{background-color:white!important}#loading-screen{display:none}",
-				},
-			],
-		};
-	},
+		}),
+		styles: [{ children: "#loading-screen{display:none}" }],
+	}),
 	component: App,
 });
 
-const FAQS = [
-	{
-		question: "What is Chelsea Commons?",
-		answer: `${homeDescription} It started as twelve people living together in Chelsea, and it's growing into a network that hosts dinners, mixers, and events.`,
-	},
-	{
-		question: "Who is it for?",
-		answer:
-			"People early in their careers who are building something: founders, engineers, operators, investors, and the generally ambitious. If you want to be around people who make things happen, you'll fit in.",
-	},
-	{
-		question: "How do I get involved?",
-		answer:
-			"Come to an event. We host mixers, dinners, and gatherings throughout the summer. Sign up on our events page.",
-	},
-	{
-		question: "How do summer cohorts work?",
-		answer:
-			"Each summer a new cohort of residents lives together. Batches change year to year, and the community keeps growing as they cycle through.",
-	},
-	{
-		question: "Can I join a future cohort?",
-		answer:
-			"Yes. We select a new batch of residents ahead of each summer. Reach out at hey@chelseacommons.co or follow us to hear when applications open.",
-	},
-	{
-		question: "Is this a hacker house?",
-		answer:
-			"Not in the intense, mandatory-events way. There's no forced building or networking, just ambitious people who genuinely want to spend time together and leverage each other's strengths to build something special.",
-	},
-	{
-		question: "Where are you based?",
-		answer:
-			"New York and San Francisco. We started in Chelsea and are opening a house in San Francisco.",
-	},
-	{
-		question: "Are there organized events?",
-		answer:
-			"Yes: mixers, speaker dinners, and smaller gatherings throughout the summer. Check the events page for what's coming up.",
-	},
-	{
-		question: "What does it cost?",
-		answer:
-			"Events are mostly free, just sign up. Residents in each summer cohort pay rent for their room, and we work with partners and sponsors to bring that cost down.",
-	},
-	{
-		question: "What do members do during the day?",
-		answer:
-			"Most are at their jobs, internships, or startups during the day. Evenings and weekends are for the community: exploring the city, hosting events, and building together.",
-	},
-];
-
-function FAQSection() {
-	const [openItem, setOpenItem] = useState<string | undefined>(undefined);
-
-	const half = Math.ceil(FAQS.length / 2);
-	const leftFaqs = FAQS.slice(0, half);
-	const rightFaqs = FAQS.slice(half);
-
-	return (
-		<section className="relative px-6 md:px-12 py-16 border-t border-border">
-			<h2 className="tracking-[-.045em] text-4xl md:text-6xl text-foreground mb-10">
-				Common questions
-			</h2>
-			<div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 items-start">
-				<div>
-					<Accordion
-						type="single"
-						collapsible
-						value={openItem}
-						onValueChange={setOpenItem}
-						className="w-full"
-					>
-						{leftFaqs.map((faq, index) => (
-							<AccordionItem key={faq.question} value={`item-${index}`}>
-								<AccordionTrigger className="font-normal">
-									{faq.question}
-								</AccordionTrigger>
-								<AccordionContent>{faq.answer}</AccordionContent>
-							</AccordionItem>
-						))}
-					</Accordion>
-				</div>
-				<div>
-					<Accordion
-						type="single"
-						collapsible
-						value={openItem}
-						onValueChange={setOpenItem}
-						className="w-full"
-					>
-						{rightFaqs.map((faq, index) => (
-							<AccordionItem key={faq.question} value={`item-${index + half}`}>
-								<AccordionTrigger className="font-normal">
-									{faq.question}
-								</AccordionTrigger>
-								<AccordionContent>{faq.answer}</AccordionContent>
-							</AccordionItem>
-						))}
-					</Accordion>
-				</div>
-			</div>
-		</section>
-	);
-}
+const PAST_EVENT_PHOTOS = [
+	[14, "Making pasta"],
+	[10, "Boat party"],
+	[28, "Stripe dinner"],
+	[27, "Pizza and board games at Harvey"],
+	[32, "Builders Cup"],
+	[13, "Sidewalk dinner"],
+] as const;
 
 function App() {
 	return (
-		<div className="home relative bg-white text-black">
-			<header className="absolute top-0 inset-x-0 flex items-center justify-between px-4 md:px-10 py-5 md:py-7 z-10">
-				<Link
-					to="/"
-					className="whitespace-nowrap text-[clamp(15px,4.65vw,20px)] md:text-[26px] leading-none tracking-[-.04em] text-black"
-				>
-					Chelsea Commons
-				</Link>
-				<nav className="flex gap-2.5 max-[355px]:gap-1.5 max-[355px]:text-[13px] md:gap-8 items-center text-sm md:text-base tracking-tight">
-					<Link className="hover:underline underline-offset-4" to="/about">
-						About
-					</Link>
-					<Link className="hover:underline underline-offset-4" to="/events">
-						Events
-					</Link>
-					<Link
-						className="inline-flex items-center gap-1 rounded-full bg-black text-white px-3 max-[355px]:px-2 py-2 md:px-5 md:py-2.5 hover:bg-neutral-700"
-						to="/rsvp"
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						RSVP{" "}
-						<ArrowUpRight className="hidden min-[380px]:block size-4 md:size-5" />
-					</Link>
-				</nav>
-			</header>
+		<div className="relative">
+			<Navbar className="absolute top-0 inset-x-0 z-10" />
 			<main>
 				<section className="relative grid place-items-center h-[var(--stable-vh,100svh)] min-h-[540px] overflow-clip">
 					<PhotoOrbit />
@@ -190,7 +49,7 @@ function App() {
 				</section>
 				<section
 					id="community"
-					className="px-6 md:px-12 py-24 md:py-40 border-t border-border"
+					className="px-4 md:px-10 py-24 md:py-40 border-t border-border"
 				>
 					<p className="max-w-[27em] text-[clamp(2rem,4vw,5rem)] leading-[1.07] tracking-[-.03em] text-pretty">
 						A community of young, ambitious builders, operators, and founders in
@@ -213,7 +72,7 @@ function App() {
 					</p>
 				</section>
 				<LogoMarquee label="In partnership with" logos={PARTNERS} />
-				<section className="bg-black text-white py-14 md:py-24 px-6 md:px-12">
+				<section className="bg-black text-white py-14 md:py-24 px-4 md:px-10">
 					<Link to="/events" className="group no-underline block">
 						<div className="flex items-center justify-between mb-10">
 							<h2 className="text-4xl md:text-6xl tracking-[-.045em]">
@@ -223,19 +82,16 @@ function App() {
 								See all <ArrowUpRight size={18} />
 							</span>
 						</div>
-						<div className="grid md:grid-cols-2 gap-3">
-							<img
-								loading="lazy"
-								src="/orbit/14.webp"
-								alt="Making pasta"
-								className="w-full aspect-[3/2] object-cover"
-							/>
-							<img
-								loading="lazy"
-								src="/orbit/10.webp"
-								alt="Boat party"
-								className="w-full"
-							/>
+						<div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3">
+							{PAST_EVENT_PHOTOS.map(([id, label]) => (
+								<img
+									key={id}
+									loading="lazy"
+									src={`/orbit/${id}.webp`}
+									alt={label}
+									className="w-full aspect-[3/2] rounded-[5px] object-cover"
+								/>
+							))}
 						</div>
 					</Link>
 					<p className="mt-8 text-lg">
@@ -248,10 +104,8 @@ function App() {
 						</a>
 					</p>
 				</section>
-				<LogoMarquee label="Our members work at" logos={MEMBER_COMPANIES} />
-				<FAQSection />
 			</main>
-			<Footer location="New York and San Francisco" />
+			<Footer />
 		</div>
 	);
 }

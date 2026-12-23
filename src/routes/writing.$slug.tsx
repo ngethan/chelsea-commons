@@ -1,6 +1,9 @@
 import { PostPage } from "@/components/blog/post-page";
 import { fetchPost } from "@/lib/posts-server";
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import { Footer } from "../components/Footer";
+import { Navbar } from "../components/Navbar";
+import { PageTitle } from "../components/PageTitle";
 import { buildSeoTags } from "../site-config";
 
 export const Route = createFileRoute("/writing/$slug")({
@@ -27,16 +30,20 @@ export const Route = createFileRoute("/writing/$slug")({
 
 function NotFound() {
 	return (
-		<div className="relative z-10 min-h-svh text-muted-foreground">
-			<div className="mx-auto max-w-2xl px-6 py-12 text-center md:py-24">
-				<h1 className="mb-4 text-2xl">Post not found</h1>
-				<Link
-					to="/writing"
-					className="text-muted-foreground hover:text-foreground"
-				>
-					← Back to writing
-				</Link>
-			</div>
+		<div className="min-h-svh flex flex-col">
+			<Navbar />
+			<main className="flex-1 px-4 md:px-10 pt-14 md:pt-28 pb-20 md:pb-36">
+				<PageTitle>Post not found</PageTitle>
+				<p className="mt-8 text-lg">
+					<Link
+						to="/writing"
+						className="link-static underline underline-offset-4"
+					>
+						Back to writing
+					</Link>
+				</p>
+			</main>
+			<Footer />
 		</div>
 	);
 }

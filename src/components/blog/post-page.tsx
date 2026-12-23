@@ -1,10 +1,13 @@
+import { Footer } from "@/components/Footer";
+import { Navbar } from "@/components/Navbar";
+import { PageTitle } from "@/components/PageTitle";
 import { PostBody, headingsOf } from "@/components/blog/post-body";
 import { TableOfContents } from "@/components/blog/table-of-contents";
 import { CustomToast } from "@/components/custom-toast";
 import type { PublicPost } from "@/lib/posts-server";
 import { siteConfig } from "@/site-config";
 import { Link } from "@tanstack/react-router";
-import { Link2, Undo2 } from "lucide-react";
+import { Link2 } from "lucide-react";
 import { useMemo } from "react";
 import { Toaster, toast } from "sonner";
 
@@ -17,7 +20,7 @@ export function PostPage({ post }: { post: PublicPost }) {
 	};
 
 	const draftBar = post.isDraft ? (
-		<div className="sticky top-0 z-50 bg-foreground px-6 py-1.5 text-center font-mono text-[11px] text-background uppercase tracking-[0.14em]">
+		<div className="sticky top-0 z-50 bg-foreground px-6 py-1.5 text-center text-background text-sm">
 			Draft, visible only to you
 		</div>
 	) : null;
@@ -26,12 +29,12 @@ export function PostPage({ post }: { post: PublicPost }) {
 		return (
 			<main className="relative z-10 min-h-svh bg-background">
 				{draftBar}
-				<div className="mx-auto max-w-[46rem] px-6 py-16 md:px-8 md:py-24">
+				<div className="mx-auto max-w-[46rem] px-4 py-16 md:px-8 md:py-24">
 					<header className="mb-12">
-						<h1 className="font-serif text-4xl text-foreground leading-[1.1] md:text-5xl">
+						<PageTitle className="text-5xl leading-none md:text-7xl">
 							{post.name}
-						</h1>
-						<p className="mt-4 font-mono text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
+						</PageTitle>
+						<p className="mt-6 text-muted-foreground">
 							{post.subtitle ? `${post.subtitle} · ${post.date}` : post.date}
 						</p>
 					</header>
@@ -43,32 +46,23 @@ export function PostPage({ post }: { post: PublicPost }) {
 	}
 
 	return (
-		<div className="relative z-10 min-h-svh text-muted-foreground">
+		<div className="min-h-svh">
 			{draftBar}
-			<TableOfContents headings={headings} />
-
-			<Link
-				to="/writing"
-				className="fixed top-6 left-6 z-20 inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground md:top-36 md:left-24"
-			>
-				<Undo2 className="h-4 w-4" />
-				Writing
-			</Link>
-
-			<div className="mx-auto max-w-2xl px-6 py-12 md:py-24">
-				<article className="space-y-8">
-					<header className="space-y-4 border-foreground/20 border-b pb-6">
-						<h1 className="font-medium text-3xl text-foreground leading-tight md:text-4xl">
+			<Navbar />
+			<main className="px-4 pt-14 pb-20 md:px-10 md:pt-28 md:pb-36">
+				<article>
+					<header>
+						<PageTitle className="max-w-[12em] text-[clamp(3rem,7.5vw,7.5rem)] leading-[.96]">
 							{post.name}
-						</h1>
-						<div className="flex items-center justify-between gap-4">
-							<time className="text-muted-foreground text-sm">{post.date}</time>
+						</PageTitle>
+						<div className="mt-12 flex items-center justify-between gap-4 border-border border-t pt-5 md:mt-20">
+							<time className="text-muted-foreground">{post.date}</time>
 							<div className="flex items-center gap-1">
 								<a
 									href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post.name)}&url=${encodeURIComponent(`${siteConfig.url}/writing/${post.slug}`)}`}
 									target="_blank"
 									rel="noopener noreferrer"
-									className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
+									className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
 								>
 									<span className="sr-only">Share on Twitter</span>
 									<svg
@@ -84,7 +78,7 @@ export function PostPage({ post }: { post: PublicPost }) {
 									href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`${siteConfig.url}/writing/${post.slug}`)}`}
 									target="_blank"
 									rel="noopener noreferrer"
-									className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
+									className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
 								>
 									<span className="sr-only">Share on LinkedIn</span>
 									<svg
@@ -99,7 +93,7 @@ export function PostPage({ post }: { post: PublicPost }) {
 								<button
 									type="button"
 									onClick={copyLink}
-									className="cursor-pointer rounded-md p-2 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
+									className="cursor-pointer rounded-full p-2 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
 									title="Copy link"
 								>
 									<Link2 className="h-4 w-4" />
@@ -108,19 +102,23 @@ export function PostPage({ post }: { post: PublicPost }) {
 						</div>
 					</header>
 
-					<PostBody doc={post.doc} />
-
-					<footer className="mt-12 flex flex-col items-start justify-between gap-4 border-foreground/20 border-t pt-8 sm:flex-row sm:items-center">
-						<Link
-							to="/writing"
-							className="inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
-						>
-							<Undo2 className="h-4 w-4" />
-							Back to writing
-						</Link>
-					</footer>
+					<div className="mt-10 grid gap-10 md:mt-16 md:grid-cols-[1fr_2fr]">
+						<TableOfContents headings={headings} />
+						<div className="max-w-[42rem] md:col-start-2">
+							<PostBody doc={post.doc} />
+							<p className="mt-16 text-lg">
+								<Link
+									to="/writing"
+									className="link-static underline underline-offset-4"
+								>
+									Back to writing
+								</Link>
+							</p>
+						</div>
+					</div>
 				</article>
-			</div>
+			</main>
+			<Footer />
 			<Toaster position="bottom-center" />
 		</div>
 	);
