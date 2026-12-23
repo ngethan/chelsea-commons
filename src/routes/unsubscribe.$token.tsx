@@ -5,6 +5,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { Footer } from "../components/Footer";
 import { Navbar } from "../components/Navbar";
+import { PageTitle } from "../components/PageTitle";
 import { Button } from "../components/ui/button";
 import { buildSeoTags } from "../site-config";
 
@@ -64,28 +65,25 @@ function Unsubscribe() {
 				];
 
 	return (
-		<div className="min-h-screen flex flex-col">
+		<div className="min-h-svh flex flex-col">
 			<Navbar />
-			<main className="flex-1">
-				<article className="mx-auto max-w-2xl px-6 py-12 md:py-24">
-					<h1 className="text-2xl font-medium text-foreground">{title}</h1>
-					<p className="mt-3 text-foreground leading-relaxed">{line}</p>
-					{valid && !done && (
-						<form
-							method="post"
-							action={`/unsubscribe/${token}`}
-							className="mt-8"
+			<main className="flex-1 px-4 md:px-10 pt-14 md:pt-28 pb-20 md:pb-36">
+				<PageTitle className="max-w-[9em]">{title}</PageTitle>
+				<p className="mt-8 md:mt-12 max-w-[30em] text-xl md:text-3xl leading-[1.2] tracking-[-.02em] text-pretty">
+					{line}
+				</p>
+				{valid && !done && (
+					<form method="post" action={`/unsubscribe/${token}`} className="mt-8">
+						<input type="hidden" name="from" value="page" />
+						<Button
+							type="submit"
+							size="xl"
+							className="rounded-full bg-foreground text-background hover:bg-foreground/75 font-normal"
 						>
-							<input type="hidden" name="from" value="page" />
-							<Button
-								type="submit"
-								className="bg-foreground text-background hover:bg-foreground/90 uppercase"
-							>
-								Unsubscribe
-							</Button>
-						</form>
-					)}
-				</article>
+							Unsubscribe
+						</Button>
+					</form>
+				)}
 			</main>
 			<Footer />
 		</div>

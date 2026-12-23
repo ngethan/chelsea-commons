@@ -23,15 +23,13 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute("/sign-in")({
 	validateSearch: searchSchema,
-	head: () => ({
-		...buildSeoTags({
+	head: () =>
+		buildSeoTags({
 			title: "Sign in | Chelsea Commons",
 			description: "Sign in.",
 			path: "/sign-in",
 			robots: "noindex, nofollow",
 		}),
-		styles: [{ children: "body::after{display:none}" }],
-	}),
 	component: SignIn,
 });
 

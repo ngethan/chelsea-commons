@@ -21,8 +21,8 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
 	if (headings.length === 0) return null;
 
 	return (
-		<nav className="hidden md:block fixed left-24 top-48 w-48 max-h-[60vh] overflow-y-auto z-20">
-			<ul className="space-y-2 text-sm">
+		<nav className="hidden md:block sticky top-10 self-start max-h-[80vh] max-w-60 overflow-y-auto">
+			<ul className="space-y-2">
 				{headings.map((heading) => (
 					<li key={heading.id}>
 						<a

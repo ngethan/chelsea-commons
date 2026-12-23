@@ -16,19 +16,13 @@ export const Route = createFileRoute("/admin")({
 		}
 		return { user, sidebarOpen: readSidebarOpen() };
 	},
-	head: () => ({
-		...buildSeoTags({
+	head: () =>
+		buildSeoTags({
 			title: "Admin | Chelsea Commons",
 			description: "Admin.",
 			path: "/admin",
 			robots: "noindex, nofollow",
 		}),
-		styles: [
-			{
-				children: "body::after{display:none}",
-			},
-		],
-	}),
 	component: AdminLayout,
 });
 
