@@ -16,9 +16,13 @@ type Painting = {
 	drive: readonly [number, number];
 	cab: number;
 	atlas: readonly [number, number];
+	// Places the sky so its glow sits behind the bridge.
+	sky: string;
 	newYork: readonly Patch[];
 	sanFrancisco: readonly Patch[];
 	dinner: Patch;
+	// The water tower that carries the name.
+	tower: Patch;
 };
 
 const WIDE: Painting = {
@@ -29,36 +33,38 @@ const WIDE: Painting = {
 	deck: { crest: 1130, y: 575, sag: 13, reach: 950 },
 	drive: [650, 2130],
 	cab: 42,
-	atlas: [960, 554],
+	atlas: [960, 798],
+	sky: "w-full -top-[80.5%]",
 	newYork: [
-		[120, 400, 60, 148, 804, 0],
-		[208, 648, 52, 60, 842, 352],
-		[212, 904, 52, 100, 416, 352],
-		[272, 412, 56, 164, 746, 0],
-		[276, 896, 52, 172, 692, 0],
-		[356, 528, 48, 132, 204, 352],
-		[420, 728, 48, 144, 866, 0],
-		[468, 796, 44, 68, 738, 352],
-		[576, 696, 48, 108, 254, 352],
-		[604, 572, 48, 40, 146, 494],
-		[624, 844, 48, 104, 304, 352],
-		[1340, 1172, 52, 140, 0, 352],
-		[1636, 1172, 40, 60, 896, 352],
-		[1888, 1300, 60, 36, 196, 494],
+		[120, 400, 60, 148, 402, 352],
+		[208, 648, 52, 60, 426, 698],
+		[212, 904, 52, 100, 0, 698],
+		[272, 412, 56, 164, 344, 352],
+		[276, 896, 52, 172, 290, 352],
+		[356, 528, 48, 132, 718, 352],
+		[420, 728, 48, 144, 464, 352],
+		[468, 796, 44, 68, 322, 698],
+		[576, 696, 48, 108, 768, 352],
+		[604, 572, 48, 40, 668, 698],
+		[624, 844, 48, 104, 818, 352],
+		[1340, 1172, 52, 140, 514, 352],
+		[1636, 1172, 40, 60, 480, 698],
+		[1888, 1300, 60, 36, 718, 698],
 	],
 	sanFrancisco: [
-		[2132, 704, 44, 76, 692, 352],
-		[2272, 616, 56, 100, 470, 352],
-		[2336, 620, 40, 44, 62, 494],
-		[2412, 756, 60, 60, 0, 494],
-		[2428, 588, 60, 104, 354, 352],
-		[2464, 396, 108, 96, 528, 352],
-		[2532, 592, 40, 44, 104, 494],
-		[2568, 956, 148, 136, 54, 352],
-		[2584, 808, 52, 92, 638, 352],
-		[2600, 456, 56, 64, 784, 352],
+		[2132, 704, 44, 76, 276, 698],
+		[2272, 616, 56, 100, 54, 698],
+		[2336, 620, 40, 44, 584, 698],
+		[2412, 756, 60, 60, 522, 698],
+		[2428, 588, 60, 104, 868, 352],
+		[2464, 396, 108, 96, 112, 698],
+		[2532, 592, 40, 44, 626, 698],
+		[2568, 956, 148, 136, 568, 352],
+		[2584, 808, 52, 92, 222, 698],
+		[2600, 456, 56, 64, 368, 698],
 	],
 	dinner: [610, 890, 690, 350, 0, 0],
+	tower: [1664, 684, 288, 344, 0, 352],
 };
 
 const TALL: Painting = {
@@ -69,34 +75,36 @@ const TALL: Painting = {
 	deck: { crest: 750, y: 259, sag: 12, reach: 978 },
 	drive: [170, 1600],
 	cab: 54,
-	atlas: [960, 646],
+	atlas: [960, 986],
+	sky: "w-[214%] -top-[130%]",
 	newYork: [
-		[116, 448, 60, 212, 672, 0],
-		[200, 784, 56, 60, 700, 432],
-		[204, 1100, 52, 176, 842, 0],
-		[268, 500, 52, 196, 788, 0],
-		[268, 1092, 52, 204, 734, 0],
-		[348, 640, 48, 156, 50, 432],
-		[408, 888, 48, 164, 896, 0],
-		[456, 888, 48, 160, 0, 432],
-		[560, 844, 52, 128, 296, 432],
-		[608, 1028, 48, 92, 392, 432],
-		[660, 972, 40, 64, 596, 432],
-		[772, 1064, 40, 96, 350, 432],
-		[1316, 1428, 52, 152, 100, 432],
-		[1536, 1480, 52, 92, 442, 432],
+		[116, 448, 60, 212, 354, 432],
+		[200, 784, 56, 60, 404, 858],
+		[204, 1100, 52, 176, 524, 432],
+		[268, 500, 52, 196, 470, 432],
+		[268, 1092, 52, 204, 416, 432],
+		[348, 640, 48, 156, 678, 432],
+		[408, 888, 48, 164, 578, 432],
+		[456, 888, 48, 160, 628, 432],
+		[560, 844, 52, 128, 0, 858],
+		[608, 1028, 48, 92, 96, 858],
+		[660, 972, 40, 64, 300, 858],
+		[772, 1064, 40, 96, 54, 858],
+		[1316, 1428, 52, 152, 728, 432],
+		[1536, 1480, 52, 92, 146, 858],
 	],
 	sanFrancisco: [
-		[1312, 452, 36, 52, 922, 432],
-		[1328, 576, 36, 52, 50, 594],
-		[1464, 616, 60, 56, 758, 432],
-		[1480, 480, 60, 64, 638, 432],
-		[1516, 236, 100, 56, 820, 432],
-		[1588, 476, 40, 52, 88, 594],
-		[1616, 832, 140, 144, 154, 432],
-		[1632, 676, 48, 88, 496, 432],
+		[1312, 452, 36, 52, 626, 858],
+		[1328, 576, 36, 52, 714, 858],
+		[1464, 616, 60, 56, 462, 858],
+		[1480, 480, 60, 64, 342, 858],
+		[1516, 236, 100, 56, 524, 858],
+		[1588, 476, 40, 52, 752, 858],
+		[1616, 832, 140, 144, 782, 432],
+		[1632, 676, 48, 88, 200, 858],
 	],
 	dinner: [600, 1110, 670, 430, 0, 0],
+	tower: [916, 356, 352, 424, 0, 432],
 };
 
 // Seconds on the scene's clock, which starts once the painting is half in view.
@@ -106,7 +114,7 @@ const RETURN_START = 34;
 const LOOP = 64;
 const PARKED = 7;
 
-// Lights come on in New York, then dinner, then San Francisco as the cab arrives.
+// Lights come on in New York, then dinner, the name, and San Francisco as the cab arrives.
 function lightsOnAt({ newYork, sanFrancisco }: Painting) {
 	return [
 		...newYork.map((_, i) => 0.5 + ((i * 5) % newYork.length) * 0.17),
@@ -117,6 +125,7 @@ function lightsOnAt({ newYork, sanFrancisco }: Painting) {
 				((i * 3) % sanFrancisco.length) * 0.32,
 		),
 		3.2,
+		5,
 	];
 }
 
@@ -206,7 +215,7 @@ function Scene({
 			).entries()) {
 				const waiting = dark && !still && seconds < onAt[i];
 				const off =
-					waiting || (!still && i < onAt.length - 1 && steppedOut(i, seconds));
+					waiting || (!still && i < onAt.length - 2 && steppedOut(i, seconds));
 				if (!(patch instanceof HTMLElement)) continue;
 				// Go dark at once, before the painting is seen, and light up slowly.
 				patch.style.transitionDuration = waiting ? "0s" : "";
@@ -283,6 +292,7 @@ function Scene({
 			)}
 			style={{ aspectRatio: `${width} / ${height}` }}
 		>
+			<div className={cn("footer-sky", painting.sky)} />
 			<div ref={bridge} className="absolute inset-0">
 				<svg
 					ref={cab}
@@ -322,7 +332,7 @@ function Scene({
 				<img
 					{...src("front")}
 					sizes="(min-width: 700px) 100vw, 116vw"
-					alt="A painting of New York brownstones running into San Francisco's hills, with a long table set for dinner on a rooftop and the Golden Gate Bridge joining the two in the fog"
+					alt="A painting of New York brownstones running into San Francisco's hills, with a rooftop water tower lettered Chelsea Commons, a long table set for dinner and the Golden Gate Bridge joining the two in the fog"
 					width={width}
 					height={height}
 					loading="lazy"
@@ -335,6 +345,7 @@ function Scene({
 							...painting.newYork,
 							...painting.sanFrancisco,
 							painting.dinner,
+							painting.tower,
 						].map(([x, y, w, h, atlasX, atlasY]) => (
 							<div
 								key={`${x}-${y}`}
@@ -362,16 +373,9 @@ const linkClass = "py-1 underline-offset-4 hover:underline";
 export function TwoCoastsFooter() {
 	const [paused, setPaused] = useState(false);
 	return (
-		<footer className="relative overflow-clip bg-white text-black">
-			<div className="flex flex-col gap-8 px-6 pt-24 pb-10 min-[700px]:flex-row min-[700px]:items-start min-[700px]:justify-between md:px-12 min-[700px]:pt-32 min-[700px]:pb-6">
-				<div className="shrink-0">
-					<p className="text-[26px] leading-none tracking-[-.04em]">
-						Chelsea Commons
-					</p>
-					<p className="mt-3 text-base text-neutral-600">
-						New York and San Francisco
-					</p>
-				</div>
+		<footer className="relative overflow-clip bg-white text-white">
+			<div className="relative z-10 flex flex-col gap-8 px-6 pt-[calc(105vw-116px)] pb-[28vw] min-[700px]:flex-row min-[700px]:items-start min-[700px]:justify-between md:px-12 min-[700px]:pt-[calc(39.1vw-86px)] min-[700px]:pb-[62px]">
+				<p className="shrink-0 text-base">New York and San Francisco</p>
 				<nav
 					aria-label="Footer"
 					className="-my-1 grid grid-cols-[auto_1fr] gap-x-8 gap-y-1 text-base min-[700px]:flex min-[700px]:gap-5 lg:gap-8"
@@ -409,7 +413,7 @@ export function TwoCoastsFooter() {
 				type="button"
 				aria-label={paused ? "Play footer scene" : "Pause footer scene"}
 				onClick={() => setPaused(!paused)}
-				className="absolute right-5 bottom-5 rounded-full bg-white p-3 opacity-0 pointer-events-none motion-reduce:hidden focus-visible:opacity-100 focus-visible:pointer-events-auto"
+				className="absolute right-5 bottom-5 rounded-full bg-white p-3 text-black opacity-0 pointer-events-none motion-reduce:hidden focus-visible:opacity-100 focus-visible:pointer-events-auto"
 			>
 				{paused ? (
 					<Play size={14} fill="currentColor" />
