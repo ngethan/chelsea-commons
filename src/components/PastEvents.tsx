@@ -40,7 +40,7 @@ function Row({
 	return (
 		<li
 			data-row={id}
-			className="flex h-[4.75rem] items-center border-border border-b md:h-28"
+			className="flex h-[5.5rem] items-center border-border border-b md:h-28"
 		>
 			<span className="hidden w-32 shrink-0 text-muted-foreground text-sm tabular-nums md:block">
 				{date}
@@ -110,7 +110,7 @@ export function PastEvents() {
 						Past events
 					</h2>
 					<p className="mt-4 text-lg text-muted-foreground tracking-[-0.02em]">
-						Dinners, mixers, and gatherings across the city.
+						Dinners, mixers, and gatherings in New York and San Francisco.
 					</p>
 				</div>
 				<Link

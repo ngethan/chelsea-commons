@@ -45,7 +45,9 @@ export function Footer({ plain = false }: { plain?: boolean } = {}) {
 						>
 							hey@chelseacommons.co
 						</a>
-						<p>Chelsea, New York, NY</p>
+						<p>
+							{plain ? "New York and San Francisco" : "Chelsea, New York, NY"}
+						</p>
 					</div>
 					<div className="flex items-center gap-6 text-sm text-muted-foreground">
 						<Link

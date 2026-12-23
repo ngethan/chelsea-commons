@@ -11,12 +11,12 @@ export function Navbar({
 
 	const clear = landing === "clear";
 	const bar = clear
-		? "bg-linear-to-b from-background to-transparent"
+		? "bg-transparent"
 		: transparent
 			? "bg-background/60 backdrop-blur-md"
 			: "bg-background";
 	const barMd = clear
-		? ""
+		? "md:bg-transparent"
 		: transparent
 			? "md:bg-background/60 md:backdrop-blur-md"
 			: "md:bg-background";
@@ -39,18 +39,22 @@ export function Navbar({
 			<nav
 				className={`w-full relative z-(--z-nav) ${
 					isOpen ? `bg-transparent ${barMd}` : bar
+				} ${
+					landing
+						? `transition-colors duration-300 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:bg-linear-to-b before:from-black/60 before:to-transparent before:transition-opacity before:duration-300 ${clear ? "" : "before:opacity-0"}`
+						: ""
 				}`}
 			>
 				<div
 					className={`flex items-center justify-between ${
-						landing ? "h-16 px-4 md:px-6" : "px-6 md:px-12 py-6"
+						landing ? "h-16 px-5 md:px-12" : "px-6 md:px-12 py-6"
 					}`}
 				>
 					<Link
 						to="/"
 						aria-hidden={isOpen}
 						tabIndex={isOpen ? -1 : undefined}
-						className={`text-foreground font-medium text-xl font-serif transition-opacity duration-200 ${
+						className={`text-foreground font-medium text-xl font-serif ${landing ? "tracking-[-0.035em] md:text-2xl" : ""} transition-opacity duration-200 ${
 							isOpen
 								? "opacity-0 pointer-events-none md:opacity-100 md:pointer-events-auto"
 								: ""

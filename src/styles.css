@@ -355,6 +355,16 @@ main.admin-main a:not(.no-underline):not(.link-static):hover {
 body:has(.landing)::after {
 	display: none;
 }
+/* The page streams in hidden and an inline script reveals it. With scripts off,
+   show it anyway. In the theme layer because preflight's !important wins from
+   there on. */
+@layer theme {
+	@media (scripting: none) {
+		div[hidden][id^="S:"]:has(.landing) {
+			display: block !important;
+		}
+	}
+}
 
 @theme inline {
 	--color-background: var(--background);

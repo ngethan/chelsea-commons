@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Turns the photos listed in src/data/crowd.ts into the black and white files
-// the landing page loads. sharp drops all metadata, GPS included, on export.
+// Gives the photos listed in src/data/crowd.ts one film grade and exports the
+// files the landing page loads. sharp drops all metadata, GPS included, on export.
 import { mkdir, readdir, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -21,42 +21,62 @@ const sharp = createRequire(
 	path.join(ROOT, "node_modules/.pnpm/node_modules/"),
 )("sharp");
 
-/** Where every photo's average brightness should land, so they read as one set. */
-const TARGET = 0.4;
+/** How far each photo's own cast is pulled back to neutral, from 0 to 1. */
+const BALANCE = 0.62;
+/** Where every photo's average brightness should land. */
+const BRIGHTNESS = 0.42;
+const SATURATION = 0.86;
+/** Film never reaches full black or full white. */
+const BLACK = 0.035;
+const WHITE = 0.975;
+/** Cool shadows and warm highlights, the same in every photo. */
+const SHADOW = [-0.012, 0.002, 0.016];
+const HIGHLIGHT = [0.014, 0.004, -0.018];
 
-async function blackAndWhite(file) {
-	const flat = await sharp(file)
+const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
+
+async function grade(file) {
+	const { data, info } = await sharp(file)
 		.rotate()
-		.grayscale()
-		.normalise({ lower: 1, upper: 99 })
-		.png()
-		.toBuffer();
-	const { channels } = await sharp(flat).stats();
-	const mean = channels[0].mean / 255;
-	const gamma = Math.min(
-		1.25,
-		Math.max(0.6, Math.log(TARGET) / Math.log(mean)),
-	);
-	const curve = Array.from({ length: 256 }, (_, i) => {
-		const lifted = (i / 255) ** gamma;
-		const s = lifted * lifted * (3 - 2 * lifted);
-		return Math.round(255 * (lifted * 0.55 + s * 0.45));
-	});
-	const { data, info } = await sharp(flat)
-		.toColourspace("b-w")
+		.toColourspace("srgb")
+		.removeAlpha()
 		.raw()
 		.toBuffer({ resolveWithObject: true });
-	for (let i = 0; i < data.length; i++) data[i] = curve[data[i]];
-	return sharp(data, {
-		raw: { width: info.width, height: info.height, channels: info.channels },
-	});
+
+	const { channels } = await sharp(data, { raw: info }).stats();
+	const means = channels.map((c) => c.mean / 255);
+	const grey = (means[0] + means[1] + means[2]) / 3;
+	const gains = means.map((m) => clamp((grey / m) ** BALANCE, 0.6, 1.9));
+	const gamma = clamp(Math.log(BRIGHTNESS) / Math.log(grey), 0.62, 1.2);
+
+	for (let i = 0; i < data.length; i += 3) {
+		const rgb = [0, 1, 2].map(
+			(c) => Math.min(1, (data[i + c] / 255) * gains[c]) ** gamma,
+		);
+		const luma = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2];
+		for (let c = 0; c < 3; c++) {
+			let v = luma + (rgb[c] - luma) * SATURATION;
+			v += SHADOW[c] * (1 - luma) + HIGHLIGHT[c] * luma;
+			v = clamp(v, 0, 1);
+			v = v * 0.7 + v * v * (3 - 2 * v) * 0.3;
+			data[i + c] = Math.round(255 * (BLACK + v * (WHITE - BLACK)));
+		}
+	}
+	return {
+		image: sharp(data, { raw: info }),
+		aspect: info.width / info.height,
+	};
 }
 
 await mkdir(OUT, { recursive: true });
 const written = new Set();
 
 for (const photo of [...CROWD, FINALE]) {
-	const image = await blackAndWhite(path.join(ROOT, photo.from));
+	const { image, aspect } = await grade(path.join(ROOT, photo.from));
+	if (Math.abs(aspect - photo.aspect) > 0.02)
+		console.warn(
+			`${photo.name}: set aspect to ${aspect.toFixed(2)} in src/data/crowd.ts`,
+		);
 	const widths = photo === FINALE ? [...WIDTHS, FINALE_WIDTH] : WIDTHS;
 	for (const width of widths) {
 		const file = path.basename(crowdSrc(photo, width));

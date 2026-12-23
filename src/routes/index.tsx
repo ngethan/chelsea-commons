@@ -1,6 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { CrowdHero } from "../components/CrowdHero";
 import { Footer } from "../components/Footer";
 import {
 	LogoMarquee,
@@ -9,6 +8,7 @@ import {
 } from "../components/LogoMarquee";
 import { Navbar } from "../components/Navbar";
 import { PastEvents } from "../components/PastEvents";
+import { ScatterHero } from "../components/ScatterHero";
 import {
 	Accordion,
 	AccordionContent,
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/")({
 		const seo = buildSeoTags({
 			title: "Chelsea Commons",
 			description:
-				"A community of young, ambitious builders, operators, and founders in New York.",
+				"A community of young, ambitious builders, operators, and founders in New York and San Francisco.",
 			path: "/",
 		});
 		return {
@@ -48,10 +48,7 @@ export const Route = createFileRoute("/")({
 			styles: [
 				{
 					children:
-						"html,body{background-color:#000!important}#loading-screen{display:none!important}" +
-						// The page streams in hidden and an inline script reveals it. With
-						// scripts off, show it anyway.
-						'@media (scripting:none){div[hidden][id^="S:"]{display:block!important}}',
+						"html,body{background-color:#fff!important}#loading-screen{display:none!important}",
 				},
 			],
 		};
@@ -63,7 +60,7 @@ const FAQS = [
 	{
 		question: "What is Chelsea Commons?",
 		answer:
-			"A community of young, ambitious builders, operators, and founders in New York. It started as twelve people living together in Chelsea, and it's growing into a network that hosts dinners, mixers, and events across the city.",
+			"A community of young, ambitious builders, operators, and founders in New York and San Francisco. It started as twelve people living together in Chelsea, and it's growing into a network that hosts dinners, mixers, and events across both cities.",
 	},
 	{
 		question: "Who is it for?",
@@ -78,7 +75,7 @@ const FAQS = [
 	{
 		question: "How does the house work?",
 		answer:
-			"Each summer we bring together a new cohort of residents to live in the house in Chelsea. Batches change year to year, and the community keeps growing as they cycle through.",
+			"Each summer we bring together a new cohort of residents to live in the house in Chelsea. Batches change year to year, and the community keeps growing as they cycle through. A San Francisco house is opening.",
 	},
 	{
 		question: "Can I join a future cohort?",
@@ -93,7 +90,7 @@ const FAQS = [
 	{
 		question: "Where are you based?",
 		answer:
-			"Chelsea, Manhattan. The community grew out of a house in the neighborhood, and most of our events happen nearby.",
+			"New York and San Francisco. The community grew out of a house in Chelsea, Manhattan, and most of our New York events happen nearby. A San Francisco house is opening.",
 	},
 	{
 		question: "Are there organized events?",
@@ -165,8 +162,9 @@ function FAQSection() {
 function App() {
 	const heroRef = useRef<HTMLDivElement>(null);
 	const [overHero, setOverHero] = useState(true);
+	const [open, setOpen] = useState(false);
+	const overPhoto = overHero && open;
 
-	// The nav is white on black over the hero and black on white after it.
 	useEffect(() => {
 		const hero = heroRef.current;
 		if (!hero) return;
@@ -182,18 +180,23 @@ function App() {
 		<div className="landing relative z-10 bg-background font-sans text-foreground">
 			<div
 				className={
-					overHero
+					overPhoto
 						? "landing landing-black contents text-foreground"
 						: "contents"
 				}
 			>
-				<Navbar landing={overHero ? "clear" : "solid"} />
+				<Navbar landing={overPhoto ? "clear" : "solid"} />
 			</div>
 
 			<main>
 				<div ref={heroRef}>
-					<CrowdHero />
+					<ScatterHero onOpen={setOpen} />
 				</div>
+				<p className="max-w-[26ch] text-balance px-5 py-24 text-[clamp(2rem,4.6vw,4.75rem)] leading-[1.05] tracking-[-0.045em] md:px-12 md:py-44">
+					A community of young, ambitious builders, operators, and founders in
+					New York and San Francisco, born out of a house in Chelsea. We host
+					dinners, mixers, and events across both cities.
+				</p>
 				<LogoMarquee landing label="In partnership with" logos={PARTNERS} />
 				<PastEvents />
 				<LogoMarquee
