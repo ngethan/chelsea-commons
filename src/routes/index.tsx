@@ -113,7 +113,9 @@ function FAQSection() {
 					>
 						{leftFaqs.map((faq, index) => (
 							<AccordionItem key={faq.question} value={`item-${index}`}>
-								<AccordionTrigger>{faq.question}</AccordionTrigger>
+								<AccordionTrigger className="font-normal">
+									{faq.question}
+								</AccordionTrigger>
 								<AccordionContent>{faq.answer}</AccordionContent>
 							</AccordionItem>
 						))}
@@ -129,7 +131,9 @@ function FAQSection() {
 					>
 						{rightFaqs.map((faq, index) => (
 							<AccordionItem key={faq.question} value={`item-${index + half}`}>
-								<AccordionTrigger>{faq.question}</AccordionTrigger>
+								<AccordionTrigger className="font-normal">
+									{faq.question}
+								</AccordionTrigger>
 								<AccordionContent>{faq.answer}</AccordionContent>
 							</AccordionItem>
 						))}
@@ -143,10 +147,10 @@ function FAQSection() {
 function App() {
 	return (
 		<div className="home relative bg-white text-black">
-			<header className="absolute top-0 inset-x-0 flex items-center justify-between px-4 md:px-10 py-5 md:py-7 z-10 font-medium">
+			<header className="absolute top-0 inset-x-0 flex items-center justify-between px-4 md:px-10 py-5 md:py-7 z-10">
 				<Link
 					to="/"
-					className="whitespace-nowrap text-[clamp(15px,4.65vw,20px)] md:text-[26px] font-bold leading-none tracking-[-.04em] text-black"
+					className="whitespace-nowrap text-[clamp(15px,4.65vw,20px)] md:text-[26px] leading-none tracking-[-.04em] text-black"
 				>
 					Chelsea Commons
 				</Link>
