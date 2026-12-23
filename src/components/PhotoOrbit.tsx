@@ -26,8 +26,6 @@ const photos = [
 ] as const;
 const count = photos.length;
 const step = (2 * Math.PI) / count;
-// Render above display size so the near prints stay crisp under perspective.
-const oversample = 1.5;
 
 export function PhotoOrbit() {
 	const scene = useRef<HTMLDivElement>(null);
@@ -49,6 +47,7 @@ export function PhotoOrbit() {
 		const root = scene.current;
 		redraw.current = requestDraw;
 		const cards = Array.from(root.querySelectorAll("button"));
+		const images = root.querySelectorAll("img");
 		const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 		let width = 0;
 		let height = 0;
@@ -66,6 +65,9 @@ export function PhotoOrbit() {
 		let scroll = 0;
 		let front = -1;
 		let radius = 0;
+		let stripStep = 0;
+		let flat = 0;
+		const prints: { center: number; width: number; ringScale: number }[] = [];
 		let x = 0;
 		let y = 0;
 		let targetX = 0;
@@ -76,6 +78,7 @@ export function PhotoOrbit() {
 		let dragged = false;
 		function draw(now: number) {
 			frame = 0;
+			if (!height) return;
 			const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
 			last = now;
 			const still = reduced.matches;
@@ -107,7 +110,7 @@ export function PhotoOrbit() {
 			if (!frozen || scroll !== goal) requestDraw();
 			// Straighten the front arc into a contact strip as the headline leaves.
 			const t = Math.min(1, scroll / 0.56);
-			const flat = t * t * (3 - 2 * t);
+			flat = t * t * (3 - 2 * t);
 			root.parentElement?.style.setProperty(
 				"--cue",
 				String(Math.max(0, 1 - scroll * 6)),
@@ -146,20 +149,25 @@ export function PhotoOrbit() {
 				const dy =
 					depth * rise +
 					height * (0.008 * jitter - 0.017 * side + y * 0.03 * depth);
-				// Only unwrap the front half. The back fades in place, clear of the headline.
-				const stripX = (Math.asin(side) / step) * width * (phone ? 0.49 : 0.17);
+				// Keep each print's offset in the strip and wrap behind the ring.
+				const print = prints[i];
+				const stripX =
+					print.center -
+					prints[0].center +
+					(Math.atan2(side, depth) / step - i) * stripStep;
 				const mix = flat * Math.max(0, 1 - 2 * far);
 				const px = dx * (1 - mix) + stripX * mix;
 				const py = dy * (1 - mix) + height * 0.31 * mix;
-				const hidden = Math.abs(px) > width * 0.72 || flat * far >= 1 / 6;
+				const hidden =
+					Math.abs(px) > width / 2 + print.width || flat * far >= 1 / 6;
 				if (card.hidden !== hidden) card.hidden = hidden;
 				if (hidden) continue;
 				const tabIndex = Math.abs(px) < width * 0.49 ? 0 : -1;
 				if (card.tabIndex !== tabIndex) card.tabIndex = tabIndex;
 				const scale =
 					(1 - 0.18 * intro) *
-					((1 - flat) * (1 - 0.39 * side ** 2) + flat * 1.35);
-				card.style.transform = `translate(-50%,-50%) translate3d(${px * distance}px,${py * distance}px,${z * 1000}px) rotateY(${(side * 16 + x * 12) * (1 - flat)}deg) rotateX(${(y * -10 - depth * 8) * (1 - flat)}deg) rotateZ(${(jitter * 3.5 + side * 2 + intro * jitter * 7) * (1 - flat)}deg) scale(${scale / oversample})`;
+					((1 - flat) * (1 - 0.39 * side ** 2) * print.ringScale + flat);
+				card.style.transform = `translate(-50%,-50%) translate3d(${px * distance}px,${py * distance}px,${z * 1000}px) rotateY(${(side * 16 + x * 12) * (1 - flat)}deg) rotateX(${(y * -10 - depth * 8) * (1 - flat)}deg) rotateZ(${(jitter * 3.5 + side * 2 + intro * jitter * 7) * (1 - flat)}deg) scale(${scale})`;
 				card.style.opacity = String(
 					(1 - far * 0.4) *
 						Math.min(1, elapsed * 6) *
@@ -168,7 +176,7 @@ export function PhotoOrbit() {
 
 				card.style.filter =
 					far > 0
-						? `blur(${(far ** 2 * 2.4).toFixed(2)}px) saturate(${(1 - far * 0.25).toFixed(2)})`
+						? `blur(${((far ** 2 * 1.6) / print.ringScale).toFixed(2)}px) saturate(${(1 - far * 0.25).toFixed(2)})`
 						: "none";
 			}
 		}
@@ -180,12 +188,28 @@ export function PhotoOrbit() {
 			height = root.clientHeight;
 			phone = width < 700 || height > width * 1.1;
 			radius = width * (phone ? 1.23 : 0.44);
+			const size = phone
+				? Math.min(width * 0.35, height * 0.163)
+				: Math.min(width * 0.112, height * 0.195);
+			// Lay out at full strip resolution, then scale down into the ring.
+			const stripHeight = Math.min(
+				width * (phone ? 0.55 : 0.19),
+				height * 0.3,
+				320,
+			);
+			let left = 0;
 			for (const [i, card] of cards.entries()) {
-				const size = phone
-					? Math.min(width * 0.35, height * 0.163)
-					: Math.min(width * 0.112, height * 0.195);
-				card.style.width = `${oversample * size * (photos[i][2] ? 1 : 0.64)}px`;
+				const img = images[i];
+				const w = stripHeight * (img.naturalWidth / img.naturalHeight || 1);
+				card.style.width = `${w}px`;
+				prints[i] = {
+					center: left + w / 2,
+					width: w,
+					ringScale: (size * (photos[i][2] ? 1 : 0.64)) / w,
+				};
+				left += w + (phone ? 12 : 18);
 			}
+			stripStep = left / count;
 			requestDraw();
 		}
 		function over(e: PointerEvent) {
@@ -216,8 +240,9 @@ export function PhotoOrbit() {
 			if (!dragged && Math.abs(e.clientX - press.clientX) < 5) return;
 			dragged = true;
 			root.setPointerCapture(e.pointerId);
+			const dragRadius = radius * (1 - flat) + (stripStep / step) * flat;
 			const delta =
-				((e.clientX - previous) / radius) *
+				((e.clientX - previous) / dragRadius) *
 				(press.clientY < root.getBoundingClientRect().top + height / 2
 					? -1
 					: 1);
@@ -252,6 +277,7 @@ export function PhotoOrbit() {
 		observer.observe(root);
 		const sizing = new ResizeObserver(resize);
 		sizing.observe(root);
+		root.addEventListener("load", resize, true);
 		root.addEventListener("pointerover", over);
 		root.addEventListener("pointerleave", leave);
 		root.addEventListener("pointerdown", down);
@@ -265,6 +291,7 @@ export function PhotoOrbit() {
 			redraw.current = null;
 			observer.disconnect();
 			sizing.disconnect();
+			root.removeEventListener("load", resize, true);
 			cancelAnimationFrame(frame);
 			root.removeEventListener("pointerover", over);
 			root.removeEventListener("pointerleave", leave);
