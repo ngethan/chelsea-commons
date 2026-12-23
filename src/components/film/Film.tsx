@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { PARTNERS } from "../LogoMarquee";
 import { direct } from "./director";
 import "./film.css";
+import { PARTNERS } from "./partners";
 import { PHOTOS, type Photo, photoUrl } from "./photos";
 import { RING } from "./score";
 
@@ -166,7 +166,7 @@ export function Film() {
 							<Words>
 								A community of young, ambitious builders, operators, and
 								founders in New York and San Francisco, born out of a house in
-								Chelsea. We host dinners, mixers, and events across both cities.
+								Chelsea. We host dinners, mixers, and events.
 							</Words>
 						</p>
 						<p>
@@ -260,12 +260,6 @@ export function Film() {
 					</span>
 				</p>
 				<div className="credits">
-					<p>
-						Chelsea Commons is coming to six cities this fall.{" "}
-						<Link to="/fall2026" className="link-static line-link">
-							More info
-						</Link>
-					</p>
 					<p>Chelsea, New York, NY and San Francisco, CA</p>
 					<ul>
 						<li>
