@@ -661,14 +661,13 @@ body:has(.home)::after {
 	visibility: var(--cue-visibility, visible);
 }
 
-/* The painted sky fades out at its top. Plain color waits behind it so the links stay readable without the image. */
+/* Flat blue waits behind the painted sky so the links stay readable without it. */
 .footer-sky {
 	position: absolute;
 	left: 50%;
 	translate: -50%;
-	aspect-ratio: 1646 / 1188;
-	background: url(/footer/sky.webp) 0 0 / 100% 100%,
-		linear-gradient(transparent 26%, #3057b0 38%, #7a59b8 58%, #ff8a75 82%);
+	aspect-ratio: 1800 / 1299;
+	background: linear-gradient(transparent 42%, #1b3a86 42%);
 }
 /* Fog lit by the painted dusk. The texture tiles, so one tile of travel loops. */
 .footer-fog {

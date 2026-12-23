@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "../lib/utils";
+import { wetPaint } from "./wet-paint";
 
 // Positions are pixels in each painting. An unlit patch is
 // [x, y, width, height, atlas x, atlas y] and covers one lit window.
@@ -113,6 +114,9 @@ const DRIVE_TIME = 12;
 const RETURN_START = 34;
 const LOOP = 64;
 const PARKED = 7;
+// How far the sky's paint runs per scene height scrolled, and per second after.
+const SKY_PUSH = 1.6;
+const SKY_DRIFT = 0.02;
 
 // Lights come on in New York, then dinner, the name, and San Francisco as the cab arrives.
 function lightsOnAt({ newYork, sanFrancisco }: Painting) {
@@ -147,6 +151,8 @@ function Scene({
 	const scene = useRef<HTMLDivElement>(null);
 	const front = useRef<HTMLDivElement>(null);
 	const bridge = useRef<HTMLDivElement>(null);
+	const sky = useRef<HTMLImageElement>(null);
+	const wetSky = useRef<HTMLCanvasElement>(null);
 	const cab = useRef<SVGSVGElement>(null);
 	const unlit = useRef<HTMLDivElement>(null);
 	const [near, setNear] = useState(false);
@@ -180,6 +186,8 @@ function Scene({
 		let last = 0;
 		let seconds = 0;
 		let rise = 0;
+		let paint: ReturnType<typeof wetPaint> = null;
+		let flowed = 0;
 
 		function draw(now: number) {
 			frame = 0;
@@ -222,6 +230,17 @@ function Scene({
 				patch.style.opacity = off ? "1" : "0";
 			}
 
+			// Scrolling pushes the sky's paint along its strokes; it glides to rest, then barely drifts.
+			const travel = (innerHeight - box.top) / box.height;
+			const push = travel * SKY_PUSH + seconds * SKY_DRIFT;
+			if (!frozen.current) flowed += (push - flowed) * (1 - Math.exp(-3 * dt));
+			if (wetSky.current && sky.current) {
+				const wet = paint && !still;
+				wetSky.current.style.opacity = wet ? "1" : "0";
+				sky.current.style.opacity = wet ? "0" : "1";
+				if (wet) paint?.(flowed);
+			}
+
 			if (cab.current) {
 				const clock = still ? PARKED : seconds % LOOP;
 				const homeward = clock >= RETURN_START;
@@ -255,18 +274,37 @@ function Scene({
 					},
 					() => {},
 				);
+				const flow = new Image();
+				flow.src = "/footer/sky-flow.webp";
+				Promise.all([flow.decode(), sky.current?.decode()]).then(
+					() => {
+						if (redraw.current !== request || !wetSky.current || !sky.current)
+							return;
+						paint = wetPaint(wetSky.current, sky.current, flow);
+						wetSky.current.addEventListener("webglcontextlost", () => {
+							paint = null;
+							request();
+						});
+						request();
+					},
+					() => {},
+				);
 			},
-			{ rootMargin: "200% 0px" },
+			{ rootMargin: "400% 0px" },
 		);
 		arriving.observe(root);
-		const watching = new IntersectionObserver(([entry]) => {
-			visible = entry.isIntersecting;
-			last = 0;
-			cancelAnimationFrame(frame);
-			frame = 0;
-			root.style.setProperty("--fog", "paused");
-			request();
-		});
+		// The sky reaches above the scene, so start before the rooftops arrive.
+		const watching = new IntersectionObserver(
+			([entry]) => {
+				visible = entry.isIntersecting;
+				last = 0;
+				cancelAnimationFrame(frame);
+				frame = 0;
+				root.style.setProperty("--fog", "paused");
+				request();
+			},
+			{ rootMargin: "0px 0px 140% 0px" },
+		);
 		watching.observe(root);
 		const sizing = new ResizeObserver(request);
 		sizing.observe(root);
@@ -292,7 +330,19 @@ function Scene({
 			)}
 			style={{ aspectRatio: `${width} / ${height}` }}
 		>
-			<div className={cn("footer-sky", painting.sky)} />
+			<div className={cn("footer-sky", painting.sky)}>
+				<img
+					ref={sky}
+					src="/footer/sky.webp"
+					alt=""
+					width={1800}
+					height={1299}
+					loading="lazy"
+					decoding="async"
+					className="absolute inset-0 size-full max-w-none"
+				/>
+				<canvas ref={wetSky} className="absolute inset-0 size-full opacity-0" />
+			</div>
 			<div ref={bridge} className="absolute inset-0">
 				<svg
 					ref={cab}
@@ -328,7 +378,7 @@ function Scene({
 				/>
 			</div>
 			<div className="footer-fog footer-fog-far" />
-			<div ref={front} className="absolute inset-0">
+			<div ref={front} className="absolute inset-y-0 -inset-x-px">
 				<img
 					{...src("front")}
 					sizes="(min-width: 700px) 100vw, 116vw"
