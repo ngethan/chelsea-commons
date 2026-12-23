@@ -193,6 +193,8 @@ function play(
 	let frame = 0;
 	let last = 0;
 	let elapsed = 0;
+	// Run the same fixed steps faster on entry so the prints land in the same places.
+	let playbackRate = 4.25;
 	let visible = false;
 	let z = 1;
 	let quietTime = 0;
@@ -219,7 +221,7 @@ function play(
 	}
 	function tick(now: number) {
 		frame = 0;
-		elapsed += last ? Math.min(now - last, 50) : 0;
+		elapsed += last ? Math.min(now - last, 50) * playbackRate : 0;
 		last = now;
 		const step = 1000 / 120;
 		while (elapsed >= step) {
@@ -294,6 +296,7 @@ function play(
 				const body = cards[i];
 				const { x, y } = point(press);
 				press = undefined;
+				playbackRate = 1;
 				img.style.zIndex = String(++z);
 				body.collisionFilter.mask = 1;
 				quietTime = 0;
