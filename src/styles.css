@@ -636,6 +636,20 @@ html[data-resizing] * {
 	}
 }
 
+.orbit-light {
+	background: radial-gradient(ellipse 42% 6% at 50% 91%, #0002, transparent),
+		radial-gradient(ellipse 64% 40% at 53% 58%, #fffa, #fff0 95%),
+		linear-gradient(174deg, #fff3, #fff0 35%, #fff5 70%, #fff0 100%);
+}
+
+.orbit-light::after {
+	content: "";
+	position: absolute;
+	inset: 68% 0 0;
+	background: linear-gradient(transparent, white 98%);
+	opacity: calc(1 - var(--cue, 1));
+}
+
 .orbit-cue {
 	opacity: var(--cue, 1);
 	visibility: var(--cue-visibility, visible);

@@ -47,10 +47,7 @@ function App() {
 						San Francisco, CA
 					</span>
 				</section>
-				<section
-					id="community"
-					className="px-4 md:px-10 py-24 md:py-40 border-t border-border"
-				>
+				<section id="community" className="px-4 md:px-10 py-24 md:py-40">
 					<p className="max-w-[27em] text-[clamp(2rem,4vw,5rem)] leading-[1.07] tracking-[-.03em] text-pretty">
 						A community of young, ambitious builders, operators, and founders in
 						New York and San Francisco, born out of a house in Chelsea.{" "}

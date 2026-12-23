@@ -2,27 +2,27 @@ import { Pause, Play } from "lucide-react";
 import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { createOrbit } from "./orbit-gl";
 
-// WebP id, description, can lead the foreground, accent drawn from the print
+// WebP id, description, can lead the foreground, light color for the print
 const photos = [
-	[10, "Boat party", true, "#2a95c0"],
-	[15, "Friends on the rooftop", false, "#b68685"],
-	[14, "Making pasta", true, "#c0732a"],
-	[1, "Poker night", false, "#467360"],
-	[34, "By the Statue of Liberty", true, "#437783"],
-	[5, "Friends at dinner", false, "#c0702a"],
-	[11, "Dinner by the wine shelves", true, "#c0652a"],
-	[16, "Rooftop mixer", false, "#90718c"],
-	[7, "Talking across the table", false, "#c08d2a"],
-	[27, "Pizza and board games at Harvey", true, "#965550"],
-	[26, "Dinner with M13", false, "#507e92"],
-	[32, "Builders Cup", true, "#c0a02a"],
-	[2, "Dinner by candlelight", false, "#c0682a"],
-	[9, "Dinner with Cory Levy", false, "#c0882a"],
-	[13, "Sidewalk dinner", true, "#2a80c0"],
-	[19, "Builders Cup team", false, "#92703c"],
-	[33, "Rooftop social", false, "#bb7877"],
-	[28, "Stripe dinner", true, "#c0682a"],
-	[29, "Dinner with Lerer Hippeau", false, "#995d72"],
+	[10, "Boat party", true, "#488aff"],
+	[15, "Friends on the rooftop", false, "#ff728e"],
+	[14, "Making pasta", true, "#ff6942"],
+	[1, "Poker night", false, "#16cf9a"],
+	[34, "By the Statue of Liberty", true, "#23c8e6"],
+	[5, "Friends at dinner", false, "#fe5669"],
+	[11, "Dinner by the wine shelves", true, "#ff7440"],
+	[16, "Rooftop mixer", false, "#ab7bff"],
+	[7, "Talking across the table", false, "#ff8846"],
+	[27, "Pizza and board games at Harvey", true, "#ff5570"],
+	[26, "Dinner with M13", false, "#3da3fb"],
+	[32, "Builders Cup", true, "#ffad13"],
+	[2, "Dinner by candlelight", false, "#ff633b"],
+	[9, "Dinner with Cory Levy", false, "#fe748b"],
+	[13, "Sidewalk dinner", true, "#348aff"],
+	[19, "Builders Cup team", false, "#9585ff"],
+	[33, "Rooftop social", false, "#ff6195"],
+	[28, "Stripe dinner", true, "#ff7637"],
+	[29, "Dinner with Lerer Hippeau", false, "#46e5c1"],
 ] as const;
 const count = photos.length;
 const step = (2 * Math.PI) / count;
@@ -47,6 +47,7 @@ export function PhotoOrbit() {
 	const scene = useRef<HTMLDivElement>(null);
 	const [paused, setPaused] = useState(false);
 	const wash = useRef<HTMLDivElement>(null);
+	const bounce = useRef<HTMLDivElement>(null);
 	const freeze = useRef(false);
 	const redraw = useRef<() => void>(null);
 	useEffect(() => {
@@ -151,15 +152,22 @@ export function PhotoOrbit() {
 				scroll >= 1 / 6 ? "hidden" : "visible",
 			);
 			// Arrive along the same arc as the idle drift, easing out to its speed.
-			const intro = Math.max(0, 1 - elapsed / 1.95) ** 3 * (1 - flat);
-			const rotation = phase + flat * 0.28 - 0.79 * intro;
+			const intro = still
+				? 0
+				: Math.exp(-4.8 * elapsed) * (1 + 4.8 * elapsed) * (1 - flat);
+			const rotation = phase + flat * 0.28 - 1.12 * intro;
 			const nearest = ((Math.round(-rotation / step) % count) + count) % count;
 			if (nearest !== front) {
 				front = nearest;
 				if (wash.current) wash.current.style.backgroundColor = photos[front][3];
+				if (bounce.current)
+					bounce.current.style.backgroundColor =
+						photos[(front + count - 1) % count][3];
 			}
 			// The rim banks into the throw a beat behind the hand.
-			const bank = renderer ? swing * (1 - flat) : 0;
+			const bank = renderer
+				? (swing + 2.4 * intro * (1 - intro)) * (1 - flat)
+				: 0;
 			const rise = height * (0.28 - 0.007 * bank ** 2);
 			renderer?.clear();
 			if (renderer)
@@ -201,7 +209,7 @@ export function PhotoOrbit() {
 				if (hidden) continue;
 				const { w, h, ringScale, cropX, cropY } = prints[i];
 				const growth = (1 - flat) * (1 - 0.39 * side ** 2) * ringScale + flat;
-				const scale = (1 - 0.83 * intro) * growth;
+				const scale = (1 - 0.44 * intro) * growth;
 				// Crop only as the prints grow, so the visible edges glide together.
 				const crop = flat / growth;
 				if (renderer) {
@@ -211,8 +219,8 @@ export function PhotoOrbit() {
 					const yaw =
 						(turn * 0.43 +
 							x * 0.46 +
-							Math.sign(turn) * tip ** 10 * (0.58 + Math.abs(swing) * 2) +
-							swing * 0.54) *
+							Math.sign(turn) * tip ** 10 * (0.58 + Math.abs(bank) * 2) +
+							bank * 0.54) *
 						ring;
 					const pitch =
 						(y * -0.4 - depth * 0.12 + 0.16 * jitter + swing * 0.25 * side) *
@@ -221,9 +229,9 @@ export function PhotoOrbit() {
 						(jitter * 0.095 +
 							side * 0.055 -
 							intro * 0.33 +
-							swing * depth * 0.31) *
+							bank * depth * 0.31) *
 						ring;
-					const bend = (0.14 * jitter + 0.24 * side + 0.39 * swing) * ring;
+					const bend = (0.14 * jitter + 0.24 * side + 0.39 * bank) * ring;
 					renderer.draw(i, {
 						x: px,
 						y: py,
@@ -236,8 +244,8 @@ export function PhotoOrbit() {
 						roll,
 						bend,
 						opacity:
-							(1 - far * 0.22) * (1 - intro) * Math.max(0, 1 - flat * far * 6),
-						blur: far * far * 1.35,
+							(1 - far * 0.09) * (1 - intro) * Math.max(0, 1 - flat * far * 6),
+						blur: far * far * 1.18,
 					});
 					continue;
 				}
@@ -394,8 +402,16 @@ export function PhotoOrbit() {
 			</button>
 			<div
 				ref={wash}
-				className="pointer-events-none absolute inset-0 opacity-[0.07] [mask-image:radial-gradient(ellipse_50%_30%_at_50%_82%,black,transparent)] motion-safe:transition-colors duration-[1600ms]"
-			/>
+				className="absolute inset-0 motion-safe:transition-colors duration-[950ms]"
+				style={{ backgroundColor: photos[0][3] }}
+			>
+				<div
+					ref={bounce}
+					style={{ backgroundColor: photos[count - 1][3] }}
+					className="absolute inset-0 [mask-image:radial-gradient(ellipse_100%_80%_at_90%_100%,black,transparent)] motion-safe:transition-colors duration-[1150ms]"
+				/>
+				<div className="orbit-light absolute inset-0" />
+			</div>
 			<div
 				ref={scene}
 				className="absolute inset-0 cursor-grab active:cursor-grabbing touch-pan-y touch-pinch-zoom select-none perspective-[1000px] isolate"

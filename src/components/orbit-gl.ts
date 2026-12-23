@@ -45,7 +45,7 @@ void main() {
 	float d = max(edge.x, edge.y);
 	if (light.z > 0.) {
 		vec2 shadow = 1. - smoothstep(vec2(-.5), vec2(.5), edge/light.z);
-		color = vec4(0.,0.,0.,light.x*.16*shadow.x*shadow.y);
+		color = vec4(0.,0.,0.,light.x*.21*shadow.x*shadow.y);
 		return;
 	}
 	float aa = max(.45, fwidth(d)*.65 + light.y);
@@ -61,7 +61,7 @@ void main() {
 	}
 	// A long softbox reflected across the curved emulsion.
 	float shine = dot(normalize(vec3(n.x,n.y*.5,n.z)), normalize(vec3(-.42,-.12,1.)));
-	face += (1.-face) * .32 * pow(max(shine,0.), 110.);
+	face += (1.-face) * .27 * pow(max(shine,0.), 110.);
 	face *= 1. - .13*smoothstep(-1.1,0.,d);
 	color = vec4(face, alpha);
 }`;
