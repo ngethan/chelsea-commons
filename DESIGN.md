@@ -97,7 +97,7 @@ values.
 - The second half of a large statement may drop to `text-neutral-500`. That grey
   is for large text only.
 - `destructive` is for errors. No other saturated colour appears in the
-  interface. The footer's gradient is shown in greyscale.
+  interface. The footer fades from white into a full-colour painting.
 - `.dark` in the same file overrides all of this for the admin and sign-in.
   Changing a `:root` colour must not change those screens.
 

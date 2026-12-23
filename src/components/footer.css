@@ -1,0 +1,73 @@
+.dinner-table {
+	grid-area: 1 / 1;
+	width: 100%;
+	height: max(46vw, 360px);
+	margin-top: 4vw;
+	position: relative;
+	mask-image: linear-gradient(transparent, black 36%);
+}
+
+.dinner-table img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: 43% center;
+}
+
+.dinner-table::before,
+.dinner-table::after {
+	content: "";
+	position: absolute;
+	z-index: 1;
+	inset: -12% auto -18% -12%;
+	width: 60%;
+	background: url(/leaf-shade.webp) left bottom / 100% 100% no-repeat;
+	opacity: 0.23;
+	transform-origin: bottom left;
+}
+
+.dinner-table::after {
+	left: 52%;
+	scale: -1 1;
+	transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.dinner-table::before,
+	.dinner-table::after {
+		animation: shade 9s ease-in-out infinite alternate;
+	}
+
+	.dinner-table::after {
+		animation-duration: 13s;
+		animation-delay: -8s;
+	}
+
+	.dinner-table img {
+		animation: glide 19s ease-in-out infinite alternate;
+	}
+}
+
+@keyframes shade {
+	from {
+		transform: translateX(-6%) rotate(-7deg);
+	}
+	to {
+		transform: translateX(8%) rotate(3deg);
+	}
+}
+
+@keyframes glide {
+	from {
+		transform: scale(1.06) translateX(-2.5%);
+	}
+	to {
+		transform: scale(1.06) translateX(2.5%);
+	}
+}
+
+@media (width < 40rem) {
+	.dinner-table {
+		margin-top: 24vw;
+	}
+}
