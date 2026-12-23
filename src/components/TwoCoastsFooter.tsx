@@ -204,13 +204,13 @@ function Scene({
 			for (const [i, patch] of Array.from(
 				unlit.current?.children ?? [],
 			).entries()) {
+				const waiting = dark && !still && seconds < onAt[i];
 				const off =
-					!still &&
-					((dark && seconds < onAt[i]) ||
-						(i < onAt.length - 1 && steppedOut(i, seconds)));
-				const opacity = off ? "1" : "0";
-				if (patch instanceof HTMLElement && patch.style.opacity !== opacity)
-					patch.style.opacity = opacity;
+					waiting || (!still && i < onAt.length - 1 && steppedOut(i, seconds));
+				if (!(patch instanceof HTMLElement)) continue;
+				// Go dark at once, before the painting is seen, and light up slowly.
+				patch.style.transitionDuration = waiting ? "0s" : "";
+				patch.style.opacity = off ? "1" : "0";
 			}
 
 			if (cab.current) {
@@ -253,6 +253,8 @@ function Scene({
 		const watching = new IntersectionObserver(([entry]) => {
 			visible = entry.isIntersecting;
 			last = 0;
+			cancelAnimationFrame(frame);
+			frame = 0;
 			root.style.setProperty("--fog", "paused");
 			request();
 		});
@@ -275,7 +277,10 @@ function Scene({
 	return (
 		<div
 			ref={scene}
-			className={cn("relative -mb-px select-none pointer-events-none", className)}
+			className={cn(
+				"relative -mb-px select-none pointer-events-none",
+				className,
+			)}
 			style={{ aspectRatio: `${width} / ${height}` }}
 		>
 			<div ref={bridge} className="absolute inset-0">
@@ -359,7 +364,7 @@ export function TwoCoastsFooter() {
 	return (
 		<footer className="relative overflow-clip bg-white text-black">
 			<div className="flex flex-col gap-8 px-6 pt-24 pb-10 min-[700px]:flex-row min-[700px]:items-start min-[700px]:justify-between min-[700px]:px-12 min-[700px]:pt-32 min-[700px]:pb-6">
-				<div>
+				<div className="shrink-0">
 					<p className="text-[26px] font-bold leading-none tracking-[-.04em]">
 						Chelsea Commons
 					</p>
@@ -369,7 +374,7 @@ export function TwoCoastsFooter() {
 				</div>
 				<nav
 					aria-label="Footer"
-					className="-my-1 grid grid-cols-[auto_1fr] gap-x-8 gap-y-1 text-base min-[700px]:flex min-[700px]:gap-8"
+					className="-my-1 grid grid-cols-[auto_1fr] gap-x-8 gap-y-1 text-base min-[700px]:flex min-[700px]:gap-5 lg:gap-8"
 				>
 					<a href="mailto:hey@chelseacommons.co" className={linkClass}>
 						hey@chelseacommons.co
