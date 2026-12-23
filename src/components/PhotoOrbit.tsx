@@ -58,6 +58,14 @@ export function PhotoOrbit() {
 	useEffect(() => {
 		if (!scene.current) return;
 		const root = scene.current;
+		// The prerendered home page has no query string. Pick the preview after hydration.
+		const room = new URLSearchParams(window.location.search).get("room");
+		if (
+			wash.current &&
+			(room === "dinner" || room === "felt" || room === "original")
+		) {
+			wash.current.dataset.room = room;
+		}
 		redraw.current = requestDraw;
 		const cards = Array.from(root.querySelectorAll("img"));
 		const canvas = root.querySelector("canvas");
@@ -216,16 +224,15 @@ export function PhotoOrbit() {
 					const ring = 1 - flat;
 					const turn = phone ? side * 2.05 : side;
 					// Start turning the outgoing print about a quarter-screen from center.
-					const outward = Math.max(0, Math.sign(side) * bank * depth);
-					const tip = Math.min(
-						1,
-						Math.abs(turn) * (phone ? 1 + 0.72 * Math.min(1, outward * 3) : 1),
-					);
+					const outward = phone
+						? Math.min(1, Math.max(0, Math.sign(side) * bank * depth * 3))
+						: 0;
+					const tip = Math.min(1, Math.abs(turn) * (1 + 0.78 * outward));
 					const yaw =
 						(turn * 0.43 +
 							x * 0.46 +
 							Math.sign(turn) *
-								tip ** (phone ? 6 : 10) *
+								tip ** (10 - 7 * outward) *
 								(0.58 + Math.abs(bank) * 2) +
 							bank * 0.54) *
 						ring;
@@ -409,6 +416,7 @@ export function PhotoOrbit() {
 			</button>
 			<div
 				ref={wash}
+				data-room="dusk"
 				className="absolute inset-0 motion-safe:transition-colors duration-[950ms]"
 				style={{ backgroundColor: photos[0][3] }}
 			>
@@ -417,6 +425,7 @@ export function PhotoOrbit() {
 					style={{ backgroundColor: photos[count - 1][3] }}
 					className="absolute inset-0 [mask-image:radial-gradient(ellipse_100%_80%_at_90%_100%,black,transparent)] motion-safe:transition-colors duration-[1150ms]"
 				/>
+				<div className="orbit-place absolute inset-0" />
 				<div className="orbit-light absolute inset-0" />
 			</div>
 			<div

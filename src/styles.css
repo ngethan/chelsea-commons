@@ -642,6 +642,97 @@ html[data-resizing] * {
 		linear-gradient(174deg, #fff3, #fff0 35%, #fff5 70%, #fff0 100%);
 }
 
+/* The sky, lamps and baize are crops of prints already in the orbit. */
+[data-room]:not([data-room="original"]) .orbit-light {
+	background: radial-gradient(ellipse 44% 7% at 50% 91%, #0a061a38, transparent);
+}
+[data-room]:not([data-room="original"]) .orbit-light::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: url(/grain.avif) 0 0 / 185px;
+	opacity: 0.14;
+}
+.orbit-place {
+	opacity: 0.79;
+}
+[data-room="original"] .orbit-place {
+	display: none;
+}
+[data-room="dusk"] .orbit-place {
+	--photo: url(/orbit/16.webp);
+	background: linear-gradient(
+			#3d81fa,
+			#8ecaffcf 30%,
+			#ff789999 60%,
+			#ff644699 83%,
+			#59458488
+		), var(--photo) 6% top / max(100%, 170svh) 226% no-repeat;
+	background-blend-mode: multiply;
+}
+[data-room="dusk"] .orbit-place::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: radial-gradient(
+			ellipse 36% 19% at 10% 91%,
+			#ffc06688,
+			transparent
+		),
+		linear-gradient(
+			#a5d7ff88 0%,
+			transparent 20%,
+			transparent 60%,
+			#ff8b7040 84%,
+			#ed728355 95%,
+			#72509688 100%
+		);
+}
+[data-room="dinner"] .orbit-place {
+	--photo: url(/orbit/7.webp);
+	background: radial-gradient(
+			ellipse 48% 84% at 47% 61%,
+			#ffb221,
+			#ff5909ee 48%,
+			transparent
+		),
+		linear-gradient(140deg, #ff6e27ed, #f63906c9 35%, #e12610cc 77%, #ff4511ea),
+		var(--photo) 92% top / max(132%, 220svh) 220% no-repeat;
+	background-blend-mode: screen, screen, normal;
+	filter: saturate(1.55);
+}
+[data-room="felt"] .orbit-place {
+	--photo: url(/orbit/1.webp);
+	background: linear-gradient(
+			122deg,
+			#003f36a1 0 10%,
+			transparent 15% 25%,
+			#003a2977 27% 31%,
+			transparent 33% 79%,
+			#012b2699 84%
+		),
+		radial-gradient(ellipse 76% 65% at 48% 48%, #70ee99, #2fbd79 63%, #15966b),
+		var(--photo) 78% 54% / 465% 900% no-repeat;
+	background-blend-mode: normal, hard-light, normal;
+}
+[data-room="felt"] .orbit-place::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(#aafec2ab, transparent 25% 75%, #7eeabb99);
+}
+@media (max-width: 600px) {
+	[data-room="felt"] .orbit-place {
+		--photo: url(/orbit/small/1.webp);
+	}
+	[data-room="dinner"] .orbit-place {
+		--photo: url(/orbit/small/7.webp);
+	}
+	[data-room="dusk"] .orbit-place {
+		--photo: url(/orbit/small/16.webp);
+	}
+}
+
 .orbit-light::after {
 	content: "";
 	position: absolute;
