@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
+import { RsvpButton } from "./RsvpButton";
 
 export function Navbar({ className }: { className?: string }) {
 	return (
@@ -32,15 +32,7 @@ export function Navbar({ className }: { className?: string }) {
 				>
 					Events
 				</Link>
-				<Link
-					className="inline-flex items-center gap-1 rounded-full bg-foreground text-background px-3 max-[375px]:px-2.5 py-2 md:px-5 md:py-2.5 hover:bg-foreground/75"
-					to="/rsvp"
-					target="_blank"
-					rel="noopener noreferrer"
-				>
-					RSVP
-					<ArrowUpRight className="hidden min-[430px]:block size-4 md:size-5" />
-				</Link>
+				<RsvpButton />
 			</nav>
 		</header>
 	);

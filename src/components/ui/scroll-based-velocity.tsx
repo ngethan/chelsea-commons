@@ -40,7 +40,7 @@ export function ScrollVelocityRow({
 	});
 	const velocityFactor = useTransform(smoothVelocity, (v) => {
 		const sign = v < 0 ? -1 : 1;
-		const magnitude = Math.min(5, (Math.abs(v) / 1000) * 5);
+		const magnitude = Math.min(1.5, Math.abs(v) / 1000);
 		return sign * magnitude;
 	});
 	const containerRef = useRef<HTMLDivElement>(null);
@@ -114,7 +114,7 @@ export function ScrollVelocityRow({
 		if (!isInViewRef.current || !isPageVisibleRef.current) return;
 		const dt = delta / 1000;
 		const vf = velocityFactor.get();
-		const absVf = Math.min(5, Math.abs(vf));
+		const absVf = Math.abs(vf);
 		const speedMultiplier = 1 + absVf;
 
 		if (!lockDirection && absVf > 0.1) {

@@ -61,11 +61,13 @@ open space do the arranging. The photographs supply the colour.
 
 **What makes it look like us**
 
-- White and black, with a few neutral greys. No cream, no tint, no paper grain.
+- White and black, with a few neutral greys. No cream, no tint. The one exception
+  is the printed blue band on home.
 - One typeface, Neue Montreal, almost always at regular weight.
 - Photographs in groups, never one big picture.
 - "Chelsea Commons" as plain, upright, regular-weight text. There is no logo mark.
-- One black band at most on a page, to change the pace.
+- One band at most on a page, to change the pace: printed blue on home, black
+  elsewhere.
 
 ## 2. The two rules that come first
 
@@ -88,7 +90,7 @@ values.
 | Token | Value | Use |
 | --- | --- | --- |
 | `background` | `#ffffff` | Every page |
-| `foreground` | `#000000` | Text, the RSVP pill, black bands |
+| `foreground` | `#000000` | Text, the RSVP bubble, black bands |
 | `muted`, `secondary`, `accent` | `#f3f3f3` | Quiet fills and hover |
 | `border`, `input` | `#dedede` | Hairlines and field strokes |
 | `muted-foreground` | `#555555` | Supporting text |
@@ -96,6 +98,8 @@ values.
 
 - The second half of a large statement may drop to `text-neutral-500`. That grey
   is for large text only.
+- `#0652de` is printed ink: the band behind "Past events" on home, and the RSVP
+  bubble while it is touched. Nowhere else.
 - `destructive` is for errors. No other saturated colour appears in the
   interface, apart from the painted footer.
 - `.dark` in the same file overrides all of this for the admin and sign-in.
@@ -124,7 +128,7 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
 
 - Page gutters are 16px on phones and 40px on desktop (`px-4 md:px-10`).
 - Sections have a lot of vertical space, and are separated by it, a hairline
-  (`border-t border-border`) or the black band.
+  (`border-t border-border`) or the band.
 - Text aligns left. Only the home headline is centred, inside the ring.
 - Nothing may scroll sideways at 320px.
 - No shadows on page content. They are for things that float, such as the drawer.
@@ -132,9 +136,17 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
 ## 6. Components
 
 - **Navbar** (`src/components/Navbar.tsx`): the name on the left; "Who we are",
-  "Events" and the black RSVP pill on the right. The same on phones, with no
+  "Events" and the RSVP bubble on the right. The same on phones, with no
   menu button. The current page is underlined. Page titles match these labels.
-- **Buttons:** black pills with white text. Text links are underlined.
+- **RSVP** (`src/components/RsvpButton.tsx`): an inked speech bubble, because the
+  word asks for a reply. Black at rest. It turns blue the instant it is touched
+  and fades back slowly. Hover and focus make it redraw itself; a press stamps it
+  down and throws out a few drops. Use it wherever a button says RSVP.
+- **Past events** (`src/components/PastEvents.tsx`): white-bordered prints on flat
+  blue paper, with ink drawings of things from our events. Prefer close, candid,
+  mid-moment photos over posed groups. `scripts/print-band.py` draws the paper,
+  the ink and the crops.
+- **Other buttons:** black pills with white text. Text links are underlined.
 - **PhotoOrbit** (home): photos circle the headline and open into a filmstrip on
   scroll. They are not clickable. It has a pause button.
 - **PhotoStrip** (`src/components/PhotoStrip.tsx`): small, slightly tilted prints
@@ -163,10 +175,18 @@ and nav.
 Slow and continuous for photos and logos, brief for the interface. Everything
 stands still under `prefers-reduced-motion`.
 
+Movement tied to the page follows the scroll closely, has a top speed, and settles
+in under a second. It never takes over scrolling. The rows of prints use `glide`
+in `src/lib/glide.ts`.
+
+Ink is redrawn on purpose at 8 to 10 steps a second, four drawings in a loop.
+Only drawn things step. Scrolling, text and the answer to a touch stay smooth.
+The drawings on the band stop after 4.5 seconds.
+
 ## 8. Don't
 
 - Don't use one large photo as a focus, or bold anything but the page headline.
-- Don't bring back cream, grain, halftone photos or serif type on public pages.
+- Don't bring back cream, page grain, halftone photos or serif type on public pages.
 - Don't italicise "Chelsea Commons".
 - Don't name or show past residents. Describe them as groups of at least two
   people, with the stats.

@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CalendarDays, ExternalLink, MapPin, X } from "lucide-react";
+import { CalendarDays, MapPin, X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { type RefObject, useRef, useState } from "react";
 import { LogoMarquee, PARTNERS } from "../components/LogoMarquee";
 import { Navbar } from "../components/Navbar";
 import { PageTitle } from "../components/PageTitle";
+import { RsvpButton } from "../components/RsvpButton";
 import { TwoCoastsFooter } from "../components/TwoCoastsFooter";
-import { Button } from "../components/ui/button";
 import { Sheet, SheetClose, SheetOverlay } from "../components/ui/sheet";
 import {
 	type CCEvent,
@@ -233,19 +233,7 @@ function EventDrawer({
 									{isUpcoming(event, today) && (
 										<div className="pt-2">
 											{event.rsvpUrl ? (
-												<Button
-													size="xl"
-													className="w-full rounded-full bg-foreground text-background hover:bg-foreground/75 text-base font-normal"
-													asChild
-												>
-													<a
-														href={event.rsvpUrl}
-														target="_blank"
-														rel="noopener noreferrer"
-													>
-														RSVP <ExternalLink className="w-4 h-4" />
-													</a>
-												</Button>
+												<RsvpButton href={event.rsvpUrl} />
 											) : (
 												<p className="text-muted-foreground text-base text-center">
 													By invitation only
