@@ -113,7 +113,9 @@ function FAQSection() {
 					>
 						{leftFaqs.map((faq, index) => (
 							<AccordionItem key={faq.question} value={`item-${index}`}>
-								<AccordionTrigger>{faq.question}</AccordionTrigger>
+								<AccordionTrigger className="font-normal">
+									{faq.question}
+								</AccordionTrigger>
 								<AccordionContent>{faq.answer}</AccordionContent>
 							</AccordionItem>
 						))}
@@ -129,7 +131,9 @@ function FAQSection() {
 					>
 						{rightFaqs.map((faq, index) => (
 							<AccordionItem key={faq.question} value={`item-${index + half}`}>
-								<AccordionTrigger>{faq.question}</AccordionTrigger>
+								<AccordionTrigger className="font-normal">
+									{faq.question}
+								</AccordionTrigger>
 								<AccordionContent>{faq.answer}</AccordionContent>
 							</AccordionItem>
 						))}
