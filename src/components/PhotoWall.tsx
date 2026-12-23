@@ -41,7 +41,7 @@ export function PhotoWall() {
 				className={`absolute inset-x-0 top-[63%] h-[52%] -translate-y-1/2 select-none touch-pan-y touch-pinch-zoom motion-safe:cursor-grab motion-safe:active:cursor-grabbing ${ready ? "" : "pointer-events-none"}`}
 			>
 				{!ready && (
-					<div className="absolute inset-0 grid grid-cols-[repeat(5,24vw)] min-[700px]:grid-cols-[repeat(9,11vw)] place-content-center gap-[.8vw] motion-safe:animate-[orbit-fade_.3s_1s_both]">
+					<div className="absolute inset-0 grid grid-cols-[repeat(5,24vw)] min-[700px]:grid-cols-[repeat(9,11vw)] place-content-center gap-[.8vw] motion-safe:animate-in motion-safe:fade-in motion-safe:[animation-delay:1s] motion-safe:[animation-fill-mode:both] duration-300">
 						{photos.slice(0, 10).map((id, i) => (
 							<img
 								key={id}
