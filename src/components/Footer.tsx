@@ -1,38 +1,40 @@
 import { Link } from "@tanstack/react-router";
 import { FitText } from "./FitText";
 
-export function Footer() {
+export function Footer({ plain = false }: { plain?: boolean } = {}) {
 	return (
 		<footer className="relative flex flex-col overflow-hidden border-t border-border pb-[env(safe-area-inset-bottom)]">
-			<div
-				className="absolute inset-0 overflow-hidden pointer-events-none"
-				style={
-					{
-						"--aurora":
-							"repeating-linear-gradient(100deg, #2d1f3d 10%, #4a1942 15%, #c94c4c 20%, #f4a261 25%, #e76f51 30%, #8b5cf6 35%)",
-						maskImage:
-							"linear-gradient(to bottom, transparent 0%, transparent 40%, black 100%)",
-						WebkitMaskImage:
-							"linear-gradient(to bottom, transparent 0%, transparent 40%, black 100%)",
-					} as React.CSSProperties
-				}
-			>
+			{!plain && (
 				<div
-					className="pointer-events-none absolute -inset-[10px] opacity-95 blur-[20px]"
-					style={{
-						backgroundImage: "var(--aurora)",
-						backgroundSize: "200%, 400%",
-						backgroundPosition: "50% 50%",
-					}}
-				/>
-				<div
-					className="absolute inset-0 opacity-30"
-					style={{
-						backgroundImage: "url(/grain.avif)",
-						backgroundSize: "200px",
-					}}
-				/>
-			</div>
+					className="absolute inset-0 overflow-hidden pointer-events-none"
+					style={
+						{
+							"--aurora":
+								"repeating-linear-gradient(100deg, #2d1f3d 10%, #4a1942 15%, #c94c4c 20%, #f4a261 25%, #e76f51 30%, #8b5cf6 35%)",
+							maskImage:
+								"linear-gradient(to bottom, transparent 0%, transparent 40%, black 100%)",
+							WebkitMaskImage:
+								"linear-gradient(to bottom, transparent 0%, transparent 40%, black 100%)",
+						} as React.CSSProperties
+					}
+				>
+					<div
+						className="pointer-events-none absolute -inset-[10px] opacity-95 blur-[20px]"
+						style={{
+							backgroundImage: "var(--aurora)",
+							backgroundSize: "200%, 400%",
+							backgroundPosition: "50% 50%",
+						}}
+					/>
+					<div
+						className="absolute inset-0 opacity-30"
+						style={{
+							backgroundImage: "url(/grain.avif)",
+							backgroundSize: "200px",
+						}}
+					/>
+				</div>
+			)}
 
 			<div className="relative flex flex-col flex-1">
 				<div className="px-6 md:px-12 py-6 flex items-center justify-between">

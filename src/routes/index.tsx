@@ -1,14 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
-import {
-	motion,
-	useAnimationFrame,
-	useMotionValueEvent,
-	useReducedMotion,
-	useScroll,
-} from "motion/react";
-import { useRef, useState } from "react";
-import { EventPhotos } from "../components/EventPhotos";
+import { useEffect, useRef, useState } from "react";
+import { CrowdHero } from "../components/CrowdHero";
 import { Footer } from "../components/Footer";
 import {
 	LogoMarquee,
@@ -16,22 +8,54 @@ import {
 	PARTNERS,
 } from "../components/LogoMarquee";
 import { Navbar } from "../components/Navbar";
+import { PastEvents } from "../components/PastEvents";
 import {
 	Accordion,
 	AccordionContent,
 	AccordionItem,
 	AccordionTrigger,
 } from "../components/ui/accordion";
+import { CROWD, WIDTHS, crowdSrc } from "../data/crowd";
 import { buildSeoTags } from "../site-config";
 
 export const Route = createFileRoute("/")({
-	head: () =>
-		buildSeoTags({
+	head: () => {
+		const seo = buildSeoTags({
 			title: "Chelsea Commons",
 			description:
 				"A community of young, ambitious builders, operators, and founders in New York.",
 			path: "/",
-		}),
+		});
+		return {
+			...seo,
+			links: [
+				...seo.links,
+				{
+					rel: "preload",
+					as: "image",
+					href: crowdSrc(CROWD[0], WIDTHS[0]),
+					fetchpriority: "high",
+				},
+				{
+					rel: "preload",
+					as: "font",
+					type: "font/woff2",
+					href: "/fonts/NeueMontreal-Medium.woff2",
+					crossOrigin: "anonymous",
+				},
+			],
+			// The headline has to be readable at once, so no loading screen here.
+			styles: [
+				{
+					children:
+						"html,body{background-color:#000!important}#loading-screen{display:none!important}" +
+						// The page streams in hidden and an inline script reveals it. With
+						// scripts off, show it anyway.
+						'@media (scripting:none){div[hidden][id^="S:"]{display:block!important}}',
+				},
+			],
+		};
+	},
 	component: App,
 });
 
@@ -88,38 +112,6 @@ const FAQS = [
 	},
 ];
 
-function ScrollSpinGlyph() {
-	const ref = useRef<HTMLSpanElement>(null);
-	const reduced = useReducedMotion();
-	const { scrollY } = useScroll();
-	const rotation = useRef(0);
-	const spin = useRef(0);
-
-	useMotionValueEvent(scrollY, "change", () => {
-		const v = scrollY.getVelocity() * 0.35;
-		spin.current = Math.max(-1440, Math.min(1440, v));
-	});
-
-	useAnimationFrame((_, delta) => {
-		const el = ref.current;
-		if (!el || reduced) return;
-		const dt = delta / 1000;
-		rotation.current = (rotation.current + spin.current * dt) % 360;
-		spin.current *= Math.exp(-2.5 * dt);
-		el.style.transform = `rotate(${rotation.current}deg)`;
-	});
-
-	return (
-		<span
-			ref={ref}
-			aria-hidden="true"
-			className="inline-block text-[0.6em] align-super will-change-transform"
-		>
-			{"✳︎"}
-		</span>
-	);
-}
-
 function FAQSection() {
 	const [openItem, setOpenItem] = useState<string | undefined>(undefined);
 
@@ -128,8 +120,8 @@ function FAQSection() {
 	const rightFaqs = FAQS.slice(half);
 
 	return (
-		<section className="relative px-6 md:px-12 py-16 border-t border-border">
-			<h2 className="font-serif italic text-3xl md:text-4xl text-foreground mb-10">
+		<section className="border-border border-t px-5 py-20 md:px-12 md:py-32">
+			<h2 className="mb-10 text-[clamp(2.5rem,6vw,5.5rem)] leading-none tracking-[-0.05em] md:mb-16">
 				Common questions
 			</h2>
 			<div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 items-start">
@@ -171,115 +163,57 @@ function FAQSection() {
 }
 
 function App() {
-	return (
-		<div className="relative z-10">
-			<Link to="/fall2026" className="block bg-foreground text-background">
-				<div className="h-10 px-6 md:px-12 flex items-center justify-center gap-2 md:gap-4 text-center">
-					<span aria-hidden="true" className="text-xs">
-						{"✳︎"}
-					</span>
-					<span className="font-mono font-medium uppercase tracking-[0.18em] text-[11px] md:text-[13px] whitespace-nowrap">
-						<span className="hidden md:inline">
-							Chelsea Commons is coming to six cities this fall.
-						</span>
-						<span className="md:hidden">Six cities this fall.</span>
-					</span>
-					<span className="font-mono font-medium uppercase tracking-[0.18em] text-[11px] md:text-[13px] whitespace-nowrap underline underline-offset-4 hover:opacity-70 transition-opacity inline-flex items-center gap-1.5">
-						More info
-						<ArrowRight aria-hidden="true" className="size-3.5" />
-					</span>
-				</div>
-			</Link>
+	const heroRef = useRef<HTMLDivElement>(null);
+	const [overHero, setOverHero] = useState(true);
 
-			<Navbar />
+	// The nav is white on black over the hero and black on white after it.
+	useEffect(() => {
+		const hero = heroRef.current;
+		if (!hero) return;
+		const underNav = new IntersectionObserver(
+			([entry]) => setOverHero(entry.isIntersecting),
+			{ rootMargin: "-32px 0px -90% 0px" },
+		);
+		underNav.observe(hero);
+		return () => underNav.disconnect();
+	}, []);
+
+	return (
+		<div className="landing relative z-10 bg-background font-sans text-foreground">
+			<div
+				className={
+					overHero
+						? "landing landing-black contents text-foreground"
+						: "contents"
+				}
+			>
+				<Navbar landing={overHero ? "clear" : "solid"} />
+			</div>
 
 			<main>
-				<section className="relative flex flex-col h-[calc(var(--stable-vh,100svh)-8.25rem)] md:h-[calc(var(--stable-vh,100svh)-7.75rem)] min-h-[34rem] overflow-hidden">
-					<motion.div
-						initial={{ opacity: 0 }}
-						animate={{ opacity: 1 }}
-						transition={{ duration: 0.6, ease: "easeOut" }}
-						className="absolute inset-0"
-					>
-						<div className="relative w-full overflow-hidden h-full">
-							<img
-								src="/assets/creation-of-adam.png"
-								alt="The hands of Adam and God reaching toward each other, after Michelangelo — rendered in halftone"
-								className="absolute inset-0 h-full w-full object-cover"
-							/>
-						</div>
-						<div className="absolute inset-x-0 top-0 h-3/4 lg:h-1/2 bg-gradient-to-b from-background via-background/85 to-transparent lg:via-background/70 pointer-events-none" />
-						<div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-background via-background/60 to-transparent pointer-events-none" />
-					</motion.div>
-
-					<div className="relative z-10 px-6 md:px-12 pt-10 md:pt-16">
-						<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
-							<motion.h1
-								initial={{ opacity: 0, y: 15 }}
-								animate={{ opacity: 1, y: 0 }}
-								transition={{ duration: 0.4, ease: "easeOut" }}
-								className="w-full min-w-0 lg:col-span-8 font-serif text-foreground text-[clamp(2.75rem,6.5vw,5.25rem)] leading-[1.05]"
-							>
-								Ambition
-								<br />
-								loves company
-								<ScrollSpinGlyph />
-							</motion.h1>
-							<div className="lg:col-span-4 lg:justify-self-end lg:max-w-md flex flex-col gap-5">
-								<motion.p
-									initial={{ opacity: 0, y: 15 }}
-									animate={{ opacity: 1, y: 0 }}
-									transition={{ duration: 0.4, ease: "easeOut", delay: 0.1 }}
-									className="text-lg md:text-xl text-foreground/90 leading-relaxed text-pretty"
-								>
-									A community of young, ambitious builders, operators, and
-									founders in New York, born out of a house in Chelsea. We host
-									dinners, mixers, and events across the city.
-								</motion.p>
-								<motion.p
-									initial={{ opacity: 0, y: 15 }}
-									animate={{ opacity: 1, y: 0 }}
-									transition={{ duration: 0.4, ease: "easeOut", delay: 0.15 }}
-									className="text-base md:text-lg text-foreground/90 leading-relaxed"
-								>
-									Want to come to an event? Fill out our{" "}
-									<Link
-										to="/rsvp"
-										target="_blank"
-										rel="noopener noreferrer"
-										className="link-static text-foreground underline underline-offset-4 decoration-1"
-									>
-										interest form
-									</Link>
-									!
-								</motion.p>
-							</div>
-						</div>
-					</div>
-
-					<motion.div
-						initial={{ opacity: 0, y: 15 }}
-						animate={{ opacity: 1, y: 0 }}
-						transition={{ duration: 0.4, ease: "easeOut", delay: 0.25 }}
-						className="relative z-10 mt-auto"
-					>
-						<LogoMarquee
-							label="In partnership with"
-							logos={PARTNERS}
-							overlay
-							fade
-						/>
-					</motion.div>
-				</section>
+				<div ref={heroRef}>
+					<CrowdHero />
+				</div>
+				<LogoMarquee landing label="In partnership with" logos={PARTNERS} />
+				<PastEvents />
+				<LogoMarquee
+					landing
+					label="Our members work at"
+					logos={MEMBER_COMPANIES}
+				/>
+				<FAQSection />
+				<Link
+					to="/fall2026"
+					className="link-static no-underline flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 border-border border-t px-5 py-8 text-lg tracking-[-0.02em] hover:text-muted-foreground md:px-12"
+				>
+					<span>Chelsea Commons is coming to six cities this fall.</span>
+					<span>More info →</span>
+				</Link>
 			</main>
 
-			<EventPhotos />
-
-			<LogoMarquee label="Our members work at" logos={MEMBER_COMPANIES} />
-
-			<FAQSection />
-
-			<Footer />
+			<div className="landing landing-black bg-background text-foreground">
+				<Footer plain />
+			</div>
 		</div>
 	);
 }

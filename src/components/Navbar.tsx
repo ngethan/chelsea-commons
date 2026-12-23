@@ -5,15 +5,21 @@ import { Button } from "./ui/button";
 
 export function Navbar({
 	transparent = false,
-}: { transparent?: boolean } = {}) {
+	landing,
+}: { transparent?: boolean; landing?: "clear" | "solid" } = {}) {
 	const [isOpen, setIsOpen] = useState(false);
 
-	const bar = transparent
-		? "bg-background/60 backdrop-blur-md"
-		: "bg-background";
-	const barMd = transparent
-		? "md:bg-background/60 md:backdrop-blur-md"
-		: "md:bg-background";
+	const clear = landing === "clear";
+	const bar = clear
+		? "bg-linear-to-b from-background to-transparent"
+		: transparent
+			? "bg-background/60 backdrop-blur-md"
+			: "bg-background";
+	const barMd = clear
+		? ""
+		: transparent
+			? "md:bg-background/60 md:backdrop-blur-md"
+			: "md:bg-background";
 
 	useEffect(() => {
 		if (!isOpen) return;
@@ -35,7 +41,11 @@ export function Navbar({
 					isOpen ? `bg-transparent ${barMd}` : bar
 				}`}
 			>
-				<div className="px-6 md:px-12 py-6 flex items-center justify-between">
+				<div
+					className={`flex items-center justify-between ${
+						landing ? "h-16 px-4 md:px-6" : "px-6 md:px-12 py-6"
+					}`}
+				>
 					<Link
 						to="/"
 						aria-hidden={isOpen}
@@ -46,8 +56,14 @@ export function Navbar({
 								: ""
 						}`}
 					>
-						<span className="md:hidden">XII</span>
-						<span className="hidden md:inline">CHELSEA COMMONS</span>
+						{landing ? (
+							"Chelsea Commons"
+						) : (
+							<>
+								<span className="md:hidden">XII</span>
+								<span className="hidden md:inline">CHELSEA COMMONS</span>
+							</>
+						)}
 					</Link>
 
 					<div className="hidden md:flex items-center gap-3">

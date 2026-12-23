@@ -161,24 +161,28 @@ export const PARTNERS: Logo[] = [
 export function LogoMarquee({
 	label,
 	logos,
-	overlay = false,
+	landing = false,
 	fade = false,
 }: {
 	label: string;
 	logos: Logo[];
-	overlay?: boolean;
+	landing?: boolean;
 	fade?: boolean;
 }) {
 	return (
 		<section
 			className={
-				overlay ? "py-6 md:py-8" : "border-t border-border py-12 md:py-16"
+				landing
+					? "border-t border-border py-10 md:py-14"
+					: "border-t border-border py-12 md:py-16"
 			}
 		>
 			<p
-				className={`text-xs uppercase text-muted-foreground px-6 md:px-12 ${
-					overlay ? "mb-5" : "mb-8"
-				}`}
+				className={
+					landing
+						? "mb-8 px-5 text-lg tracking-[-0.02em] md:px-12"
+						: "mb-8 px-6 text-xs uppercase text-muted-foreground md:px-12"
+				}
 			>
 				{label}
 			</p>
@@ -205,7 +209,11 @@ export function LogoMarquee({
 							alt={logo.name}
 							loading="lazy"
 							decoding="async"
-							className="h-6 md:h-7 w-auto object-contain grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition duration-200"
+							className={`h-6 w-auto object-contain transition duration-200 md:h-7 ${
+								landing
+									? "grayscale contrast-150 group-hover:opacity-50"
+									: "opacity-70 grayscale group-hover:opacity-100 group-hover:grayscale-0"
+							}`}
 						/>
 					</a>
 				))}

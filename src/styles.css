@@ -335,6 +335,27 @@ main.admin-main a:not(.no-underline):not(.link-static):hover {
 	color: var(--primary-foreground);
 }
 
+/* The landing page is black, white and one sans. Scoped here so the rest of the
+   site keeps its own palette. */
+.landing {
+	--background: #fff;
+	--foreground: #000;
+	--muted-foreground: #6b6b6b;
+	--border: #dedede;
+	--hover-muted: #f2f2f2;
+	--font-serif: var(--font-sans);
+}
+.landing.landing-black {
+	--background: #000;
+	--foreground: #fff;
+	--muted-foreground: #9a9a9a;
+	--border: #333;
+	--hover-muted: #1f1f1f;
+}
+body:has(.landing)::after {
+	display: none;
+}
+
 @theme inline {
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
