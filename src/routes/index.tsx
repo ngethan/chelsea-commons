@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Footer } from "../components/Footer";
 import {
 	LogoMarquee,
@@ -141,30 +141,13 @@ function FAQSection() {
 }
 
 function App() {
-	const mark = useRef<SVGSVGElement>(null);
 	return (
 		<div className="home relative bg-white text-black">
 			<header className="absolute top-0 inset-x-0 flex items-center justify-between px-4 md:px-10 py-5 md:py-7 z-10 font-medium">
 				<Link
 					to="/"
-					className="flex items-center gap-2 whitespace-nowrap text-[clamp(14px,4.1vw,18px)] md:text-[23px] tracking-[-.045em]"
+					className="whitespace-nowrap text-[clamp(15px,4.65vw,20px)] md:text-[26px] font-bold leading-none tracking-[-.04em] text-black"
 				>
-					<svg
-						ref={mark}
-						viewBox="-16 -16 32 32"
-						className="size-6 md:size-8 motion-safe:transition-colors duration-[1600ms]"
-						aria-hidden="true"
-					>
-						{[0, 30, 60, 90, 120, 150].map((deg) => (
-							<path
-								key={deg}
-								transform={`rotate(${deg})`}
-								stroke="currentColor"
-								strokeWidth="3.6"
-								d="M0 -16V16"
-							/>
-						))}
-					</svg>
 					Chelsea Commons
 				</Link>
 				<nav className="flex gap-2.5 max-[355px]:gap-1.5 max-[355px]:text-[13px] md:gap-8 items-center text-sm md:text-base tracking-tight">
@@ -187,7 +170,7 @@ function App() {
 			</header>
 			<main>
 				<section className="relative grid place-items-center h-[var(--stable-vh,100svh)] min-h-[540px] overflow-clip">
-					<PhotoOrbit mark={mark} />
+					<PhotoOrbit />
 					<h1 className="relative pointer-events-none select-none font-medium text-center text-[min(17vw,8.5svh)] min-[700px]:text-[min(7.75vw,11.8svh)] tracking-[-.045em] leading-[.94]">
 						Ambition
 						<br />

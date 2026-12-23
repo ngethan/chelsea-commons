@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, Pause, Play, X } from "lucide-react";
 import { Dialog } from "radix-ui";
-import { type RefObject, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // WebP id, description, can lead the foreground, accent drawn from the print
 const photos = [
@@ -29,9 +29,7 @@ const step = (2 * Math.PI) / count;
 // Render above display size so the near prints stay crisp under perspective.
 const oversample = 1.5;
 
-export function PhotoOrbit({
-	mark,
-}: { mark: RefObject<SVGSVGElement | null> }) {
+export function PhotoOrbit() {
 	const scene = useRef<HTMLDivElement>(null);
 	const [paused, setPaused] = useState(false);
 	const [current, select] = useState(0);
@@ -55,8 +53,6 @@ export function PhotoOrbit({
 		let width = 0;
 		let height = 0;
 		let phone = false;
-		let originX = 0;
-		let originY = 0;
 		let hovering = false;
 		let visible = false;
 		let frame = 0;
@@ -124,25 +120,21 @@ export function PhotoOrbit({
 			const nearest = ((Math.round(-rotation / step) % count) + count) % count;
 			if (nearest !== front) {
 				front = nearest;
-				const color = photos[front][3];
-				if (mark.current) mark.current.style.color = color;
-				if (wash.current) wash.current.style.backgroundColor = color;
+				if (wash.current) wash.current.style.backgroundColor = photos[front][3];
 			}
-			if (mark.current)
-				mark.current.style.transform = `rotate(${-rotation - Math.max(0, 1 - elapsed / 1.5) ** 2 * 2}rad)`;
 			const rise = height * 0.28;
 			for (const [i, card] of cards.entries()) {
-				// Split the deck at the mark and deal around the type in both directions.
-				const target = i * step + rotation;
-				const start = i < count / 8 ? -Math.PI * 0.75 : Math.PI * 1.25;
-				const delay = (Math.PI - Math.abs(start - i * step)) * 0.14;
-				const intro =
-					Math.max(0, 1 - Math.max(0, elapsed - delay) / 1.25) ** 2.5;
+				// Fan out from a stack below the headline, farthest prints first.
+				const offset = (i > count / 2 ? i - count : i) * step;
+				const target = offset + rotation;
+				const delay = 0.12 + (Math.PI - Math.abs(offset)) * 0.1;
+				const deal = Math.min(1, Math.max(0, (elapsed - delay) / 1.25));
+				const intro = (1 - deal) ** 3 * (1 + 3 * deal);
 				// Increase spacing on the tight turns without disturbing the strip.
 				const orbit = phone
 					? target
 					: target - 0.055 * Math.sin(2 * target) * (1 - flat);
-				const angle = orbit + (start - orbit) * intro;
+				const angle = orbit * (1 - intro);
 				const side = Math.sin(angle);
 				const depth = Math.cos(angle);
 				const far = Math.max(0, -depth);
@@ -157,23 +149,21 @@ export function PhotoOrbit({
 				// Only unwrap the front half. The back fades in place, clear of the headline.
 				const stripX = (Math.asin(side) / step) * width * (phone ? 0.49 : 0.17);
 				const mix = flat * Math.max(0, 1 - 2 * far);
-				const px =
-					(dx * (1 - mix) + stripX * mix) * (1 - intro) -
-					side * originX * Math.SQRT2 * intro;
-				const py =
-					dy * (1 - mix) +
-					height * 0.31 * mix +
-					(originY + rise * Math.SQRT1_2) * intro ** 4;
+				const px = dx * (1 - mix) + stripX * mix;
+				const py = dy * (1 - mix) + height * 0.31 * mix;
 				const hidden = Math.abs(px) > width * 0.72 || flat * far >= 1 / 6;
 				if (card.hidden !== hidden) card.hidden = hidden;
 				if (hidden) continue;
 				const tabIndex = Math.abs(px) < width * 0.49 ? 0 : -1;
 				if (card.tabIndex !== tabIndex) card.tabIndex = tabIndex;
 				const scale =
-					(1 - intro) * ((1 - flat) * (1 - 0.39 * side ** 2) + flat * 1.35);
-				card.style.transform = `translate(-50%,-50%) translate3d(${px * distance}px,${py * distance}px,${z * 1000}px) rotateY(${(side * 16 + x * 12) * (1 - flat)}deg) rotateX(${(y * -10 - depth * 8) * (1 - flat)}deg) rotateZ(${(jitter * 3.5 + side * 2 - intro * 35) * (1 - flat)}deg) scale(${scale / oversample})`;
+					(1 - 0.18 * intro) *
+					((1 - flat) * (1 - 0.39 * side ** 2) + flat * 1.35);
+				card.style.transform = `translate(-50%,-50%) translate3d(${px * distance}px,${py * distance}px,${z * 1000}px) rotateY(${(side * 16 + x * 12) * (1 - flat)}deg) rotateX(${(y * -10 - depth * 8) * (1 - flat)}deg) rotateZ(${(jitter * 3.5 + side * 2 + intro * jitter * 7) * (1 - flat)}deg) scale(${scale / oversample})`;
 				card.style.opacity = String(
-					(1 - far * 0.4) * (1 - intro) * Math.max(0, 1 - flat * far * 6),
+					(1 - far * 0.4) *
+						Math.min(1, elapsed * 6) *
+						Math.max(0, 1 - flat * far * 6),
 				);
 
 				card.style.filter =
@@ -188,15 +178,6 @@ export function PhotoOrbit({
 		function resize() {
 			width = root.clientWidth;
 			height = root.clientHeight;
-			if (mark.current) {
-				const box = mark.current.getBoundingClientRect();
-				originX = box.left + box.width / 2 - width / 2;
-				originY =
-					box.top +
-					box.height / 2 -
-					root.getBoundingClientRect().top -
-					height / 2;
-			}
 			phone = width < 700 || height > width * 1.1;
 			radius = width * (phone ? 1.23 : 0.44);
 			for (const [i, card] of cards.entries()) {
@@ -295,7 +276,7 @@ export function PhotoOrbit({
 			window.removeEventListener("scroll", requestDraw);
 			reduced.removeEventListener("change", requestDraw);
 		};
-	}, [mark]);
+	}, []);
 	function stepBy(direction: number) {
 		select((index) => (index + direction + count) % count);
 	}
