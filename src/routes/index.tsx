@@ -71,7 +71,7 @@ const FAQS = [
 	{
 		question: "Where are you based?",
 		answer:
-			"New York and San Francisco. We started in Chelsea and are opening two more houses, one in New York and one in San Francisco.",
+			"New York and San Francisco. We started in Chelsea and are opening a house in San Francisco.",
 	},
 	{
 		question: "Are there organized events?",
