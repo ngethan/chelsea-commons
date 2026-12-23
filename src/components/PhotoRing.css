@@ -1,0 +1,142 @@
+.photo-ring-hero {
+	height: var(--stable-vh, 100svh);
+	min-height: 540px;
+	padding-top: 50px;
+	overflow: clip;
+	isolation: isolate;
+	view-timeline-name: --hero;
+}
+
+.photo-ring-group {
+	display: grid;
+	place-items: center;
+	height: 100%;
+}
+.photo-ring-field,
+.photo-ring-copy {
+	grid-area: 1 / 1;
+}
+
+.photo-ring-field {
+	position: relative;
+	pointer-events: none;
+	width: min(100vw, 185svh);
+	height: 100%;
+	container-type: size;
+}
+
+.photo-ring-field img {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: calc(var(--size) * min(.68cqw, 1cqh));
+	z-index: var(--size);
+	translate: -50% -50%;
+	aspect-ratio: 1;
+	object-fit: cover;
+	user-select: none;
+	--offset: translate(var(--x), var(--y));
+	transform: var(--offset);
+}
+
+.photo-ring-copy {
+	position: relative;
+	pointer-events: none;
+	text-align: center;
+	font-size: min(3.55vw, 6.6svh);
+}
+
+@media (max-aspect-ratio: 1 / 1) {
+	.photo-ring-hero {
+		padding-top: 72px;
+	}
+	.photo-ring-field img {
+		width: calc(var(--side) * min(1cqw, .54cqh));
+		--offset: translate(var(--px), var(--py));
+	}
+	.photo-ring-copy {
+		font-size: min(9vw, 5.6svh);
+		max-width: 7em;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.photo-ring-field img {
+		animation: ring-settle 1.65s cubic-bezier(0.2, 0.72, 0.15, 1) var(--delay)
+			backwards;
+		translate: calc(-50% + var(--dx, 0px) * var(--depth))
+			calc(-50% + var(--dy, 0px) * var(--depth));
+		transition: translate .9s ease-out;
+	}
+	.photo-ring-copy > * {
+		animation: ring-arrive 1s .44s ease-out backwards;
+	}
+	@supports (animation-timeline: view()) {
+		.photo-ring-group {
+			transform-origin: bottom center;
+			animation: ring-gather linear both;
+			animation-timeline: --hero;
+			animation-range: exit 0% exit 98%;
+		}
+		.photo-ring-field {
+			animation: ring-turn ease-in both;
+			animation-timeline: --hero;
+			animation-range: exit 0% exit 98%;
+		}
+		.photo-ring-copy {
+			animation: ring-fade linear both;
+			animation-timeline: --hero;
+			animation-range: exit 0% exit 30%;
+		}
+	}
+}
+
+@keyframes ring-settle {
+	from {
+		opacity: 0;
+		transform: rotate(-70deg) scale(0.35) var(--offset) rotate(43deg);
+	}
+	14% {
+		opacity: 1;
+	}
+	to {
+		transform: rotate(0deg) scale(1) var(--offset) rotate(0deg);
+	}
+}
+
+@keyframes ring-arrive {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+}
+
+@keyframes ring-gather {
+	from {
+		transform: scale(1);
+	}
+	to {
+		transform: scale(0);
+	}
+}
+
+@keyframes ring-fade {
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes ring-turn {
+	to {
+		transform: rotate(36deg);
+	}
+}
+
+/* React streams the homepage inside a hidden wrapper until its inline script runs. */
+@media (scripting: none) {
+	@layer base {
+		[hidden]:has(> .home) {
+			display: block !important;
+		}
+	}
+}
