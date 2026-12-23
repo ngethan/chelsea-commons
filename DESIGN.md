@@ -62,6 +62,8 @@ open space do the arranging. The photographs supply the colour.
 **What makes it look like us**
 
 - White and black, with a few neutral greys. No cream, no tint, no paper grain.
+  The home hero is the exception: its ground turns through a sunset (section on
+  PhotoOrbit below).
 - One typeface, Neue Montreal, almost always at regular weight.
 - Photographs in groups, never one big picture.
 - "Chelsea Commons" as plain, upright, regular-weight text. There is no logo mark.
@@ -96,7 +98,7 @@ values.
 
 - The second half of a large statement may drop to `text-neutral-500`. That grey
   is for large text only.
-- `destructive` is for errors. No other saturated colour appears in the
+- `destructive` is for errors. Outside the home hero, no other saturated colour appears in the
   interface. The footer's gradient is shown in greyscale.
 - `.dark` in the same file overrides all of this for the admin and sign-in.
   Changing a `:root` colour must not change those screens.
@@ -136,7 +138,11 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
   menu button. The current page is underlined. Page titles match these labels.
 - **Buttons:** black pills with white text. Text links are underlined.
 - **PhotoOrbit** (home): photos circle the headline and open into a filmstrip on
-  scroll. They are not clickable. It has a pause button.
+  scroll. They are not clickable. It has a pause button. The ground is the color
+  of whichever print is in front, a sunset from gold through pink to blue, all
+  light enough for black text. It opens once a day by acting out the headline:
+  "Ambition" and one print on white, then everyone rushes in and brings the
+  color. Later visits that day join the same gesture near its end.
 - **PhotoStrip** (`src/components/PhotoStrip.tsx`): small, slightly tilted prints
   in a slow row. Used on Who we are and the 404 page.
 - **Logo row** (`src/components/LogoMarquee.tsx`, which holds the partner list):
@@ -161,6 +167,9 @@ and nav.
 
 Slow and continuous for photos and logos, brief for the interface. Everything
 stands still under `prefers-reduced-motion`.
+
+The home page's opening is the one fast moment. The words are readable in about
+a second, and nothing waits for it.
 
 ## 8. Don't
 
