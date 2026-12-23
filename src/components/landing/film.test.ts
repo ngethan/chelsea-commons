@@ -6,7 +6,7 @@ it.each([
 	[1440, 900],
 ])("folds all prints into twelve matching dots at %i × %i", (w, h) => {
 	const frames = (p: number) =>
-		Array.from({ length: prints.length + 1 }, (_, i) => frame(i, p, w, h, 0));
+		Array.from({ length: prints.length }, (_, i) => frame(i, p, w, h, 0));
 	const grid = frames(2.7);
 	expect(new Set(grid.map(({ x, y }) => [x, y].join())).size).toBe(grid.length);
 	for (const p of [0.7, 4.2]) {

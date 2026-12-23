@@ -74,9 +74,7 @@ body:has(.landing) #loading-screen {
 		letter-spacing: -.045em;
 		font-size: 23px;
 	}
-	.identity svg {
-		width: 34px;
-	}
+
 	& main .opening a.reply {
 		border-radius: 40px;
 		background: white;
@@ -121,7 +119,6 @@ body:has(.landing) #loading-screen {
 	.stage h1,
 	.prints,
 	.story,
-	.core,
 	.light {
 		grid-area: 1 / 1;
 		position: relative;
@@ -166,12 +163,10 @@ body:has(.landing) #loading-screen {
 		width: 100%;
 		height: 100%;
 	}
-	.frame:has(img) {
+	.frame {
 		border-radius: 50%;
 	}
-	.frame svg {
-		padding: 10%;
-	}
+
 	.light {
 		background: white;
 		width: 150vmax;
@@ -180,11 +175,7 @@ body:has(.landing) #loading-screen {
 		position: absolute;
 		transform: scale(0);
 	}
-	.core {
-		width: 13vmin;
-		transform: scale(0);
-		pointer-events: none;
-	}
+
 	.story {
 		width: min(42vw, 410px);
 		color: black;
@@ -288,9 +279,7 @@ body:has(.landing) #loading-screen {
 		color: white;
 		padding: 2em;
 	}
-	.invite svg {
-		width: 40px;
-	}
+
 	.invite strong {
 		font-size: 1.5em;
 		letter-spacing: -.05em;
@@ -356,11 +345,9 @@ body:has(.landing) #loading-screen {
 	& footer {
 		padding: 8svh 3vw 4svh;
 	}
-	& footer svg {
-		width: 9vw;
-		margin: 10svh auto 3svh;
-	}
+
 	& footer > div {
+		margin-top: 10svh;
 		font-size: 12.1vw;
 	}
 	& footer section {
@@ -394,9 +381,7 @@ body:has(.landing) #loading-screen {
 			font-size: 16px;
 			gap: 6px;
 		}
-		.identity svg {
-			width: 24px;
-		}
+
 		& main .opening a.reply {
 			padding: 10px 12px;
 			font-size: 13px;
@@ -443,9 +428,6 @@ body:has(.landing) #loading-screen {
 			line-height: 1;
 			text-align: left;
 		}
-		.identity svg {
-			flex: none;
-		}
 	}
 	@media (prefers-reduced-motion: reduce), (scripting: none) {
 		.reel {
@@ -485,7 +467,6 @@ body:has(.landing) #loading-screen {
 		.frame:nth-child(n + 10),
 		.pause,
 		.cities,
-		.core,
 		.down,
 		.light {
 			display: none;
@@ -507,7 +488,6 @@ body:has(.landing) #loading-screen {
 		@supports (animation-timeline: view()) {
 			.credits a,
 			.posters,
-			footer svg,
 			.questions h2,
 			.past h2,
 			.residents,
@@ -519,9 +499,7 @@ body:has(.landing) #loading-screen {
 			.posters {
 				--angle: -8deg;
 			}
-			footer svg {
-				--angle: 180deg;
-			}
+
 			.credits a {
 				animation-range: entry 0% cover 23%;
 			}

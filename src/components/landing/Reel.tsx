@@ -3,23 +3,6 @@ import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ease, frame, prints } from "./film";
 
-export function Mark() {
-	return (
-		<svg aria-hidden="true" viewBox="-50 -50 100 100" fill="currentColor">
-			{[0, 30, 60, 90, 120, 150].map((deg) => (
-				<rect
-					key={deg}
-					x="-6"
-					y="-50"
-					width="12"
-					height="100"
-					transform={`rotate(${deg})`}
-				/>
-			))}
-		</svg>
-	);
-}
-
 function Cities() {
 	const [now, setNow] = useState<Date>();
 	useEffect(() => {
@@ -93,7 +76,7 @@ export function Reel() {
 		const base = part(".opening");
 		const light = part(".light");
 		const copy = part(".story");
-		const star = part(".core");
+
 		let w = 0;
 		let h = 0;
 		let target = 0;
@@ -133,8 +116,7 @@ export function Reel() {
 				ease(p, 0.8, 1.04) +
 				ease(p, 3.87, 4.16) -
 				ease(p, 4.25, 4.62);
-			star.style.transform = `scale(${dot}) rotate(${p * 180}deg)`;
-			star.style.color = white ? "black" : "white";
+
 			tiles.forEach((tile, i) => {
 				const f = frame(i, p, w, h, turn);
 				tile.style.transform = `translate3d(${f.x}px,${f.y}px,0) rotate(${f.angle}deg) scale(${f.size / 300})`;
@@ -248,7 +230,6 @@ export function Reel() {
 				<div className="opening">
 					<nav>
 						<Link to="/" className="identity">
-							<Mark />
 							Chelsea Commons
 						</Link>
 						<Link to="/about">About</Link>
@@ -289,12 +270,6 @@ export function Reel() {
 							<img src={`/film/${id}.webp`} alt="" draggable={false} />
 						</div>
 					))}
-					<div className="frame">
-						<Mark />
-					</div>
-				</div>
-				<div className="core">
-					<Mark />
 				</div>
 				<div className="story">
 					<p>

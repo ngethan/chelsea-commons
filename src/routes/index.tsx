@@ -1,7 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { MEMBER_COMPANIES, PARTNERS } from "../components/LogoMarquee";
-import { Mark, Reel } from "../components/landing/Reel";
+import { Reel } from "../components/landing/Reel";
 import {
 	Accordion,
 	AccordionContent,
@@ -109,7 +109,6 @@ function Events() {
 					</a>
 				))}
 				<Link to="/rsvp" className="invite">
-					<Mark />
 					<strong>You (hopefully)</strong>Come to the next one and we'll get you
 					in a photo!<u>RSVP →</u>
 				</Link>
@@ -169,10 +168,9 @@ function App() {
 				<Link to="/fall2026">
 					Chelsea Commons is coming to six cities this fall. <u>More info</u>
 				</Link>
-				<a href="#top" aria-label="Back to top">
-					<Mark />
-				</a>
-				<div>Chelsea Commons</div>
+				<div>
+					<a href="#top">Chelsea Commons</a>
+				</div>
 				<section>
 					<a href="mailto:hey@chelseacommons.co">hey@chelseacommons.co</a>
 					<span>New York &amp; San Francisco</span>

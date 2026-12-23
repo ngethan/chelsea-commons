@@ -84,11 +84,11 @@ export function frame(
 	orbit.size = Math.min(orbit.size, Math.max(unit * 0.07, clearance * 1.5));
 	if (p === 0) return extra ? pose(0, 0, 0, 0) : orbit;
 	const close = ease(p, 0.03, 0.69);
-	const b = a + close * 1.3;
+	const b = a + close * 1.3 + ease(p, 0.59, 1.1) + ease(p, 3.97, 4.73);
 	const dots = pose(
 		Math.sin(b) * unit * 0.145,
 		-Math.cos(b) * unit * 0.145,
-		unit * 0.05,
+		unit * (0.046 + 0.013 * Math.cos(b)),
 		0,
 	);
 	const f0 = blend(orbit, dots, close);
@@ -113,11 +113,13 @@ export function frame(
 	);
 	f = blend(f, wheel, ease(p, 0.77, 1.18));
 	const columns = phone ? 4 : 5;
-	const rows = Math.ceil((prints.length + 1) / columns);
+	const rows = Math.ceil(prints.length / columns);
 	const cell = Math.min(w / columns, h / rows) * 0.96;
+	const row = Math.floor(i / columns);
+	const count = Math.min(columns, prints.length - row * columns);
 	const grid = pose(
-		((i % columns) - (columns - 1) / 2) * cell,
-		(Math.floor(i / columns) - (rows - 1) / 2) * cell,
+		((i % columns) - (count - 1) / 2) * cell,
+		(row - (rows - 1) / 2) * cell,
 		cell * 0.96,
 		0,
 	);
@@ -125,8 +127,7 @@ export function frame(
 	if (extra) f = pose(0, 0, 0, -55);
 	f = blend(f, grid, unfold);
 	const fold = ease(p, 2.94, 3.63);
-	const c =
-		(i * tau) / (prints.length + 1) + fold * 2 + 0.8 * ease(p, 3.38, 4.18);
+	const c = (i * tau) / prints.length + fold * 2 + 0.8 * ease(p, 3.38, 4.18);
 	const ring = pose(
 		unit * (0.31 * Math.sin(c) + 0.12 * Math.cos(c)),
 		unit * 0.34 * Math.cos(c),
