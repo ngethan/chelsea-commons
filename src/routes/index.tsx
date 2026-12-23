@@ -1,12 +1,12 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
-import { Footer } from "../components/Footer";
 import {
 	LogoMarquee,
 	MEMBER_COMPANIES,
 	PARTNERS,
 } from "../components/LogoMarquee";
+import { PartyFooter, Thinker, Waiters } from "../components/PaintedGuests";
 import { PhotoOrbit } from "../components/PhotoOrbit";
 
 import {
@@ -190,7 +190,7 @@ function App() {
 				</section>
 				<section
 					id="community"
-					className="px-6 md:px-12 py-24 md:py-40 border-t border-border"
+					className="px-6 md:px-12 pt-24 pb-16 md:pt-40 md:pb-24 border-t border-border"
 				>
 					<p className="max-w-[27em] text-[clamp(2rem,4vw,5rem)] leading-[1.07] tracking-[-.03em] text-pretty">
 						A community of young, ambitious builders, operators, and founders in
@@ -212,6 +212,7 @@ function App() {
 						!
 					</p>
 				</section>
+				<Waiters />
 				<LogoMarquee label="In partnership with" logos={PARTNERS} />
 				<section className="bg-black text-white py-14 md:py-24 px-6 md:px-12">
 					<Link to="/events" className="group no-underline block">
@@ -249,9 +250,10 @@ function App() {
 					</p>
 				</section>
 				<LogoMarquee label="Our members work at" logos={MEMBER_COMPANIES} />
+				<Thinker />
 				<FAQSection />
 			</main>
-			<Footer location="New York and San Francisco" />
+			<PartyFooter />
 		</div>
 	);
 }

@@ -653,11 +653,66 @@ html[data-resizing] * {
 	--muted-foreground: #555;
 	--font-serif: var(--font-sans);
 }
-.home footer {
-	filter: grayscale(1);
-}
 body:has(.home)::after {
 	display: none;
+}
+.guests-walk > div {
+	transform: translateX(9vw);
+}
+@media (min-width: 768px) {
+	.guests-walk > div {
+		transform: translateX(44vw);
+	}
+}
+/* Driven by the scroll itself; without support, or with reduced motion, everyone stands still. */
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.guests-walk {
+			view-timeline: --walk;
+		}
+		.guests-walk > div {
+			animation: guests-walk linear both;
+			animation-timeline: --walk;
+		}
+		.guests-walk img {
+			transform-origin: 50% 100%;
+			animation: guests-step ease-in-out both alternate;
+			animation-iteration-count: 9;
+			animation-timeline: --walk;
+		}
+		.guests-party {
+			view-timeline: --party;
+		}
+		.guests-party img {
+			animation: guests-arrive cubic-bezier(0.3, 0.6, 0.4, 1) both;
+			animation-timeline: --party;
+			animation-range: entry 25% entry 100%;
+		}
+	}
+}
+@keyframes guests-walk {
+	from {
+		transform: translateX(-62%);
+	}
+	to {
+		transform: translateX(calc(100vw - 50%));
+	}
+}
+@keyframes guests-step {
+	from {
+		transform: rotate(-1.1deg);
+	}
+	50% {
+		transform: translateY(-1.6%);
+	}
+	to {
+		transform: rotate(1.1deg);
+	}
+}
+@keyframes guests-arrive {
+	from {
+		transform: translateY(62%);
+	}
 }
 .orbit-cue {
 	opacity: var(--cue, 1);
