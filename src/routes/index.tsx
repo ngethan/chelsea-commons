@@ -37,10 +37,11 @@ function App() {
 					<h1 className="relative pointer-events-none select-none font-medium text-center text-[min(17vw,8.5svh)] min-[700px]:text-[min(7.75vw,11.8svh)] tracking-[-.045em] leading-[.94]">
 						Ambition
 						<br />
-						<span className="orbit-company inline-block">
-							loves<span className="hidden min-[700px]:inline"> </span>
+						<span className="orbit-company">
+							<span>loves</span>
+							<span className="hidden min-[700px]:inline"> </span>
 							<br className="min-[700px]:hidden" />
-							company
+							<span>company</span>
 						</span>
 					</h1>
 					<span className="orbit-cue absolute bottom-4 left-4 md:bottom-8 md:left-10 text-[13px] md:text-sm leading-snug pointer-events-none">

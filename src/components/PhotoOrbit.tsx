@@ -1,40 +1,41 @@
 import { Pause, Play } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-// WebP id, description, can lead the foreground, and the ground while it's in
-// front. The colors run round the ring as a sunset and back, from the night
-// harbor's blue through the pink rooftops to the gold balloons, all light enough
-// for the black headline.
+// WebP id, description, can lead the foreground. The first waits alone; the
+// brightest sit fourth to twelfth, which pass the front as the ring lets go.
 const photos = [
-	[1, "Poker night", false, "#5ab6ff"],
-	[34, "By the Statue of Liberty", true, "#74a8ff"],
-	[16, "Rooftop mixer", false, "#8e9fff"],
-	[10, "Boat party", true, "#a897ff"],
-	[33, "Rooftop social", false, "#c08fff"],
-	[29, "Dinner with Lerer Hippeau", false, "#db8bf5"],
-	[28, "Stripe dinner", true, "#f48adb"],
-	[15, "Friends on the rooftop", false, "#ff8cbc"],
-	[14, "Making pasta", true, "#ff8a9a"],
-	[7, "Talking across the table", false, "#ff8a78"],
-	[11, "Dinner by the wine shelves", true, "#ff9257"],
-	[2, "Dinner by candlelight", false, "#ff9c3f"],
-	[19, "Builders Cup team", false, "#ffab2c"],
-	[32, "Builders Cup", true, "#ffbc22"],
-	[26, "Dinner with M13", false, "#ff9f3c"],
-	[27, "Pizza and board games at Harvey", true, "#ff8c6a"],
-	[5, "Friends at dinner", false, "#ff8bb0"],
-	[13, "Sidewalk dinner", true, "#d28cfa"],
-	[9, "Dinner with Cory Levy", false, "#8f9eff"],
+	[1, "Poker night", false],
+	[10, "Boat party", true],
+	[16, "Rooftop mixer", false],
+	[14, "Making pasta", true],
+	[29, "Dinner with Lerer Hippeau", false],
+	[27, "Pizza and board games at Harvey", true],
+	[33, "Rooftop social", false],
+	[28, "Stripe dinner", true],
+	[15, "Friends on the rooftop", false],
+	[32, "Builders Cup", true],
+	[5, "Friends at dinner", false],
+	[13, "Sidewalk dinner", true],
+	[7, "Talking across the table", false],
+	[34, "By the Statue of Liberty", true],
+	[26, "Dinner with M13", false],
+	[11, "Dinner by the wine shelves", true],
+	[2, "Dinner by candlelight", false],
+	[9, "Dinner with Cory Levy", false],
+	[19, "Builders Cup team", false],
 ] as const;
 const count = photos.length;
 const step = (2 * Math.PI) / count;
 
 // The opening acts out the headline: "Ambition" and one print, everyone rushes
-// in, and the release brings the color and uncovers "loves company".
+// in, and the release uncovers "loves company" on its way out to the orbit.
 // Seconds from the first arrival; turns are radians.
-const GATHER = 0.66;
-const SPIN = 4.2;
-const SPIN_DOWN = 0.78;
+const GATHER = 0.6;
+// A whip that dies quickly over a glide that takes its time: [turn, seconds].
+const WHIP = [2.9, 0.45];
+const GLIDE = [1.6, 1.6];
+const SPIN = WHIP[0] + GLIDE[0];
+const TOP_SPEED = WHIP[0] / WHIP[1] + GLIDE[0] / GLIDE[1];
 const SETTLED = 5;
 
 /**
@@ -54,20 +55,23 @@ export function pickOpening() {
 
 /** How far the ring still has to turn: winds up, then coasts down to nothing. */
 function spinLeft(t: number) {
-	if (t >= GATHER) return SPIN * Math.exp((GATHER - t) / SPIN_DOWN);
-	return SPIN + ((SPIN / SPIN_DOWN) * GATHER * (1 - (t / GATHER) ** 3)) / 3;
+	if (t < GATHER)
+		return SPIN + (TOP_SPEED * GATHER * (1 - (t / GATHER) ** 4)) / 4;
+	const [whip, glide] = [WHIP, GLIDE].map(
+		([turn, seconds]) => turn * Math.exp((GATHER - t) / seconds),
+	);
+	return whip + glide;
 }
 
-/** 0 while gathered, 1 on the orbit, just past 1 as the ring takes a breath. */
+/** 0 while gathered, 1 on the orbit. */
 function release(t: number) {
 	const s = Math.max(0, t - GATHER);
-	return 1 - Math.exp(-4 * s) * (Math.cos(3 * s) + (4 / 3) * Math.sin(3 * s));
+	return 1 - Math.exp(-9 * s) * (1 + 9 * s);
 }
 
 export function PhotoOrbit() {
 	const scene = useRef<HTMLDivElement>(null);
 	const [paused, setPaused] = useState(false);
-	const ground = useRef<HTMLDivElement>(null);
 	const freeze = useRef(false);
 	const redraw = useRef<() => void>(null);
 	useEffect(() => {
@@ -170,35 +174,23 @@ export function PhotoOrbit() {
 				"--cue-visibility",
 				scroll >= 1 / 6 ? "hidden" : "visible",
 			);
-			if (full && t >= GATHER - 0.06) uncover();
+			if (full && t >= GATHER) uncover();
 			// Photos late, words already out: wait and gather below them instead.
-			if (full && !t && Number(words?.currentTime) > wordsDelay)
-				aside += (1 - aside) * ease(5);
+			if (full && !t && shown() > wordsDelay) aside += (1 - aside) * ease(5);
 			// The pile covers the headline, then leaves it standing in the middle.
 			root.style.zIndex = full && t > 0 && t < GATHER + 1.4 ? "1" : "";
 			// Scrolling hands everything over to the strip, wherever the opening is.
 			const open = release(t) + (1 - release(t)) * flat;
 			const spin = spinLeft(t) * (1 - flat);
 			const rush = Math.min(1, spin / SPIN);
-			// The ring swells toward the viewer as it lets go.
-			const s = Math.max(0, t - GATHER) / 0.3;
-			const swell = 0.22 * (s * Math.exp(1 - s)) ** 2 * (1 - flat);
-			const fade = full ? 1 : Math.min(1, (t - GATHER - 0.4) / 0.5);
+			// It leans into the pile, then throws the prints out toward the viewer.
+			const squeeze = 1 - 0.18 * Math.min(1, t / GATHER) ** 4;
+			const s = Math.max(0, t - GATHER) / 0.24;
+			const swell = s * Math.exp(1 - s) * (1 - flat);
+			const fade = full ? 1 : Math.min(1, (t - GATHER - 0.4) / 0.35);
 			const rotation = phase + flat * 0.28 - spin;
 			const rise = height * 0.28;
 			const gatherY = centerY + (rise - centerY) * aside;
-			const front = (((-rotation / step) % count) + count) % count;
-			const here = Math.floor(front);
-			if (ground.current) {
-				const next = photos[(here + 1) % count][3];
-				ground.current.style.backgroundColor = `color-mix(in oklch, ${photos[here][3]}, ${next} ${Math.round((front - here) * 100)}%)`;
-				// The color bursts out from under the pile, just ahead of the prints.
-				const burst = full ? release(t * 1.5 - GATHER * 0.5) : 1;
-				ground.current.style.clipPath =
-					burst < 0.98
-						? `circle(${burst * reach * 1.4}px at 50% calc(50% + ${gatherY}px))`
-						: "none";
-			}
 			for (const [i, card] of cards.entries()) {
 				const target = i * step + rotation;
 				// Increase spacing on the tight turns without disturbing the strip.
@@ -214,18 +206,18 @@ export function PhotoOrbit() {
 				const distance = 1 - z;
 				const dx = side * radius + width * (0.003 * jitter + x * 0.032 * depth);
 				const dy =
-					depth * rise +
+					depth * (rise + swell * size * 0.4) +
 					height * (0.008 * jitter - 0.017 * side + y * 0.03 * depth);
 				const stripX = (Math.atan2(side, depth) / step) * stripStep;
 				const mix = flat * Math.max(0, 1 - 2 * far);
-				// Arrivals snowball: one, a couple, then everyone at once.
+				// Arrivals snowball, each speeding up all the way in and braking late.
 				const order = ((i * 7) % count) / count;
-				const late = Math.max(
-					0,
-					1 - Math.max(0, t - 0.36 * order ** 0.5) / 0.44,
-				);
-				const away = i ? late ** 3 * reach * (1 - flat) : 0;
-				const huddle = i ? size * (0.55 + 0.45 * ((i * 5) % 3)) : 0;
+				const land = GATHER - 0.26 * (1 - order ** 0.6);
+				const way = Math.min(1, Math.max(0, 1 - (land - t) / 0.55)) ** 1.8;
+				const away = i
+					? (1 - way * way * (3 - 2 * way)) * (reach + gatherY) * (1 - flat)
+					: 0;
+				const huddle = i ? size * squeeze * (0.55 + 0.45 * ((i * 5) % 3)) : 0;
 				const gx = side * (huddle * (phone ? 0.7 : 1.15) + away);
 				const gy = gatherY + depth * (huddle * (phone ? 0.6 : 0.24) + away);
 				const px = gx + (dx * (1 - mix) + stripX * mix - gx) * open;
@@ -237,8 +229,10 @@ export function PhotoOrbit() {
 				if (hidden) continue;
 				const { ringScale, cropX, cropY, w } = prints[i];
 				const growth = (1 - flat) * (1 - 0.39 * side ** 2) * ringScale + flat;
-				const small = (size * (i ? 0.8 : 0.64)) / w;
-				const scale = (small + (growth - small) * open) * (1 + swell);
+				const small = (size * (i ? 0.8 * squeeze : 0.64)) / w;
+				const scale =
+					(small + (growth - small) * open) *
+					(1 + swell * (phone ? 0.5 : 1) * (0.35 + 0.35 * depth));
 				// Crop only as the prints grow, so the visible edges glide together.
 				const crop = flat / growth;
 				const lean =
@@ -258,11 +252,17 @@ export function PhotoOrbit() {
 			}
 		}
 		// Runs from first paint, and uncovers the words by itself if photos are late.
-		const words = document.querySelector(".orbit-company")?.getAnimations()[0];
-		const wordsDelay = words?.effect?.getTiming().delay ?? 0;
+		const words =
+			document
+				.querySelector(".orbit-company")
+				?.getAnimations({ subtree: true }) ?? [];
+		const wordsDelay = words[0]?.effect?.getTiming().delay ?? 0;
+		const shown = () => Number(words[0]?.currentTime ?? 0);
 		function uncover() {
-			if (words && Number(words.currentTime) < wordsDelay)
-				words.currentTime = wordsDelay;
+			const skip = wordsDelay - shown();
+			if (skip > 0)
+				for (const word of words)
+					word.currentTime = Number(word.currentTime) + skip;
 		}
 		function requestDraw() {
 			if (visible && !frame) frame = requestAnimationFrame(draw);
@@ -349,7 +349,7 @@ export function PhotoOrbit() {
 			requestDraw();
 		}
 		const alone = new Promise((done) =>
-			setTimeout(done, full ? 450 - Number(words?.currentTime ?? 0) : 0),
+			setTimeout(done, full ? 250 - shown() : 0),
 		);
 		const loaded = Promise.allSettled(cards.map((card) => card.decode()));
 		const patience = new Promise((done) => setTimeout(done, 4000));
@@ -409,11 +409,6 @@ export function PhotoOrbit() {
 				)}
 			</button>
 			<div
-				ref={ground}
-				className="orbit-ground pointer-events-none absolute inset-0"
-				style={{ backgroundColor: photos[0][3] }}
-			/>
-			<div
 				ref={scene}
 				className="absolute inset-0 cursor-grab active:cursor-grabbing touch-pan-y touch-pinch-zoom select-none perspective-[1000px] isolate"
 			>
@@ -421,6 +416,8 @@ export function PhotoOrbit() {
 					<img
 						key={id}
 						draggable={false}
+						// The first print stays on top, the brighter ones above the rest.
+						style={{ zIndex: count - i }}
 						fetchPriority={i ? undefined : "high"}
 						className="orbit-print absolute top-1/2 left-1/2 max-w-none rounded-[5px] pointer-events-none opacity-0"
 						src={`/orbit/${id}.webp`}
