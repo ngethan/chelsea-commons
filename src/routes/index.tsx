@@ -1,12 +1,12 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
-import { Footer } from "../components/Footer";
 import {
 	LogoMarquee,
 	MEMBER_COMPANIES,
 	PARTNERS,
 } from "../components/LogoMarquee";
+import { PhotoFooter } from "../components/PhotoFooter";
 import { PhotoOrbit } from "../components/PhotoOrbit";
 
 import {
@@ -247,7 +247,7 @@ function App() {
 				<LogoMarquee label="Our members work at" logos={MEMBER_COMPANIES} />
 				<FAQSection />
 			</main>
-			<Footer location="New York and San Francisco" />
+			<PhotoFooter />
 		</div>
 	);
 }
