@@ -1,5 +1,6 @@
 import { Pause, Play } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type ComponentProps, useEffect, useRef, useState } from "react";
+import { createOrbit } from "./orbit-gl";
 
 // WebP id, description, can lead the foreground, accent drawn from the print
 const photos = [
@@ -26,6 +27,22 @@ const photos = [
 const count = photos.length;
 const step = (2 * Math.PI) / count;
 
+export function OrbitPhoto({
+	photo,
+	alt,
+	...props
+}: ComponentProps<"img"> & { photo: number }) {
+	return (
+		<picture>
+			<source
+				media="(max-width: 600px)"
+				srcSet={`/orbit/small/${photo}.webp`}
+			/>
+			<img {...props} src={`/orbit/${photo}.webp`} alt={alt} />
+		</picture>
+	);
+}
+
 export function PhotoOrbit() {
 	const scene = useRef<HTMLDivElement>(null);
 	const [paused, setPaused] = useState(false);
@@ -42,6 +59,10 @@ export function PhotoOrbit() {
 		const root = scene.current;
 		redraw.current = requestDraw;
 		const cards = Array.from(root.querySelectorAll("img"));
+		const canvas = root.querySelector("canvas");
+		if (!canvas) return;
+		let renderer = createOrbit(canvas, cards);
+		const order = cards.map((_, i) => i);
 		const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 		let width = 0;
 		let height = 0;
@@ -56,11 +77,18 @@ export function PhotoOrbit() {
 		let drift = 0;
 		let drag = 0;
 		let scroll = 0;
+		let swing = 0;
 		let front = -1;
 		let radius = 0;
 		let stripStep = 0;
 		let flat = 0;
-		const prints: { cropX: number; cropY: number; ringScale: number }[] = [];
+		const prints: {
+			w: number;
+			h: number;
+			cropX: number;
+			cropY: number;
+			ringScale: number;
+		}[] = [];
 		let x = 0;
 		let y = 0;
 		let targetX = 0;
@@ -80,9 +108,18 @@ export function PhotoOrbit() {
 			const goal = still
 				? 0
 				: Math.max(0, Math.min(1, -root.getBoundingClientRect().top / height));
-			scroll += (goal - scroll) * ease(14);
+			const travel = (goal - scroll) * ease(14);
+			scroll += travel;
 			if (Math.abs(goal - scroll) < 0.0001 || still) scroll = goal;
-			if (still) elapsed = Math.max(elapsed, 2);
+			if (still) {
+				elapsed = 2;
+				phase = 0;
+				swing = 0;
+				velocity = 0;
+				drag = 0;
+				x = 0;
+				y = 0;
+			}
 			if (!frozen) {
 				elapsed += dt;
 				// Let the idle motor slow down independently of a throw.
@@ -90,7 +127,10 @@ export function PhotoOrbit() {
 				phase += dt * drift;
 				x += (targetX - x) * ease(4);
 				y += (targetY - y) * ease(4);
-				const friction = press ? 26 : 3.2;
+				if (!press)
+					velocity = Math.max(-7, Math.min(7, velocity + travel * 13));
+				const friction = press ? 26 : 1.28 + flat * 3.5;
+				swing += (Math.tanh((velocity + drag * 25) / 3) - swing) * ease(7);
 				drag += (velocity * ease(friction)) / friction;
 				velocity *= Math.exp(-friction * dt);
 			}
@@ -118,8 +158,17 @@ export function PhotoOrbit() {
 				front = nearest;
 				if (wash.current) wash.current.style.backgroundColor = photos[front][3];
 			}
-			const rise = height * 0.28;
-			for (const [i, card] of cards.entries()) {
+			// The rim banks into the throw a beat behind the hand.
+			const bank = renderer ? swing * (1 - flat) : 0;
+			const rise = height * (0.28 - 0.007 * bank ** 2);
+			renderer?.clear();
+			if (renderer)
+				order.sort(
+					(a, b) =>
+						Math.cos(a * step + rotation) - Math.cos(b * step + rotation),
+				);
+			for (const i of order) {
+				const card = cards[i];
 				const target = i * step + rotation;
 				// Increase spacing on the tight turns without disturbing the strip.
 				const angle = phone
@@ -132,25 +181,66 @@ export function PhotoOrbit() {
 				const z = depth * 0.22 * (1 - flat);
 				// Keep the projected ellipse centered while perspective sizes each print.
 				const distance = 1 - z;
-				const spread = 1 + intro * (0.21 + 0.16 * jitter);
+				const spread = 1 - 0.045 * bank ** 2 + intro * (0.21 + 0.16 * jitter);
 				const dx =
 					side * radius * spread + width * (0.003 * jitter + x * 0.032 * depth);
 				const dy =
 					depth * rise * spread +
-					height * (0.008 * jitter - 0.017 * side + y * 0.03 * depth);
+					height *
+						(0.008 * jitter -
+							0.017 * side +
+							y * 0.033 * depth +
+							(phone ? 0.13 : 0.069) * side * bank);
 				const stripX = (Math.atan2(side, depth) / step) * stripStep;
 				const mix = flat * Math.max(0, 1 - 2 * far);
 				const px = dx * (1 - mix) + stripX * mix;
 				const py = dy * (1 - mix) + height * 0.31 * mix;
 				const hidden =
 					Math.abs(px) > width / 2 + stripStep || flat * far >= 1 / 6;
-				if (card.hidden !== hidden) card.hidden = hidden;
+				if (!renderer && card.hidden !== hidden) card.hidden = hidden;
 				if (hidden) continue;
-				const { ringScale, cropX, cropY } = prints[i];
+				const { w, h, ringScale, cropX, cropY } = prints[i];
 				const growth = (1 - flat) * (1 - 0.39 * side ** 2) * ringScale + flat;
 				const scale = (1 - 0.83 * intro) * growth;
 				// Crop only as the prints grow, so the visible edges glide together.
 				const crop = flat / growth;
+				if (renderer) {
+					const ring = 1 - flat;
+					const turn = phone ? side * 2.05 : side;
+					const tip = Math.min(1, Math.abs(turn));
+					const yaw =
+						(turn * 0.43 +
+							x * 0.46 +
+							Math.sign(turn) * tip ** 10 * (0.58 + Math.abs(swing) * 2) +
+							swing * 0.54) *
+						ring;
+					const pitch =
+						(y * -0.4 - depth * 0.12 + 0.16 * jitter + swing * 0.25 * side) *
+						ring;
+					const roll =
+						(jitter * 0.095 +
+							side * 0.055 -
+							intro * 0.33 +
+							swing * depth * 0.31) *
+						ring;
+					const bend = (0.14 * jitter + 0.24 * side + 0.39 * swing) * ring;
+					renderer.draw(i, {
+						x: px,
+						y: py,
+						width: (w * scale) / distance,
+						height: (h * scale) / distance,
+						u: 1 - (2 * cropX * crop) / w,
+						v: 1 - (2 * cropY * crop) / h,
+						yaw,
+						pitch,
+						roll,
+						bend,
+						opacity:
+							(1 - far * 0.22) * (1 - intro) * Math.max(0, 1 - flat * far * 6),
+						blur: far * far * 1.35,
+					});
+					continue;
+				}
 				card.style.clipPath = flat
 					? `inset(${cropY * crop}px ${cropX * crop}px round 5px)`
 					: "";
@@ -172,7 +262,7 @@ export function PhotoOrbit() {
 			width = root.clientWidth;
 			height = root.clientHeight;
 			phone = width < 700 || height > width * 1.1;
-			radius = width * (phone ? 1.23 : 0.44);
+			radius = width * (phone ? (renderer ? 1.12 : 1.23) : 0.44);
 			const size = phone
 				? Math.min(width * 0.35, height * 0.163)
 				: Math.min(width * 0.112, height * 0.195);
@@ -189,19 +279,28 @@ export function PhotoOrbit() {
 				const w = Math.max(stripWidth, stripHeight * aspect);
 				card.style.width = `${w}px`;
 				prints[i] = {
+					w,
+					h: w / aspect,
 					cropX: (w - stripWidth) / 2,
 					cropY: (w / aspect - stripHeight) / 2,
 					ringScale: (size * (photos[i][2] ? 1 : 0.64)) / w,
 				};
 			}
+			renderer?.resize(width, height);
 			requestDraw();
 		}
+		const fallback = () => {
+			renderer?.dispose();
+			renderer = undefined;
+			canvas.hidden = true;
+			resize();
+		};
 		function leave() {
 			targetX = 0;
 			targetY = 0;
 		}
 		function down(e: PointerEvent) {
-			if (!e.isPrimary || e.button !== 0) return;
+			if (!e.isPrimary || e.button !== 0 || reduced.matches) return;
 			press = e;
 			previous = e.clientX;
 			stamp = e.timeStamp;
@@ -211,24 +310,21 @@ export function PhotoOrbit() {
 		}
 		function move(e: PointerEvent) {
 			if (!e.isPrimary) return;
-			if (!press) {
-				targetX = e.clientX / width - 0.5;
-				targetY = e.clientY / height - 0.5;
-				return;
-			}
+			targetX = e.clientX / width - 0.5;
+			const top = root.getBoundingClientRect().top;
+			targetY = (e.clientY - top) / height - 0.5;
+			if (press?.pointerId !== e.pointerId) return;
 			if (!dragged && Math.abs(e.clientX - press.clientX) < 5) return;
 			dragged = true;
 			root.setPointerCapture(e.pointerId);
 			const dragRadius = radius * (1 - flat) + (stripStep / step) * flat;
 			const delta =
 				((e.clientX - previous) / dragRadius) *
-				(press.clientY < root.getBoundingClientRect().top + height / 2
-					? -1
-					: 1);
+				(press.clientY < top + height / 2 ? -1 : 1);
 			drag += delta;
 			const ms = Math.max(1, e.timeStamp - stamp);
-			const speed = 3 * Math.tanh((delta * 1000) / (3 * ms));
-			releaseSpeed += (speed - releaseSpeed) * (1 - Math.exp(-ms / 60));
+			const speed = 7 * Math.tanh((delta * 1700) / (7 * ms));
+			releaseSpeed += (speed - releaseSpeed) * (1 - Math.exp(-ms / 42));
 			previous = e.clientX;
 			stamp = e.timeStamp;
 			requestDraw();
@@ -236,6 +332,7 @@ export function PhotoOrbit() {
 		function up(e: PointerEvent) {
 			if (e.pointerId !== press?.pointerId) return;
 			press = null;
+			if (e.pointerType === "touch") leave();
 			velocity =
 				e.type === "pointercancel" || freeze.current || reduced.matches
 					? 0
@@ -244,13 +341,16 @@ export function PhotoOrbit() {
 		}
 		const observer = new IntersectionObserver(([entry]) => {
 			visible = entry.isIntersecting;
-			if (visible) requestDraw();
-			else {
+			if (visible) {
+				last = 0;
+				requestDraw();
+			} else {
 				cancelAnimationFrame(frame);
 				frame = 0;
 			}
 		});
 		observer.observe(root);
+		canvas.addEventListener("webglcontextlost", fallback);
 		const sizing = new ResizeObserver(resize);
 		sizing.observe(root);
 		root.addEventListener("load", resize, true);
@@ -264,6 +364,8 @@ export function PhotoOrbit() {
 		return () => {
 			redraw.current = null;
 			observer.disconnect();
+			canvas.removeEventListener("webglcontextlost", fallback);
+			renderer?.dispose();
 			sizing.disconnect();
 			root.removeEventListener("load", resize, true);
 			cancelAnimationFrame(frame);
@@ -298,13 +400,17 @@ export function PhotoOrbit() {
 				ref={scene}
 				className="absolute inset-0 cursor-grab active:cursor-grabbing touch-pan-y touch-pinch-zoom select-none perspective-[1000px] isolate"
 			>
+				<canvas
+					inert
+					className="absolute inset-0 size-full pointer-events-none"
+				/>
 				{photos.map(([id, label]) => (
-					<img
+					<OrbitPhoto
 						key={id}
+						photo={id}
+						alt={label}
 						draggable={false}
 						className="absolute top-1/2 left-1/2 max-w-none rounded-[5px] pointer-events-none opacity-0"
-						src={`/orbit/${id}.webp`}
-						alt={label}
 						onError={(e) => {
 							e.currentTarget.style.display = "none";
 						}}

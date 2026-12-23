@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Footer } from "../components/Footer";
 import { LogoMarquee, PARTNERS } from "../components/LogoMarquee";
 import { Navbar } from "../components/Navbar";
-import { PhotoOrbit } from "../components/PhotoOrbit";
+import { OrbitPhoto, PhotoOrbit } from "../components/PhotoOrbit";
 import { buildSeoTags, homeDescription } from "../site-config";
 
 export const Route = createFileRoute("/")({
@@ -84,10 +84,10 @@ function App() {
 						</div>
 						<div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3">
 							{PAST_EVENT_PHOTOS.map(([id, label]) => (
-								<img
+								<OrbitPhoto
 									key={id}
 									loading="lazy"
-									src={`/orbit/${id}.webp`}
+									photo={id}
 									alt={label}
 									className="w-full aspect-[3/2] rounded-[5px] object-cover"
 								/>
