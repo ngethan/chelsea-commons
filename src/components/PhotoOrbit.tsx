@@ -1,46 +1,44 @@
-import {
-	ArrowLeft,
-	ArrowRight,
-	MoveHorizontal,
-	Pause,
-	Play,
-	X,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Pause, Play, X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { type RefObject, useEffect, useRef, useState } from "react";
 
-// WebP id, description, can lead the foreground
+// WebP id, description, can lead the foreground, accent drawn from the print
 const photos = [
-	[10, "Boat party", true],
-	[15, "Friends on the rooftop", false],
-	[14, "Making pasta", true],
-	[1, "Poker night", false],
-	[34, "By the Statue of Liberty", true],
-	[5, "Friends at dinner", false],
-	[11, "Dinner by the wine shelves", true],
-	[16, "Rooftop mixer", false],
-	[7, "Talking across the table", false],
-	[27, "Pizza and board games at Harvey", true],
-	[26, "Dinner with M13", false],
-	[32, "Builders Cup", true],
-	[2, "Dinner by candlelight", false],
-	[9, "Dinner with Cory Levy", false],
-	[13, "Sidewalk dinner", true],
-	[19, "Builders Cup team", false],
-	[33, "Rooftop social", false],
-	[28, "Stripe dinner", true],
-	[29, "Dinner with Lerer Hippeau", false],
+	[10, "Boat party", true, "#2a95c0"],
+	[15, "Friends on the rooftop", false, "#b68685"],
+	[14, "Making pasta", true, "#c0732a"],
+	[1, "Poker night", false, "#467360"],
+	[34, "By the Statue of Liberty", true, "#437783"],
+	[5, "Friends at dinner", false, "#c0702a"],
+	[11, "Dinner by the wine shelves", true, "#c0652a"],
+	[16, "Rooftop mixer", false, "#90718c"],
+	[7, "Talking across the table", false, "#c08d2a"],
+	[27, "Pizza and board games at Harvey", true, "#965550"],
+	[26, "Dinner with M13", false, "#507e92"],
+	[32, "Builders Cup", true, "#c0a02a"],
+	[2, "Dinner by candlelight", false, "#c0682a"],
+	[9, "Dinner with Cory Levy", false, "#c0882a"],
+	[13, "Sidewalk dinner", true, "#2a80c0"],
+	[19, "Builders Cup team", false, "#92703c"],
+	[33, "Rooftop social", false, "#bb7877"],
+	[28, "Stripe dinner", true, "#c0682a"],
+	[29, "Dinner with Lerer Hippeau", false, "#995d72"],
 ] as const;
 const count = photos.length;
 const step = (2 * Math.PI) / count;
+// Render above display size so the near prints stay crisp under perspective.
+const oversample = 1.5;
 
 export function PhotoOrbit({
 	mark,
 }: { mark: RefObject<SVGSVGElement | null> }) {
 	const scene = useRef<HTMLDivElement>(null);
 	const [paused, setPaused] = useState(false);
-	const [current, select] = useState<number | null>(null);
-	const stopped = paused || current !== null;
+	const [current, select] = useState(0);
+	const [open, setOpen] = useState(false);
+	const origin = useRef("center");
+	const wash = useRef<HTMLDivElement>(null);
+	const stopped = paused || open;
 	const freeze = useRef(false);
 	const redraw = useRef<() => void>(null);
 	useEffect(() => {
@@ -66,6 +64,12 @@ export function PhotoOrbit({
 		let elapsed = 0;
 		let phase = 0;
 		let velocity = 0;
+		let releaseSpeed = 0;
+		let drift = 0;
+		let drag = 0;
+		let scroll = 0;
+		let front = -1;
+		let radius = 0;
 		let x = 0;
 		let y = 0;
 		let targetX = 0;
@@ -79,20 +83,34 @@ export function PhotoOrbit({
 			const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
 			last = now;
 			const still = reduced.matches;
-			if (still || freeze.current || press) elapsed = Math.max(2, elapsed);
-			if (!freeze.current && !press && !still) {
-				elapsed += dt;
-				phase += dt * ((hovering ? 0.012 : 0.087) + velocity);
-				velocity *= Math.exp(-4 * dt);
-				x += (targetX - x) * (1 - Math.exp(-5 * dt));
-				y += (targetY - y) * (1 - Math.exp(-5 * dt));
-				requestDraw();
-			}
-			const scroll = still
+			const frozen = freeze.current || still;
+			const ease = (rate: number) => 1 - Math.exp(-rate * dt);
+			const goal = still
 				? 0
 				: Math.max(0, Math.min(1, -root.getBoundingClientRect().top / height));
+			scroll += (goal - scroll) * ease(14);
+			if (Math.abs(goal - scroll) < 0.0001 || still) scroll = goal;
+			if (still) elapsed = Math.max(elapsed, 2);
+			if (!frozen) {
+				elapsed += dt;
+				// Let the idle motor slow down independently of a throw.
+				drift +=
+					((press ? 0 : hovering ? 0.009 : 0.082) - drift) *
+					ease(press ? 22 : 4);
+				phase += dt * drift;
+				x += (targetX - x) * ease(4);
+				y += (targetY - y) * ease(4);
+				const friction = press ? 26 : 3.2;
+				drag += (velocity * ease(friction)) / friction;
+				velocity *= Math.exp(-friction * dt);
+			}
+			// Carry the last few pixels of a swipe through release.
+			const follow = frozen ? drag : drag * ease(32);
+			phase += follow;
+			drag -= follow;
+			if (!frozen || scroll !== goal) requestDraw();
 			// Straighten the front arc into a contact strip as the headline leaves.
-			const t = Math.min(1, scroll / 0.52);
+			const t = Math.min(1, scroll / 0.56);
 			const flat = t * t * (3 - 2 * t);
 			root.parentElement?.style.setProperty(
 				"--cue",
@@ -102,37 +120,49 @@ export function PhotoOrbit({
 				"--cue-visibility",
 				scroll >= 1 / 6 ? "hidden" : "visible",
 			);
+			const rotation = phase + flat * 0.28;
+			const nearest = ((Math.round(-rotation / step) % count) + count) % count;
+			if (nearest !== front) {
+				front = nearest;
+				const color = photos[front][3];
+				if (mark.current) mark.current.style.color = color;
+				if (wash.current) wash.current.style.backgroundColor = color;
+			}
 			if (mark.current)
-				mark.current.style.transform = `rotate(${-phase - flat * 0.64 - Math.max(0, 1 - elapsed / 1.5) ** 2 * 2}rad)`;
-			const radius = width * (phone ? 1.02 : 0.44);
-			const rise = height * (phone ? 0.289 : 0.276);
+				mark.current.style.transform = `rotate(${-rotation - Math.max(0, 1 - elapsed / 1.5) ** 2 * 2}rad)`;
+			const rise = height * 0.28;
 			for (const [i, card] of cards.entries()) {
 				// Split the deck at the mark and deal around the type in both directions.
-				const target = i * step + phase + flat * 0.64;
+				const target = i * step + rotation;
 				const start = i < count / 8 ? -Math.PI * 0.75 : Math.PI * 1.25;
 				const delay = (Math.PI - Math.abs(start - i * step)) * 0.14;
 				const intro =
 					Math.max(0, 1 - Math.max(0, elapsed - delay) / 1.25) ** 2.5;
-				const angle = target + (start - target) * intro;
+				// Increase spacing on the tight turns without disturbing the strip.
+				const orbit = phone
+					? target
+					: target - 0.055 * Math.sin(2 * target) * (1 - flat);
+				const angle = orbit + (start - orbit) * intro;
 				const side = Math.sin(angle);
 				const depth = Math.cos(angle);
 				const far = Math.max(0, -depth);
 				const jitter = Math.sin(i * 8.2 + elapsed * 0.52);
-				const z = (depth * 0.245 + Math.sin(i * 4) * 0.04) * (1 - flat);
+				const z = depth * 0.22 * (1 - flat);
 				// Keep the projected ellipse centered while perspective sizes each print.
 				const distance = 1 - z;
-				const dx = side * radius + width * (0.012 * jitter + x * 0.032 * depth);
+				const dx = side * radius + width * (0.003 * jitter + x * 0.032 * depth);
 				const dy =
 					depth * rise +
-					height * (0.022 * jitter - 0.025 * side + y * 0.03 * depth);
-				const stripX =
-					(Math.atan2(side, depth) / step) * width * (phone ? 0.44 : 0.178);
+					height * (0.008 * jitter - 0.017 * side + y * 0.03 * depth);
+				// Only unwrap the front half. The back fades in place, clear of the headline.
+				const stripX = (Math.asin(side) / step) * width * (phone ? 0.49 : 0.17);
+				const mix = flat * Math.max(0, 1 - 2 * far);
 				const px =
-					(dx * (1 - flat) + stripX * flat) * (1 - intro) -
+					(dx * (1 - mix) + stripX * mix) * (1 - intro) -
 					side * originX * Math.SQRT2 * intro;
 				const py =
-					dy * (1 - flat) +
-					height * 0.31 * flat +
+					dy * (1 - mix) +
+					height * 0.31 * mix +
 					(originY + rise * Math.SQRT1_2) * intro ** 4;
 				const hidden = Math.abs(px) > width * 0.72 || flat * far >= 1 / 6;
 				if (card.hidden !== hidden) card.hidden = hidden;
@@ -140,15 +170,16 @@ export function PhotoOrbit({
 				const tabIndex = Math.abs(px) < width * 0.49 ? 0 : -1;
 				if (card.tabIndex !== tabIndex) card.tabIndex = tabIndex;
 				const scale =
-					(1 - intro) * ((1 - flat) * (1 - 0.16 * side ** 2) + flat * 1.35);
-				card.style.transform = `translate(-50%,-50%) translate3d(${px * distance}px,${py * distance}px,${z * 1000}px) rotateY(${(side * 27 + x * 12) * (1 - flat)}deg) rotateX(${(y * -10 - depth * 8) * (1 - flat)}deg) rotateZ(${(jitter * 5 + side * 3 - intro * 35) * (1 - flat)}deg) scale(${scale})`;
+					(1 - intro) * ((1 - flat) * (1 - 0.39 * side ** 2) + flat * 1.35);
+				card.style.transform = `translate(-50%,-50%) translate3d(${px * distance}px,${py * distance}px,${z * 1000}px) rotateY(${(side * 16 + x * 12) * (1 - flat)}deg) rotateX(${(y * -10 - depth * 8) * (1 - flat)}deg) rotateZ(${(jitter * 3.5 + side * 2 - intro * 35) * (1 - flat)}deg) scale(${scale / oversample})`;
 				card.style.opacity = String(
-					(1 - far * 0.53) * (1 - intro) * Math.max(0, 1 - flat * far * 6),
+					(1 - far * 0.4) * (1 - intro) * Math.max(0, 1 - flat * far * 6),
 				);
 
-				card.style.zIndex = String(Math.round(100 + z * 100));
 				card.style.filter =
-					far > 0.25 ? `blur(${Math.round(far * 4) * 0.5}px)` : "none";
+					far > 0
+						? `blur(${(far ** 2 * 2.4).toFixed(2)}px) saturate(${(1 - far * 0.25).toFixed(2)})`
+						: "none";
 			}
 		}
 		function requestDraw() {
@@ -167,13 +198,18 @@ export function PhotoOrbit({
 					height / 2;
 			}
 			phone = width < 700 || height > width * 1.1;
+			radius = width * (phone ? 1.23 : 0.44);
 			for (const [i, card] of cards.entries()) {
 				const size = phone
-					? Math.min(width * 0.32, height * 0.17)
-					: Math.min(width * 0.118, height * 0.195);
-				card.style.width = `${size * (photos[i][2] ? 1 : 0.64)}px`;
+					? Math.min(width * 0.35, height * 0.163)
+					: Math.min(width * 0.112, height * 0.195);
+				card.style.width = `${oversample * size * (photos[i][2] ? 1 : 0.64)}px`;
 			}
 			requestDraw();
+		}
+		function over(e: PointerEvent) {
+			hovering =
+				e.pointerType === "mouse" && e.target instanceof HTMLImageElement;
 		}
 		function leave() {
 			hovering = false;
@@ -186,13 +222,12 @@ export function PhotoOrbit({
 			previous = e.clientX;
 			stamp = e.timeStamp;
 			dragged = false;
-			velocity = 0;
+			releaseSpeed = 0;
+			requestDraw();
 		}
 		function move(e: PointerEvent) {
 			if (!e.isPrimary) return;
 			if (!press) {
-				hovering =
-					e.pointerType === "mouse" && e.target instanceof HTMLImageElement;
 				targetX = e.clientX / width - 0.5;
 				targetY = e.clientY / height - 0.5;
 				return;
@@ -201,15 +236,14 @@ export function PhotoOrbit({
 			dragged = true;
 			root.setPointerCapture(e.pointerId);
 			const delta =
-				((e.clientX - previous) / (width * (phone ? 1.02 : 0.44))) *
+				((e.clientX - previous) / radius) *
 				(press.clientY < root.getBoundingClientRect().top + height / 2
 					? -1
 					: 1);
-			phase += delta;
-			velocity = Math.max(
-				-4,
-				Math.min(4, (delta * 1000) / Math.max(8, e.timeStamp - stamp)),
-			);
+			drag += delta;
+			const ms = Math.max(1, e.timeStamp - stamp);
+			const speed = 3 * Math.tanh((delta * 1000) / (3 * ms));
+			releaseSpeed += (speed - releaseSpeed) * (1 - Math.exp(-ms / 60));
 			previous = e.clientX;
 			stamp = e.timeStamp;
 			requestDraw();
@@ -217,8 +251,10 @@ export function PhotoOrbit({
 		function up(e: PointerEvent) {
 			if (e.pointerId !== press?.pointerId) return;
 			press = null;
-			if (e.timeStamp - stamp > 80 || freeze.current || reduced.matches)
-				velocity = 0;
+			velocity =
+				e.type === "pointercancel" || freeze.current || reduced.matches
+					? 0
+					: releaseSpeed * Math.exp(-(e.timeStamp - stamp) / 75);
 			requestDraw();
 		}
 		function click(e: MouseEvent) {
@@ -235,6 +271,7 @@ export function PhotoOrbit({
 		observer.observe(root);
 		const sizing = new ResizeObserver(resize);
 		sizing.observe(root);
+		root.addEventListener("pointerover", over);
 		root.addEventListener("pointerleave", leave);
 		root.addEventListener("pointerdown", down);
 		root.addEventListener("pointermove", move);
@@ -248,6 +285,7 @@ export function PhotoOrbit({
 			observer.disconnect();
 			sizing.disconnect();
 			cancelAnimationFrame(frame);
+			root.removeEventListener("pointerover", over);
 			root.removeEventListener("pointerleave", leave);
 			root.removeEventListener("pointerdown", down);
 			root.removeEventListener("pointermove", move);
@@ -259,10 +297,26 @@ export function PhotoOrbit({
 		};
 	}, [mark]);
 	function stepBy(direction: number) {
-		select((index) => ((index ?? 0) + direction + count) % count);
+		select((index) => (index + direction + count) % count);
 	}
 	return (
 		<>
+			<button
+				className="absolute z-10 right-5 bottom-5 bg-white p-3 rounded-full motion-reduce:hidden opacity-0 pointer-events-none focus-visible:opacity-100 focus-visible:pointer-events-auto"
+				type="button"
+				aria-label={paused ? "Play orbit" : "Pause orbit"}
+				onClick={() => setPaused(!paused)}
+			>
+				{paused ? (
+					<Play size={14} fill="currentColor" />
+				) : (
+					<Pause size={14} fill="currentColor" />
+				)}
+			</button>
+			<div
+				ref={wash}
+				className="pointer-events-none absolute inset-0 opacity-[0.07] [mask-image:radial-gradient(ellipse_50%_30%_at_50%_82%,black,transparent)] motion-safe:transition-colors duration-[1600ms]"
+			/>
 			<div
 				ref={scene}
 				className="absolute inset-0 cursor-grab active:cursor-grabbing touch-pan-y touch-pinch-zoom select-none perspective-[1000px] isolate"
@@ -271,12 +325,17 @@ export function PhotoOrbit({
 					<button
 						key={id}
 						type="button"
-						onClick={() => select(i)}
+						onClick={(e) => {
+							const rect = e.currentTarget.getBoundingClientRect();
+							origin.current = `calc(50% + ${rect.x + rect.width / 2 - innerWidth / 2}px) calc(50% + ${rect.y + rect.height / 2 - innerHeight / 2}px)`;
+							select(i);
+							setOpen(true);
+						}}
 						className="absolute top-1/2 left-1/2 opacity-0 cursor-zoom-in active:cursor-grabbing"
 					>
 						<img
 							draggable={false}
-							className="w-full rounded-[3px] grayscale hover:grayscale-0 hover:scale-110 motion-safe:transition duration-300"
+							className="w-full rounded-[5px] motion-safe:hover:scale-105 motion-safe:transition-transform duration-500 ease-out"
 							src={`/orbit/${id}.webp`}
 							alt={label}
 							onError={(e) => {
@@ -288,67 +347,53 @@ export function PhotoOrbit({
 					</button>
 				))}
 			</div>
-			<div className="orbit-cue absolute left-1/2 -translate-x-1/2 bottom-5 md:bottom-8 flex items-center gap-2 text-sm whitespace-nowrap">
-				<MoveHorizontal size={18} strokeWidth={1.5} /> Drag to spin
-				<button
-					className="motion-reduce:hidden cursor-pointer p-3 rounded-full hover:bg-black/5"
-					type="button"
-					aria-label={paused ? "Play orbit" : "Pause orbit"}
-					onClick={() => setPaused(!paused)}
-				>
-					{paused ? (
-						<Play size={14} fill="currentColor" />
-					) : (
-						<Pause size={14} fill="currentColor" />
-					)}
-				</button>
-			</div>
-			<Dialog.Root open={current !== null} onOpenChange={() => select(null)}>
+			<Dialog.Root open={open} onOpenChange={setOpen}>
 				<Dialog.Portal>
-					<Dialog.Overlay className="fixed inset-0 bg-black/95 z-(--z-modal-backdrop)" />
-					{current !== null && (
-						<Dialog.Content
-							aria-describedby={undefined}
-							className="fixed inset-0 m-auto w-fit h-fit max-w-[92vw] text-white z-(--z-modal) outline-none"
-							onKeyDown={(e) => {
-								if (e.key === "ArrowLeft") stepBy(-1);
-								if (e.key === "ArrowRight") stepBy(1);
-							}}
+					<Dialog.Overlay className="orbit-shade fixed inset-0 bg-black/95 z-(--z-modal-backdrop)" />
+
+					<Dialog.Content
+						aria-describedby={undefined}
+						style={{ transformOrigin: origin.current }}
+						className="orbit-view fixed inset-0 m-auto w-[min(900px,92vw)] h-fit text-white z-(--z-modal) outline-none"
+						onKeyDown={(e) => {
+							if (e.key === "ArrowLeft") stepBy(-1);
+							if (e.key === "ArrowRight") stepBy(1);
+						}}
+					>
+						<Dialog.Close
+							className="absolute -top-12 right-0 py-2 cursor-pointer"
+							aria-label="Close"
 						>
-							<Dialog.Close
-								className="absolute -top-12 right-0 py-2 cursor-pointer"
-								aria-label="Close"
+							<X />
+						</Dialog.Close>
+						<img
+							key={current}
+							className="h-[min(65svh,92vw)] w-full object-contain"
+							src={`/orbit/${photos[current][0]}.webp`}
+							alt=""
+						/>
+						<div className="flex items-center mt-2 gap-2">
+							<Dialog.Title className="mr-auto">
+								{photos[current][1]}
+							</Dialog.Title>
+							<button
+								type="button"
+								className="p-2 cursor-pointer"
+								aria-label="Previous photo"
+								onClick={() => stepBy(-1)}
 							>
-								<X />
-							</Dialog.Close>
-							<img
-								className="max-h-[68svh] mx-auto"
-								src={`/orbit/${photos[current][0]}.webp`}
-								alt=""
-							/>
-							<div className="flex items-center mt-2 gap-2">
-								<Dialog.Title className="mr-auto">
-									{photos[current][1]}
-								</Dialog.Title>
-								<button
-									type="button"
-									className="p-2 cursor-pointer"
-									aria-label="Previous photo"
-									onClick={() => stepBy(-1)}
-								>
-									<ArrowLeft />
-								</button>
-								<button
-									type="button"
-									className="p-2 cursor-pointer"
-									aria-label="Next photo"
-									onClick={() => stepBy(1)}
-								>
-									<ArrowRight />
-								</button>
-							</div>
-						</Dialog.Content>
-					)}
+								<ArrowLeft />
+							</button>
+							<button
+								type="button"
+								className="p-2 cursor-pointer"
+								aria-label="Next photo"
+								onClick={() => stepBy(1)}
+							>
+								<ArrowRight />
+							</button>
+						</div>
+					</Dialog.Content>
 				</Dialog.Portal>
 			</Dialog.Root>
 		</>

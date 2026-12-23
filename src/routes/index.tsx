@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useRef, useState } from "react";
 import { Footer } from "../components/Footer";
 import {
@@ -15,14 +15,13 @@ import {
 	AccordionItem,
 	AccordionTrigger,
 } from "../components/ui/accordion";
-import { buildSeoTags } from "../site-config";
+import { buildSeoTags, homeDescription } from "../site-config";
 
 export const Route = createFileRoute("/")({
 	head: () => {
 		const seo = buildSeoTags({
 			title: "Chelsea Commons",
-			description:
-				"A community of young, ambitious builders, operators, and founders in New York.",
+			description: homeDescription,
 			path: "/",
 		});
 		return {
@@ -42,8 +41,7 @@ export const Route = createFileRoute("/")({
 const FAQS = [
 	{
 		question: "What is Chelsea Commons?",
-		answer:
-			"A community of young, ambitious builders, operators, and founders in New York. It started as twelve people living together in Chelsea, and it's growing into a network that hosts dinners, mixers, and events across the city.",
+		answer: `${homeDescription} It started as twelve people living together in Chelsea, and it's growing into a network that hosts dinners, mixers, and events.`,
 	},
 	{
 		question: "Who is it for?",
@@ -56,9 +54,9 @@ const FAQS = [
 			"Come to an event. We host mixers, dinners, and gatherings throughout the summer. Sign up on our events page.",
 	},
 	{
-		question: "How does the house work?",
+		question: "How do summer cohorts work?",
 		answer:
-			"Each summer we bring together a new cohort of residents to live in the house in Chelsea. Batches change year to year, and the community keeps growing as they cycle through.",
+			"Each summer a new cohort of residents lives together. Batches change year to year, and the community keeps growing as they cycle through.",
 	},
 	{
 		question: "Can I join a future cohort?",
@@ -73,7 +71,7 @@ const FAQS = [
 	{
 		question: "Where are you based?",
 		answer:
-			"Chelsea, Manhattan. The community grew out of a house in the neighborhood, and most of our events happen nearby.",
+			"New York and San Francisco. We started in Chelsea and are opening two more houses, one in New York and one in San Francisco.",
 	},
 	{
 		question: "Are there organized events?",
@@ -83,7 +81,7 @@ const FAQS = [
 	{
 		question: "What does it cost?",
 		answer:
-			"Events are mostly free, just sign up. Residents in each summer cohort pay rent for their room in the house, and we work with partners and sponsors to bring that cost down.",
+			"Events are mostly free, just sign up. Residents in each summer cohort pay rent for their room, and we work with partners and sponsors to bring that cost down.",
 	},
 	{
 		question: "What do members do during the day?",
@@ -154,7 +152,7 @@ function App() {
 					<svg
 						ref={mark}
 						viewBox="-16 -16 32 32"
-						className="size-6 md:size-8"
+						className="size-6 md:size-8 motion-safe:transition-colors duration-[1600ms]"
 						aria-hidden="true"
 					>
 						{[0, 30, 60, 90, 120, 150].map((deg) => (
@@ -197,15 +195,11 @@ function App() {
 						<br className="min-[700px]:hidden" />
 						company
 					</h1>
-					<span className="orbit-cue absolute bottom-10 left-10 hidden md:block text-sm">
+					<span className="orbit-cue absolute bottom-4 left-4 md:bottom-8 md:left-10 text-[13px] md:text-sm leading-snug pointer-events-none">
 						New York, NY
+						<br />
+						San Francisco, CA
 					</span>
-					<a
-						href="#community"
-						className="orbit-cue absolute bottom-10 right-10 hidden md:flex items-center gap-2 text-sm"
-					>
-						Scroll <ArrowDown size={16} />
-					</a>
 				</section>
 				<section
 					id="community"
@@ -213,9 +207,9 @@ function App() {
 				>
 					<p className="max-w-[27em] text-[clamp(2rem,4vw,5rem)] leading-[1.07] tracking-[-.03em] text-pretty">
 						A community of young, ambitious builders, operators, and founders in
-						New York, born out of a house in Chelsea.{" "}
+						New York and San Francisco, born out of a house in Chelsea.{" "}
 						<span className="text-neutral-500">
-							We host dinners, mixers, and events across the city.
+							We host dinners, mixers, and events.
 						</span>
 					</p>
 					<p className="mt-10 text-lg">
@@ -247,13 +241,13 @@ function App() {
 								loading="lazy"
 								src="/orbit/14.webp"
 								alt="Making pasta"
-								className="w-full aspect-[3/2] object-cover grayscale"
+								className="w-full aspect-[3/2] object-cover"
 							/>
 							<img
 								loading="lazy"
 								src="/orbit/10.webp"
 								alt="Boat party"
-								className="w-full grayscale"
+								className="w-full"
 							/>
 						</div>
 					</Link>
@@ -270,7 +264,7 @@ function App() {
 				<LogoMarquee label="Our members work at" logos={MEMBER_COMPANIES} />
 				<FAQSection />
 			</main>
-			<Footer />
+			<Footer location="New York and San Francisco" />
 		</div>
 	);
 }

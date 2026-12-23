@@ -3,6 +3,9 @@ const SITE_URL = (
 	"https://chelseacommons.co"
 ).replace(/\/$/, "");
 
+export const homeDescription =
+	"A community of young, ambitious builders, operators, and founders in New York and San Francisco.";
+
 export const siteConfig = {
 	name: "Chelsea Commons",
 	shortName: "Chelsea Commons",

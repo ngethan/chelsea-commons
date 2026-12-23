@@ -15,7 +15,7 @@ import type React from "react";
 import type { makeVanillaClient } from "../trpc/client";
 
 import { ADMIN_GROUND, isAdminPath } from "../lib/admin-theme";
-import { siteConfig } from "../site-config";
+import { homeDescription, siteConfig } from "../site-config";
 import appCss from "../styles.css?url";
 
 export type RouterContext = {
@@ -106,7 +106,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 		url: "https://chelseacommons.co",
 		logo: "https://chelseacommons.co/og.png",
 		description:
-			"A community of young, ambitious builders, operators, and founders in New York, with a new cohort living together in Chelsea each summer.",
+			pathname === "/"
+				? homeDescription
+				: "A community of young, ambitious builders, operators, and founders in New York, with a new cohort living together in Chelsea each summer.",
 		address: {
 			"@type": "PostalAddress",
 			addressLocality: "New York",
