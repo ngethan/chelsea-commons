@@ -640,3 +640,13 @@ html[data-resizing] * {
 	opacity: var(--cue, 1);
 	visibility: var(--cue-visibility, visible);
 }
+
+/* React streams a long page into a hidden container that a script reveals.
+   Without scripts, show it. Sharing Tailwind's layer lets it beat [hidden]. */
+@layer base {
+	@media (scripting: none) {
+		[hidden][id^="S:"] {
+			display: block !important;
+		}
+	}
+}
