@@ -6,7 +6,7 @@ import {
 	MEMBER_COMPANIES,
 	PARTNERS,
 } from "../components/LogoMarquee";
-import { PartyFooter, Thinker, Waiters } from "../components/PaintedGuests";
+import { FeastFooter, Thinker, Waiters } from "../components/PaintedGuests";
 import { PhotoOrbit } from "../components/PhotoOrbit";
 
 import {
@@ -253,7 +253,7 @@ function App() {
 				<Thinker />
 				<FAQSection />
 			</main>
-			<PartyFooter />
+			<FeastFooter />
 		</div>
 	);
 }

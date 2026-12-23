@@ -680,13 +680,19 @@ body:has(.home)::after {
 			animation-iteration-count: 9;
 			animation-timeline: --walk;
 		}
-		.guests-party {
-			view-timeline: --party;
+		.guests-feast {
+			view-timeline: --feast;
 		}
-		.guests-party img {
+		/* The painting trails the page, and is in place by the time its floor shows. */
+		.guests-feast img {
+			animation: guests-drift linear both;
+			animation-timeline: --feast;
+			animation-range: entry 0% contain 100%;
+		}
+		.guests-name {
 			animation: guests-arrive cubic-bezier(0.3, 0.6, 0.4, 1) both;
-			animation-timeline: --party;
-			animation-range: entry 25% entry 100%;
+			animation-timeline: view();
+			animation-range: entry 0% entry 100%;
 		}
 	}
 }
@@ -709,9 +715,14 @@ body:has(.home)::after {
 		transform: rotate(1.1deg);
 	}
 }
+@keyframes guests-drift {
+	from {
+		transform: translateY(14%);
+	}
+}
 @keyframes guests-arrive {
 	from {
-		transform: translateY(62%);
+		transform: translateY(40%);
 	}
 }
 .orbit-cue {
