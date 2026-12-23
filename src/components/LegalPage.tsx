@@ -1,7 +1,7 @@
 import type * as React from "react";
-import { Footer } from "./Footer";
 import { Navbar } from "./Navbar";
 import { PageTitle } from "./PageTitle";
+import { TwoCoastsFooter } from "./TwoCoastsFooter";
 
 export function LegalPage({
 	title,
@@ -24,7 +24,7 @@ export function LegalPage({
 					</div>
 				</div>
 			</main>
-			<Footer />
+			<TwoCoastsFooter />
 		</div>
 	);
 }

@@ -97,7 +97,7 @@ values.
 - The second half of a large statement may drop to `text-neutral-500`. That grey
   is for large text only.
 - `destructive` is for errors. No other saturated colour appears in the
-  interface. The footer's gradient is shown in greyscale.
+  interface, apart from the painted footer.
 - `.dark` in the same file overrides all of this for the admin and sign-in.
   Changing a `:root` colour must not change those screens.
 
@@ -115,7 +115,7 @@ not come back to public pages.
 - **Body:** regular, 16 to 18px. Keep long text to about 65 to 75 characters.
 
 Tighten tracking as type gets larger. Use sentence case. The small label above
-the logo row is the only uppercase text outside the footer.
+the logo row is the only uppercase text.
 
 When a class overrides the size of `PageTitle`, set its line height again:
 Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
@@ -150,7 +150,8 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
 - **Event tiles:** the cover image, then the name, date and place. Two columns on
   phones, three on desktop. A section with no events is not shown at all, and
   nothing says that it is empty.
-- **Footer** (`src/components/Footer.tsx`): shared by every public page.
+- **Footer** (`src/components/TwoCoastsFooter.tsx`): shared by every public page.
+  Its sky starts pure white, so the footer always sits on white.
 - **Posts** (`src/styles/post-prose.css`): regular-weight headings. A private
   letter has no nav or footer.
 

@@ -650,3 +650,43 @@ html[data-resizing] * {
 		}
 	}
 }
+
+/* Morning mist, white with a little sky in it. The texture tiles, so one tile of travel loops. */
+.footer-fog {
+	position: absolute;
+	overflow: hidden;
+}
+.footer-fog::before {
+	content: "";
+	position: absolute;
+	inset: 0 -100% 0 0;
+	background: url(/footer/fog.webp) 0 0 / 50% 100%;
+	animation: footer-fog-drift 110s linear infinite;
+	animation-play-state: var(--fog, paused);
+}
+.footer-fog-far {
+	inset: 40% 0 38%;
+	opacity: 0.9;
+}
+.footer-fog-near {
+	inset: 52% 9% 20% 42%;
+	opacity: 0.7;
+	mask-image: linear-gradient(to right, transparent, black 45% 70%, transparent);
+}
+.footer-fog-near::before {
+	animation-duration: 75s;
+	animation-direction: reverse;
+}
+@media (width < 700px) {
+	.footer-fog-far {
+		inset: 13% 0 66%;
+	}
+	.footer-fog-near {
+		inset: 31% 12% 46% 32%;
+	}
+}
+@keyframes footer-fog-drift {
+	to {
+		transform: translate3d(-50%, 0, 0);
+	}
+}

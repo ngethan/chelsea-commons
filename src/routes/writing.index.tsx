@@ -1,8 +1,8 @@
 import { fetchPublicPosts } from "@/lib/posts-server";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Footer } from "../components/Footer";
 import { Navbar } from "../components/Navbar";
 import { PageTitle } from "../components/PageTitle";
+import { TwoCoastsFooter } from "../components/TwoCoastsFooter";
 import { buildSeoTags } from "../site-config";
 
 const DESCRIPTION = "Thoughts on building, technology, and design.";
@@ -56,7 +56,7 @@ function BlogIndex() {
 					))}
 				</div>
 			</main>
-			<Footer />
+			<TwoCoastsFooter />
 		</div>
 	);
 }
