@@ -653,8 +653,28 @@ html[data-resizing] * {
 	--muted-foreground: #555;
 	--font-serif: var(--font-sans);
 }
-.home footer {
-	filter: grayscale(1);
+/* Divisors are each line's width in ems, so the name spans the page without script. */
+.letter-name {
+	--edge: clamp(12px, 1.6vw, 32px);
+	container-type: inline-size;
+	overflow: clip;
+}
+.letter-name p {
+	margin: 0 var(--edge);
+	padding: max(64px, 9cqw) 0 var(--edge);
+	font-weight: 500;
+	line-height: 0.74;
+	white-space: nowrap;
+}
+.letter-name span {
+	display: block;
+	margin-left: -0.034em;
+	letter-spacing: -0.03em;
+	font-size: calc((100cqw - 2 * var(--edge)) / 3.326);
+}
+.letter-name span + span {
+	margin-top: 0.1em;
+	font-size: calc((100cqw - 2 * var(--edge)) / 4.253);
 }
 body:has(.home)::after {
 	display: none;
