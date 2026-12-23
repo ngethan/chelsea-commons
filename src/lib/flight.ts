@@ -33,7 +33,7 @@ export function fly(
 	distance: number,
 	view: View,
 ) {
-	const width = (size * unit(view) * 1.3) / (distance + 0.3);
+	const width = (size * unit(view) * 1.65) / (distance + 0.65);
 	const height = width / ratio;
 	// Past the edge of the screen by a distance of 0.2, whatever the lane.
 	const push = 0.11 * distance ** -1.4;

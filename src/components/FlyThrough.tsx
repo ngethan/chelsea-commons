@@ -52,7 +52,8 @@ export function FlyThrough() {
 			const dt = before ? Math.min((now - before) / 1000, 0.05) : 0;
 			before = now;
 			const calm = reduced.matches;
-			const next = glide(position, scrolled(), velocity, view.height * 1.2, dt);
+			const scroll = scrolled();
+			const next = glide(position, scroll, velocity, view.height, dt);
 			position = next.value;
 			velocity = next.velocity;
 			const screens = Math.max(0, position / view.height);
@@ -93,9 +94,13 @@ export function FlyThrough() {
 				const haze =
 					smooth((FAR - distance) / 1.2) *
 					(1 - 0.55 * smooth((distance - 1.2) / (FAR - 1.2)));
+				// Go pale behind the page's navigation until it has scrolled away.
+				const top = view.height / 2 + y - width / ratio / 2;
+				const nav = (view.width < 700 ? 60 : 76) - Math.max(0, scroll);
+				const pale = 1 - 0.92 * smooth((nav - top) / 40);
 				card.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px) scale(${width / card.width})`;
 				card.style.opacity = String(
-					mix(haze, 1) * (calm ? 1 : smooth(age / 0.9)),
+					mix(haze, 1) * pale * (calm ? 1 : smooth(age / 0.9)),
 				);
 				card.style.visibility =
 					Math.abs(x) < (view.width + width) / 2 &&
@@ -162,7 +167,7 @@ export function FlyThrough() {
 	return (
 		<section
 			ref={track}
-			className="flight relative h-[calc(var(--stable-vh,100svh)*4.4)] motion-reduce:h-[var(--stable-vh,100svh)] min-h-[540px]"
+			className="flight relative h-[calc(max(var(--stable-vh,100svh),540px)*4.4)] motion-reduce:h-[var(--stable-vh,100svh)] min-h-[540px]"
 		>
 			<noscript>
 				<style>{".flight{height:100svh!important}"}</style>
@@ -212,7 +217,6 @@ export function FlyThrough() {
 					)}
 				</button>
 			</div>
-			<div className="absolute top-0 inset-x-0 h-24 md:h-32 bg-linear-to-b from-white from-40% to-transparent pointer-events-none" />
 		</section>
 	);
 }
