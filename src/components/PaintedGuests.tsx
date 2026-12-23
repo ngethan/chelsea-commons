@@ -63,11 +63,24 @@ export function FeastFooter() {
 					/>
 				</picture>
 			</div>
-			<p className="guests-name relative pt-8 md:pt-6 text-center text-[22.5vw] md:text-[12.6vw] leading-[.86] md:leading-[.9] tracking-[-.055em] md:tracking-[-.05em] md:whitespace-nowrap select-none">
-				Chelsea <br className="md:hidden" />
-				Commons
+			{/* Joined and nested capitals, the way Renaissance stonecutters fitted a name to a stone. */}
+			<p className="guests-name relative px-6 md:px-12 pt-9 md:pt-10 flex flex-col md:flex-row items-center md:justify-between gap-y-4 select-none">
+				<img
+					src="/art/name-chelsea.svg"
+					width={3537}
+					height={764}
+					alt="Chelsea"
+					className="block h-auto w-[71.9%] md:w-[39.8%]"
+				/>
+				<img
+					src="/art/name-commons.svg"
+					width={4899}
+					height={764}
+					alt="Commons"
+					className="block h-auto w-full md:w-[55.2%]"
+				/>
 			</p>
-			<div className="relative px-6 md:px-12 pt-10 md:pt-8 pb-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-3 text-sm">
+			<div className="relative px-6 md:px-12 pt-10 md:pt-12 pb-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-3 text-sm">
 				<div>
 					<a
 						href="mailto:hey@chelseacommons.co"
