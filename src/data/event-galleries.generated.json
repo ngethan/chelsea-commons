@@ -1,21 +1,33 @@
 {
-	"generatedAt": "2026-09-01T04:11:46.737Z",
+	"generatedAt": "2026-12-23T07:17:06.143Z",
 	"galleries": {
-		"9fiw8f43": ["/assets/events/9fiw8f43-boat-party/01.webp"],
-		"pg0du82x": ["/assets/events/pg0du82x-harvey-pizza-board-games/01.webp"],
-		"zxcggiex": ["/assets/events/zxcggiex-slow-ventures-soxton/01.webp"],
-		"pm7ju8nh": ["/assets/events/pm7ju8nh-stripe-dinner/01.webp"],
-		"jxxvlz64": ["/assets/events/jxxvlz64-firstmark-rho-pasta-making/01.webp"],
-		"nrletiv9": [
-			"/assets/events/nrletiv9-builders-cup-2026-a-hackathon-by-ramp/IMG_8196.png",
-			"/assets/events/nrletiv9-builders-cup-2026-a-hackathon-by-ramp/IMG_8197.png",
-			"/assets/events/nrletiv9-builders-cup-2026-a-hackathon-by-ramp/IMG_8198.png",
-			"/assets/events/nrletiv9-builders-cup-2026-a-hackathon-by-ramp/IMG_8199.png",
-			"/assets/events/nrletiv9-builders-cup-2026-a-hackathon-by-ramp/IMG_8200.png",
-			"/assets/events/nrletiv9-builders-cup-2026-a-hackathon-by-ramp/IMG_8201.png",
-			"/assets/events/nrletiv9-builders-cup-2026-a-hackathon-by-ramp/IMG_8202.png"
+		"9fiw8f43": [
+			"/assets/events/9fiw8f43-boat-party/01.webp"
 		],
-		"ir6ssuak": ["/assets/events/ir6ssuak-soxton-ai-dinner/IMG_6778.JPG"],
+		"pg0du82x": [
+			"/assets/events/pg0du82x-harvey-pizza-board-games/01.webp"
+		],
+		"zxcggiex": [
+			"/assets/events/zxcggiex-slow-ventures-soxton/01.webp"
+		],
+		"pm7ju8nh": [
+			"/assets/events/pm7ju8nh-stripe-dinner/01.webp"
+		],
+		"jxxvlz64": [
+			"/assets/events/jxxvlz64-firstmark-rho-pasta-making/01.webp"
+		],
+		"nrletiv9": [
+			"/assets/events/nrletiv9-builders-cup-2026-a-hackathon-by-ramp/IMG_8196.webp",
+			"/assets/events/nrletiv9-builders-cup-2026-a-hackathon-by-ramp/IMG_8197.webp",
+			"/assets/events/nrletiv9-builders-cup-2026-a-hackathon-by-ramp/IMG_8198.webp",
+			"/assets/events/nrletiv9-builders-cup-2026-a-hackathon-by-ramp/IMG_8199.webp",
+			"/assets/events/nrletiv9-builders-cup-2026-a-hackathon-by-ramp/IMG_8200.webp",
+			"/assets/events/nrletiv9-builders-cup-2026-a-hackathon-by-ramp/IMG_8201.webp",
+			"/assets/events/nrletiv9-builders-cup-2026-a-hackathon-by-ramp/IMG_8202.webp"
+		],
+		"ir6ssuak": [
+			"/assets/events/ir6ssuak-soxton-ai-dinner/IMG_6778.webp"
+		],
 		"mu0akf9q": [
 			"/assets/events/mu0akf9q-nyc-healthcare-builders-rooftop-mixer/IMG_8176.webp",
 			"/assets/events/mu0akf9q-nyc-healthcare-builders-rooftop-mixer/IMG_8177.webp",
@@ -23,29 +35,29 @@
 			"/assets/events/mu0akf9q-nyc-healthcare-builders-rooftop-mixer/IMG_8179.webp"
 		],
 		"7z6dr7uw": [
-			"/assets/events/7z6dr7uw-tq-ventures-dinner/4D61EA98-9764-4ADB-BDA3-4A1B47F69C30_1_201_a.png",
-			"/assets/events/7z6dr7uw-tq-ventures-dinner/13CC9011-23CC-46C0-8319-DAD1F23C4BD9_1_201_a.png",
-			"/assets/events/7z6dr7uw-tq-ventures-dinner/32AB86EF-1E3A-4A11-B523-704646E6810A_1_201_a.png",
-			"/assets/events/7z6dr7uw-tq-ventures-dinner/76688FE3-BA8D-485E-A258-5924C1B9A161_1_201_a.png",
-			"/assets/events/7z6dr7uw-tq-ventures-dinner/33220059-9881-4EA8-B53C-0ED5FAB7F9AB_1_201_a.png",
-			"/assets/events/7z6dr7uw-tq-ventures-dinner/B41C345C-79E7-4684-82E9-4ACA06AB73FD_1_201_a.png",
-			"/assets/events/7z6dr7uw-tq-ventures-dinner/EF1E4F10-9AA4-4F28-B882-6EB9E6DE9948_1_201_a.png"
+			"/assets/events/7z6dr7uw-tq-ventures-dinner/4D61EA98-9764-4ADB-BDA3-4A1B47F69C30_1_201_a.webp",
+			"/assets/events/7z6dr7uw-tq-ventures-dinner/13CC9011-23CC-46C0-8319-DAD1F23C4BD9_1_201_a.webp",
+			"/assets/events/7z6dr7uw-tq-ventures-dinner/32AB86EF-1E3A-4A11-B523-704646E6810A_1_201_a.webp",
+			"/assets/events/7z6dr7uw-tq-ventures-dinner/76688FE3-BA8D-485E-A258-5924C1B9A161_1_201_a.webp",
+			"/assets/events/7z6dr7uw-tq-ventures-dinner/33220059-9881-4EA8-B53C-0ED5FAB7F9AB_1_201_a.webp",
+			"/assets/events/7z6dr7uw-tq-ventures-dinner/B41C345C-79E7-4684-82E9-4ACA06AB73FD_1_201_a.webp",
+			"/assets/events/7z6dr7uw-tq-ventures-dinner/EF1E4F10-9AA4-4F28-B882-6EB9E6DE9948_1_201_a.webp"
 		],
 		"tdxwxj1w": [
-			"/assets/events/tdxwxj1w-lerer-hippeau-dinner/1783434831654.jpeg"
+			"/assets/events/tdxwxj1w-lerer-hippeau-dinner/1783434831654.webp"
 		],
 		"p1tqv9u2": [
-			"/assets/events/p1tqv9u2-m13-x-chelsea-commons-young-builders-dinner/1782330280728.jpeg"
+			"/assets/events/p1tqv9u2-m13-x-chelsea-commons-young-builders-dinner/1782330280728.webp"
 		],
 		"31s59mlz": [
-			"/assets/events/31s59mlz-pizza-poker-board-games-with-pareto/IMG_7949.JPG"
+			"/assets/events/31s59mlz-pizza-poker-board-games-with-pareto/IMG_7949.webp"
 		],
 		"8i0goieb": [
-			"/assets/events/8i0goieb-chelsea-commons-x-cory-levy-private-dinner/1783434832333.jpeg"
+			"/assets/events/8i0goieb-chelsea-commons-x-cory-levy-private-dinner/1783434832333.webp"
 		],
 		"dsysfoju": [
-			"/assets/events/dsysfoju-chelsea-commons-dinner-hosted-by-chelsea-commons-x-menlo-ventures-x-rho/IMG_0082.JPG",
-			"/assets/events/dsysfoju-chelsea-commons-dinner-hosted-by-chelsea-commons-x-menlo-ventures-x-rho/IMG_0088.JPG"
+			"/assets/events/dsysfoju-chelsea-commons-dinner-hosted-by-chelsea-commons-x-menlo-ventures-x-rho/IMG_0082.webp",
+			"/assets/events/dsysfoju-chelsea-commons-dinner-hosted-by-chelsea-commons-x-menlo-ventures-x-rho/IMG_0088.webp"
 		]
 	}
 }
