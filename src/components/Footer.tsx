@@ -21,11 +21,8 @@ export function Footer() {
 					</a>
 				</div>
 			</div>
-			<div className="relative grid text-center text-[21vw] leading-[.89] tracking-[-.055em] sm:text-[12.3vw]">
-				<div className="dinner-table" aria-hidden="true">
-					<img src="/after-dinner.webp" alt="" loading="lazy" />
-				</div>
-				<div className="relative col-start-1 row-start-1">Chelsea Commons</div>
+			<div className="dinner-table" aria-hidden="true">
+				<img src="/after-dinner.webp" alt="" loading="lazy" />
 			</div>
 		</footer>
 	);

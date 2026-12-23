@@ -1,10 +1,7 @@
 .dinner-table {
-	grid-area: 1 / 1;
-	width: 100%;
 	height: max(46vw, 360px);
-	margin-top: 4vw;
 	position: relative;
-	mask-image: linear-gradient(transparent, black 36%);
+	mask-image: linear-gradient(transparent, black 29%);
 }
 
 .dinner-table img {
@@ -63,11 +60,5 @@
 	}
 	to {
 		transform: scale(1.06) translateX(2.5%);
-	}
-}
-
-@media (width < 40rem) {
-	.dinner-table {
-		margin-top: 24vw;
 	}
 }
