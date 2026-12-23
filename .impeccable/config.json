@@ -41,12 +41,6 @@
       },
       {
         "rule": "design-system-font",
-        "value": "sohne mono",
-        "reason": "User explicitly chose Söhne Mono as the site mono",
-        "createdAt": "2026-07-12T22:27:14.782Z"
-      },
-      {
-        "rule": "design-system-font",
         "value": "roboto",
         "files": [
           "src/server/integrations/sheets.ts"

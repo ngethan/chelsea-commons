@@ -24,21 +24,21 @@ The site exists to make the community legible and joinable. Success means: peopl
 
 *(Inferred from the codebase and site copy — user was away for this interview round; confirm or revise.)*
 
-**Warm, ambitious, unpretentious.** The voice of a group chat that became a house: personal and direct ("If you want to be around people who make things happen, you'll fit in"), never corporate. The visual register is warm editorial — serif italic wordmark, paper-cream surfaces, halftone photo treatments, candid event photography — a neighborhood institution being built in real time by people in their early twenties. Emotional goals: belonging, credibility, and a little FOMO.
+**Warm, ambitious, unpretentious.** The voice of a group chat that became a house: personal and direct ("If you want to be around people who make things happen, you'll fit in"), never corporate. The visual register is plain and direct: white pages, large black type, and candid colour photographs of people together. It is a neighborhood institution being built in real time by people in their early twenties. Emotional goals: belonging, credibility, and a little FOMO.
 
 ## Anti-references
 
 *(Inferred; confirm or revise.)*
 
 - **SaaS startup landing pages** — hero metrics, feature grids, gradient CTAs, "Join 10,000+ builders" social-proof mechanics. This is a community, not a product with a conversion funnel.
-- **Hacker-house / accelerator tropes** — terminal aesthetics, neon-on-dark, "ship fast" hustle energy. The FAQ explicitly distances the house from this: "Not in the intense, mandatory-events way."
+- **Hacker-house / accelerator tropes** — terminal aesthetics, neon-on-dark, "ship fast" hustle energy.
 - **Sterile luxury-beige templates** — thin-serif members-club minimalism with no life in it. The warmth must come from real people and real photographs, not from beige alone.
 
 ## Design Principles
 
 1. **People are the proof.** Real photos, real events, real partner logos carry the credibility argument. The design's job is to frame them beautifully, never to compete with them.
 2. **One community, three doors.** Attendees, applicants, and partners each need a clear next step (RSVP, reach out, partner with us) from any page — without the site fragmenting into audience-specific funnels.
-3. **A place, not a platform.** Chelsea Commons is a physical place in Manhattan. Specificity (event photos, named people) beats abstraction every time; write and design like a neighborhood institution, not a network product.
+3. **A place, not a platform.** Chelsea Commons is a physical place in Manhattan. Specificity (event photos, real numbers) beats abstraction every time; write and design like a neighborhood institution, not a network product.
 4. **Understated confidence.** Ambition is demonstrated by what the community does, not claimed with superlatives or hype mechanics. Editorial restraint, no shouting.
 
 ## Accessibility & Inclusion
@@ -47,5 +47,5 @@ The site exists to make the community legible and joinable. Success means: peopl
 
 - WCAG 2.1 AA contrast as the working standard (≥4.5:1 body text, ≥3:1 large text).
 - Every animation (marquee, scroll reveals, aurora, velocity text) needs a `prefers-reduced-motion` alternative.
-- Semantic HTML and full keyboard navigability, including the mobile menu and accordion FAQ.
+- Semantic HTML and full keyboard navigability, including the event drawer.
 - Note: global scrollbar hiding (`scrollbar-width: none`) is a known accessibility trade-off worth revisiting.
