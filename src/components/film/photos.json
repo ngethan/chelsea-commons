@@ -1,0 +1,118 @@
+[
+	{
+		"id": "boat",
+		"src": "events/9fiw8f43-boat-party/01.webp",
+		"focus": [0.5, 0.45],
+		"alt": "Around fifty people packed together on a boat at night"
+	},
+	{
+		"id": "pasta",
+		"src": "events/jxxvlz64-firstmark-rho-pasta-making/01.webp",
+		"focus": [0.62, 0.4],
+		"alt": "People cooking around a table, one of them laughing"
+	},
+	{
+		"id": "lift",
+		"src": "events/mu0akf9q-nyc-healthcare-builders-rooftop-mixer/IMG_8176.webp",
+		"focus": [0.5, 0.55],
+		"alt": "A group on a roof lifting a friend sideways, everyone laughing"
+	},
+	{
+		"id": "poker",
+		"src": "events/31s59mlz-pizza-poker-board-games-with-pareto/IMG_7949.JPG",
+		"focus": [0.5, 0.42],
+		"alt": "A poker game seen from behind a player in a pink cap"
+	},
+	{
+		"id": "liberty",
+		"src": "letter/yacht-party.webp",
+		"focus": [0.55, 0.45],
+		"alt": "Friends at a boat rail at night with the Statue of Liberty behind them"
+	},
+	{
+		"id": "build",
+		"src": "letter/ramp-hackathon.webp",
+		"focus": [0.5, 0.5],
+		"alt": "A hackathon team in matching jerseys under gold balloons that spell BUILD"
+	},
+	{
+		"id": "candle",
+		"src": "events/7z6dr7uw-tq-ventures-dinner/B41C345C-79E7-4684-82E9-4ACA06AB73FD_1_201_a.png",
+		"focus": [0.6, 0.6],
+		"bw": true,
+		"alt": "Mid-conversation across a dinner table, lit by flash"
+	},
+	{
+		"id": "sidewalk",
+		"src": "events/ir6ssuak-soxton-ai-dinner/IMG_6778.JPG",
+		"focus": [0.5, 0.5],
+		"alt": "A long sidewalk dinner table at night"
+	},
+	{
+		"id": "dusk",
+		"src": "events/mu0akf9q-nyc-healthcare-builders-rooftop-mixer/IMG_8177.webp",
+		"focus": [0.5, 0.55],
+		"alt": "Nine people in a row on a roof at dusk"
+	},
+	{
+		"id": "stripe",
+		"src": "events/pm7ju8nh-stripe-dinner/01.webp",
+		"focus": [0.5, 0.45],
+		"alt": "A long dinner table seen from its end, faces close to the camera"
+	},
+	{
+		"id": "bottles",
+		"src": "events/p1tqv9u2-m13-x-chelsea-commons-young-builders-dinner/1782330280728.jpeg",
+		"focus": [0.5, 0.62],
+		"alt": "A bright restaurant table with blue bottles down the middle"
+	},
+	{
+		"id": "rooftop",
+		"src": "letter/rooftop-social.webp",
+		"focus": [0.5, 0.5],
+		"alt": "A group on a roof at sunset, skyline behind"
+	},
+	{
+		"id": "round",
+		"src": "events/8i0goieb-chelsea-commons-x-cory-levy-private-dinner/1783434832333.jpeg",
+		"focus": [0.5, 0.45],
+		"alt": "Ten people around a large round table under a chandelier"
+	},
+	{
+		"id": "harvey",
+		"src": "events/pg0du82x-harvey-pizza-board-games/01.webp",
+		"focus": [0.5, 0.55],
+		"alt": "Two rows of people in an office"
+	},
+	{
+		"id": "brick",
+		"src": "events/7z6dr7uw-tq-ventures-dinner/4D61EA98-9764-4ADB-BDA3-4A1B47F69C30_1_201_a.png",
+		"focus": [0.5, 0.62],
+		"alt": "Six people arm in arm against a brick wall"
+	},
+	{
+		"id": "sushi",
+		"src": "events/tdxwxj1w-lerer-hippeau-dinner/1783434831654.jpeg",
+		"focus": [0.5, 0.5],
+		"alt": "Nine people around a round table with sushi"
+	},
+	{
+		"id": "long",
+		"src": "events/dsysfoju-chelsea-commons-dinner-hosted-by-chelsea-commons-x-menlo-ventures-x-rho/IMG_0082.JPG",
+		"focus": [0.5, 0.5],
+		"alt": "A long dinner table with wine shelves behind"
+	},
+	{
+		"id": "jerseys",
+		"src": "events/nrletiv9-builders-cup-2026-a-hackathon-by-ramp/IMG_8196.png",
+		"focus": [0.5, 0.6],
+		"bw": true,
+		"alt": "Seven people in matching black jerseys"
+	},
+	{
+		"id": "lanterns",
+		"src": "events/7z6dr7uw-tq-ventures-dinner/13CC9011-23CC-46C0-8319-DAD1F23C4BD9_1_201_a.png",
+		"focus": [0.5, 0.7],
+		"alt": "A long candlelit dinner table seen from its end"
+	}
+]
