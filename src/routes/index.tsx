@@ -7,7 +7,7 @@ import {
 	MEMBER_COMPANIES,
 	PARTNERS,
 } from "../components/LogoMarquee";
-import { PhotoOrbit } from "../components/PhotoOrbit";
+import { PhotoWall } from "../components/PhotoWall";
 
 import {
 	Accordion,
@@ -29,8 +29,9 @@ export const Route = createFileRoute("/")({
 			meta: [...seo.meta, { name: "theme-color", content: "#ffffff" }],
 			styles: [
 				{
+					// React streams the homepage inside a hidden container until its script runs.
 					children:
-						"html,body{background-color:white!important}#loading-screen{display:none}",
+						"html,body{background-color:white!important}#loading-screen{display:none}@media(scripting:none){[hidden]:has(>.home){display:block!important}}",
 				},
 			],
 		};
@@ -146,7 +147,7 @@ function App() {
 			<header className="absolute top-0 inset-x-0 flex items-center justify-between px-4 md:px-10 py-5 md:py-7 z-10 font-medium">
 				<Link
 					to="/"
-					className="whitespace-nowrap text-[clamp(15px,4.65vw,20px)] md:text-[26px] font-bold leading-none tracking-[-.04em] text-black"
+					className="whitespace-nowrap text-[clamp(15px,4.65vw,20px)] md:text-[26px] font-normal leading-none tracking-[-.04em] text-black"
 				>
 					Chelsea Commons
 				</Link>
@@ -169,21 +170,7 @@ function App() {
 				</nav>
 			</header>
 			<main>
-				<section className="relative grid place-items-center h-[var(--stable-vh,100svh)] min-h-[540px] overflow-clip">
-					<PhotoOrbit />
-					<h1 className="relative pointer-events-none select-none font-medium text-center text-[min(17vw,8.5svh)] min-[700px]:text-[min(7.75vw,11.8svh)] tracking-[-.045em] leading-[.94]">
-						Ambition
-						<br />
-						loves<span className="hidden min-[700px]:inline"> </span>
-						<br className="min-[700px]:hidden" />
-						company
-					</h1>
-					<span className="orbit-cue absolute bottom-4 left-4 md:bottom-8 md:left-10 text-[13px] md:text-sm leading-snug pointer-events-none">
-						New York, NY
-						<br />
-						San Francisco, CA
-					</span>
-				</section>
+				<PhotoWall />
 				<section
 					id="community"
 					className="px-6 md:px-12 py-24 md:py-40 border-t border-border"
