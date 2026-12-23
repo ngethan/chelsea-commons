@@ -661,7 +661,7 @@ body:has(.home)::after {
 	visibility: var(--cue-visibility, visible);
 }
 
-/* Fog in the page's own white. The texture tiles, so one tile of travel loops. */
+/* Morning mist, white with a little sky in it. The texture tiles, so one tile of travel loops. */
 .footer-fog {
 	position: absolute;
 	overflow: hidden;
@@ -681,7 +681,15 @@ body:has(.home)::after {
 .footer-fog-near {
 	inset: 52% 9% 20% 42%;
 	opacity: 0.7;
-	mask-image: linear-gradient(to right, transparent, black 45% 70%, transparent);
+	/* The gap keeps the water tower clear. */
+	mask-image: linear-gradient(
+		to right,
+		transparent,
+		black 15%,
+		transparent 33% 70%,
+		black 82%,
+		transparent
+	);
 }
 .footer-fog-near::before {
 	animation-duration: 75s;

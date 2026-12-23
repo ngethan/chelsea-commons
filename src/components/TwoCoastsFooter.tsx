@@ -2,23 +2,20 @@ import { Link } from "@tanstack/react-router";
 import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "../lib/utils";
+import { wetPaint } from "./wet-paint";
 
-// Positions are pixels in each painting. An unlit patch is
-// [x, y, width, height, atlas x, atlas y] and covers one lit window.
-type Patch = readonly [number, number, number, number, number, number];
+// Positions are pixels in each painting.
 type Painting = {
 	name: string;
 	size: readonly [number, number];
 	bridgeHeight: number;
 	widths: readonly number[];
+	// Places the sky so its haze sits above the bridge; the pixel limit keeps its white top inside the footer.
+	sky: string;
 	// The cab follows the deck: its crest, how far it sags at `reach`, and where it enters and leaves.
 	deck: { crest: number; y: number; sag: number; reach: number };
 	drive: readonly [number, number];
 	cab: number;
-	atlas: readonly [number, number];
-	newYork: readonly Patch[];
-	sanFrancisco: readonly Patch[];
-	dinner: Patch;
 };
 
 const WIDE: Painting = {
@@ -26,39 +23,10 @@ const WIDE: Painting = {
 	size: [2752, 1336],
 	bridgeHeight: 668,
 	widths: [1600, 2752],
+	sky: "w-full top-[max(-47%,-440px)]",
 	deck: { crest: 1130, y: 575, sag: 13, reach: 950 },
 	drive: [650, 2130],
 	cab: 42,
-	atlas: [960, 554],
-	newYork: [
-		[120, 400, 60, 148, 804, 0],
-		[208, 648, 52, 60, 842, 352],
-		[212, 904, 52, 100, 416, 352],
-		[272, 412, 56, 164, 746, 0],
-		[276, 896, 52, 172, 692, 0],
-		[356, 528, 48, 132, 204, 352],
-		[420, 728, 48, 144, 866, 0],
-		[468, 796, 44, 68, 738, 352],
-		[576, 696, 48, 108, 254, 352],
-		[604, 572, 48, 40, 146, 494],
-		[624, 844, 48, 104, 304, 352],
-		[1340, 1172, 52, 140, 0, 352],
-		[1636, 1172, 40, 60, 896, 352],
-		[1888, 1300, 60, 36, 196, 494],
-	],
-	sanFrancisco: [
-		[2132, 704, 44, 76, 692, 352],
-		[2272, 616, 56, 100, 470, 352],
-		[2336, 620, 40, 44, 62, 494],
-		[2412, 756, 60, 60, 0, 494],
-		[2428, 588, 60, 104, 354, 352],
-		[2464, 396, 108, 96, 528, 352],
-		[2532, 592, 40, 44, 104, 494],
-		[2568, 956, 148, 136, 54, 352],
-		[2584, 808, 52, 92, 638, 352],
-		[2600, 456, 56, 64, 784, 352],
-	],
-	dinner: [610, 890, 690, 350, 0, 0],
 };
 
 const TALL: Painting = {
@@ -66,37 +34,10 @@ const TALL: Painting = {
 	size: [1792, 1580],
 	bridgeHeight: 375,
 	widths: [1300],
+	sky: "w-[190%] top-[max(-79%,-345px)]",
 	deck: { crest: 750, y: 259, sag: 12, reach: 978 },
 	drive: [170, 1600],
 	cab: 54,
-	atlas: [960, 646],
-	newYork: [
-		[116, 448, 60, 212, 672, 0],
-		[200, 784, 56, 60, 700, 432],
-		[204, 1100, 52, 176, 842, 0],
-		[268, 500, 52, 196, 788, 0],
-		[268, 1092, 52, 204, 734, 0],
-		[348, 640, 48, 156, 50, 432],
-		[408, 888, 48, 164, 896, 0],
-		[456, 888, 48, 160, 0, 432],
-		[560, 844, 52, 128, 296, 432],
-		[608, 1028, 48, 92, 392, 432],
-		[660, 972, 40, 64, 596, 432],
-		[772, 1064, 40, 96, 350, 432],
-		[1316, 1428, 52, 152, 100, 432],
-		[1536, 1480, 52, 92, 442, 432],
-	],
-	sanFrancisco: [
-		[1312, 452, 36, 52, 922, 432],
-		[1328, 576, 36, 52, 50, 594],
-		[1464, 616, 60, 56, 758, 432],
-		[1480, 480, 60, 64, 638, 432],
-		[1516, 236, 100, 56, 820, 432],
-		[1588, 476, 40, 52, 88, 594],
-		[1616, 832, 140, 144, 154, 432],
-		[1632, 676, 48, 88, 496, 432],
-	],
-	dinner: [600, 1110, 670, 430, 0, 0],
 };
 
 // Seconds on the scene's clock, which starts once the painting is half in view.
@@ -105,26 +46,9 @@ const DRIVE_TIME = 12;
 const RETURN_START = 34;
 const LOOP = 64;
 const PARKED = 7;
-
-// Lights come on in New York, then dinner, then San Francisco as the cab arrives.
-function lightsOnAt({ newYork, sanFrancisco }: Painting) {
-	return [
-		...newYork.map((_, i) => 0.5 + ((i * 5) % newYork.length) * 0.17),
-		...sanFrancisco.map(
-			(_, i) =>
-				DRIVE_START +
-				DRIVE_TIME * 0.72 +
-				((i * 3) % sanFrancisco.length) * 0.32,
-		),
-		3.2,
-	];
-}
-
-// Later, someone steps out of a room for a few seconds now and then.
-function steppedOut(i: number, seconds: number) {
-	const period = 23 + i * 4;
-	return i % 5 === 1 && seconds > 20 && (seconds + i * 7) % period < 4;
-}
+// How far the sky's paint runs per scene height scrolled, and per second after.
+const SKY_PUSH = 0.9;
+const SKY_DRIFT = 0.015;
 
 function Scene({
 	painting,
@@ -139,11 +63,11 @@ function Scene({
 	const front = useRef<HTMLDivElement>(null);
 	const bridge = useRef<HTMLDivElement>(null);
 	const cab = useRef<SVGSVGElement>(null);
-	const unlit = useRef<HTMLDivElement>(null);
-	const [near, setNear] = useState(false);
+	const sky = useRef<HTMLImageElement>(null);
+	const wetSky = useRef<HTMLCanvasElement>(null);
 	const frozen = useRef(paused);
 	const redraw = useRef<() => void>(null);
-	const { name, size, bridgeHeight, widths, atlas } = painting;
+	const { name, size, bridgeHeight, widths } = painting;
 	const [width, height] = size;
 	const src = (layer: string) => ({
 		src: `/footer/${name}-${layer}-${widths[0]}.webp`,
@@ -161,16 +85,15 @@ function Scene({
 		const root = scene.current;
 		if (!root) return;
 		const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-		const onAt = lightsOnAt(painting);
 		const { deck, drive } = painting;
-		let ready = false;
 		let started = false;
-		let dark = false;
 		let visible = false;
 		let frame = 0;
 		let last = 0;
 		let seconds = 0;
 		let rise = 0;
+		let paint: ReturnType<typeof wetPaint> = null;
+		let flowed = 0;
 
 		function draw(now: number) {
 			frame = 0;
@@ -185,11 +108,7 @@ function Scene({
 			rise = still ? 1 : rise + (goal - rise) * (1 - Math.exp(-9 * dt));
 			if (Math.abs(goal - rise) < 0.0005) rise = goal;
 
-			if (!started) {
-				// Only darken windows nobody has seen lit yet.
-				dark = ready && !still;
-				started = goal > 0.5;
-			}
+			started ||= goal > 0.5;
 			const moving = !still && !frozen.current;
 			if (started && moving) seconds += dt;
 			root.style.setProperty("--fog", moving ? "running" : "paused");
@@ -201,16 +120,13 @@ function Scene({
 			if (front.current)
 				front.current.style.transform = `translate3d(0,${lag * box.height * 0.07}px,0)`;
 
-			for (const [i, patch] of Array.from(
-				unlit.current?.children ?? [],
-			).entries()) {
-				const waiting = dark && !still && seconds < onAt[i];
-				const off =
-					waiting || (!still && i < onAt.length - 1 && steppedOut(i, seconds));
-				if (!(patch instanceof HTMLElement)) continue;
-				// Go dark at once, before the painting is seen, and light up slowly.
-				patch.style.transitionDuration = waiting ? "0s" : "";
-				patch.style.opacity = off ? "1" : "0";
+			// Scrolling pushes the sky's paint along its strokes; it glides to rest, then barely drifts.
+			const travel = (innerHeight - box.top) / box.height;
+			const push = travel * SKY_PUSH + seconds * SKY_DRIFT;
+			if (!frozen.current) flowed += (push - flowed) * (1 - Math.exp(-3 * dt));
+			if (wetSky.current) {
+				wetSky.current.style.opacity = paint && !still ? "1" : "0";
+				if (!still) paint?.(flowed);
 			}
 
 			if (cab.current) {
@@ -237,12 +153,18 @@ function Scene({
 			([entry]) => {
 				if (!entry.isIntersecting) return;
 				arriving.disconnect();
-				setNear(true);
-				const image = new Image();
-				image.src = `/footer/${name}-unlit.webp`;
-				image.decode().then(
+				const flow = new Image();
+				flow.src = "/footer/sky-flow.webp";
+				Promise.all([flow.decode(), sky.current?.decode()]).then(
 					() => {
-						ready = true;
+						if (redraw.current !== request || !wetSky.current || !sky.current)
+							return;
+						paint = wetPaint(wetSky.current, sky.current, flow);
+						wetSky.current.addEventListener("webglcontextlost", () => {
+							paint = null;
+							request();
+						});
+						request();
 					},
 					() => {},
 				);
@@ -250,14 +172,18 @@ function Scene({
 			{ rootMargin: "200% 0px" },
 		);
 		arriving.observe(root);
-		const watching = new IntersectionObserver(([entry]) => {
-			visible = entry.isIntersecting;
-			last = 0;
-			cancelAnimationFrame(frame);
-			frame = 0;
-			root.style.setProperty("--fog", "paused");
-			request();
-		});
+		// The sky reaches above the scene, so start before the rooftops arrive.
+		const watching = new IntersectionObserver(
+			([entry]) => {
+				visible = entry.isIntersecting;
+				last = 0;
+				cancelAnimationFrame(frame);
+				frame = 0;
+				root.style.setProperty("--fog", "paused");
+				request();
+			},
+			{ rootMargin: "0px 0px 50% 0px" },
+		);
 		watching.observe(root);
 		const sizing = new ResizeObserver(request);
 		sizing.observe(root);
@@ -272,7 +198,7 @@ function Scene({
 			window.removeEventListener("scroll", request);
 			reduced.removeEventListener("change", request);
 		};
-	}, [painting, name, width]);
+	}, [painting, width]);
 
 	return (
 		<div
@@ -283,6 +209,24 @@ function Scene({
 			)}
 			style={{ aspectRatio: `${width} / ${height}` }}
 		>
+			<div
+				className={cn(
+					"absolute left-1/2 aspect-[2000/1116] -translate-x-1/2",
+					painting.sky,
+				)}
+			>
+				<img
+					ref={sky}
+					src="/footer/sky.webp"
+					alt=""
+					width={2000}
+					height={1116}
+					loading="lazy"
+					decoding="async"
+					className="absolute inset-0 size-full max-w-none"
+				/>
+				<canvas ref={wetSky} className="absolute inset-0 size-full opacity-0" />
+			</div>
 			<div ref={bridge} className="absolute inset-0">
 				<svg
 					ref={cab}
@@ -318,39 +262,17 @@ function Scene({
 				/>
 			</div>
 			<div className="footer-fog footer-fog-far" />
-			<div ref={front} className="absolute inset-0">
+			<div ref={front} className="absolute inset-y-0 -inset-x-px">
 				<img
 					{...src("front")}
 					sizes="(min-width: 700px) 100vw, 116vw"
-					alt="A painting of New York brownstones running into San Francisco's hills, with a long table set for dinner on a rooftop and the Golden Gate Bridge joining the two in the fog"
+					alt="A painting of New York brownstones running into San Francisco's hills, on a sunny morning, with a rooftop water tower lettered Chelsea Commons, a long table set for lunch and the Golden Gate Bridge joining the two in the mist"
 					width={width}
 					height={height}
 					loading="lazy"
 					decoding="async"
 					className="absolute inset-0 size-full max-w-none"
 				/>
-				<div ref={unlit}>
-					{near &&
-						[
-							...painting.newYork,
-							...painting.sanFrancisco,
-							painting.dinner,
-						].map(([x, y, w, h, atlasX, atlasY]) => (
-							<div
-								key={`${x}-${y}`}
-								className="absolute opacity-0 transition-opacity duration-700 ease-out"
-								style={{
-									left: `${(x / width) * 100}%`,
-									top: `${(y / height) * 100}%`,
-									width: `${(w / width) * 100}%`,
-									height: `${(h / height) * 100}%`,
-									backgroundImage: `url(/footer/${name}-unlit.webp)`,
-									backgroundSize: `${(atlas[0] / w) * 100}% ${(atlas[1] / h) * 100}%`,
-									backgroundPosition: `${(atlasX / (atlas[0] - w)) * 100}% ${(atlasY / (atlas[1] - h)) * 100}%`,
-								}}
-							/>
-						))}
-				</div>
 			</div>
 			<div className="footer-fog footer-fog-near" />
 		</div>
@@ -363,15 +285,8 @@ export function TwoCoastsFooter() {
 	const [paused, setPaused] = useState(false);
 	return (
 		<footer className="relative overflow-clip bg-white text-black">
-			<div className="flex flex-col gap-8 px-6 pt-24 pb-10 min-[700px]:flex-row min-[700px]:items-start min-[700px]:justify-between md:px-12 min-[700px]:pt-32 min-[700px]:pb-6">
-				<div className="shrink-0">
-					<p className="text-[26px] leading-none tracking-[-.04em]">
-						Chelsea Commons
-					</p>
-					<p className="mt-3 text-base text-neutral-600">
-						New York and San Francisco
-					</p>
-				</div>
+			<div className="relative z-10 flex flex-col gap-8 px-6 pt-24 pb-10 min-[700px]:flex-row min-[700px]:items-start min-[700px]:justify-between md:px-12 min-[700px]:pt-32 min-[700px]:pb-[62px]">
+				<p className="shrink-0 text-base">New York and San Francisco</p>
 				<nav
 					aria-label="Footer"
 					className="-my-1 grid grid-cols-[auto_1fr] gap-x-8 gap-y-1 text-base min-[700px]:flex min-[700px]:gap-5 lg:gap-8"
