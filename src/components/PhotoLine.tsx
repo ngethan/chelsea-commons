@@ -6,11 +6,11 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 // stay in view when a gap crops it. Neighbors should be close in brightness.
 const photos = [
 	[10, "Boat party", 1.5, 0.52, 0.42],
-	[1, "Poker night", 0.75, 0.5, 0.3],
+	[1, "Poker night", 0.75, 0.5, 0.26],
 	[14, "Making pasta", 1.79, 0.7, 0.32],
 	[5, "Friends at dinner", 0.98, 0.42, 0.57],
 	[28, "Stripe dinner", 1.5, 0.3, 0.45],
-	[32, "Builders Cup", 1.5, 0.45, 0.32],
+	[32, "Builders Cup", 1.5, 0.45, 0.29],
 	[15, "Friends on the rooftop", 0.99, 0.5, 0.42],
 	[33, "Rooftop social", 1.49, 0.42, 0.38],
 	[16, "Rooftop mixer", 0.98, 0.5, 0.52],
@@ -36,7 +36,8 @@ const WIDE = {
 const TALL = {
 	ambition: [0],
 	loves: [0, 1],
-	window: [0.62, 0.36, 0.5],
+	upper: [0.62, 0.38],
+	lower: [0.36, 0.6],
 	company: [0],
 };
 
@@ -101,7 +102,7 @@ export function PhotoLine() {
 		let width = 0;
 		let height = 0;
 		let gap = 0;
-		let deck = 0;
+		let decks = [-1, -1];
 		let beat = 0;
 		// Set while scrolling: which slot each photo pours from, and its turn.
 		let pour: { slot: Slot; row: Row; turn: number }[] | null = null;
@@ -114,16 +115,22 @@ export function PhotoLine() {
 
 		const showing = () =>
 			rows.flatMap((row) => row.slots.map((slot) => slot.photo));
-		function deal() {
+		// Each side of the page keeps to the photos that end up below it, so on
+		// scroll they fall past the words instead of across them.
+		const sideOf = (i: number) =>
+			homes[i].x + homes[i].w / 2 > left + width / 2 ? 1 : 0;
+		function deal(side: number) {
 			const used = showing();
-			do deck = (deck + 1) % photos.length;
-			while (used.includes(deck));
-			return deck;
+			const queue = photos
+				.map((_, i) => (decks[side] + 1 + i) % photos.length)
+				.filter((i) => !used.includes(i));
+			decks[side] = queue.find((i) => sideOf(i) === side) ?? queue[0];
+			return decks[side];
 		}
 		function build() {
 			const stops: Record<string, number[]> = portrait.matches ? TALL : WIDE;
 			rows = [];
-			deck = -1;
+			decks = [-1, -1];
 			beat = 0;
 			pour = null;
 			for (const name of Object.keys(stops)) {
@@ -149,7 +156,7 @@ export function PhotoLine() {
 				row.x = row.stops[0] * row.slack;
 				for (const [side, slot] of row.slots.entries()) {
 					const room = side ? row.slack - row.x : row.x;
-					slot.photo = room > gap * 2 ? deal() : -1;
+					slot.photo = room - gap > row.height / 2 ? deal(side) : -1;
 					slot.from = i * 0.16 + side * 0.08;
 				}
 			}
@@ -186,7 +193,8 @@ export function PhotoLine() {
 			const before = row.stops[row.stop];
 			row.stop = (row.stop + 1) % row.stops.length;
 			// The side that gains room gets the next photo.
-			row.slots[row.stops[row.stop] > before ? 0 : 1].photo = deal();
+			const side = row.stops[row.stop] > before ? 0 : 1;
+			row.slots[side].photo = deal(side);
 			beat++;
 			draw();
 		}
@@ -201,16 +209,24 @@ export function PhotoLine() {
 		function release() {
 			const open = rows.flatMap((row) =>
 				row.slots
-					.filter((slot) => slot.photo >= 0 && slot.right - slot.left > 1)
-					.map((slot) => ({ row, slot })),
+					.map((slot, side) => ({ row, slot, side }))
+					.filter(({ row, slot, side }) => {
+						const share = row.stops[row.stop];
+						return slot.photo >= 0 && (side ? 1 - share : share) > 0;
+					}),
 			);
 			if (!open.length) return;
+			// What is showing leaves first, then the rest from the same gaps.
 			const top = open.map(({ slot }) => slot.photo);
-			let next = 0;
+			const next = [0, 0];
 			pour = photos.map((_, i) => {
 				const own = top.indexOf(i);
-				const turn = own < 0 ? open.length + next++ : own;
-				return { ...open[turn % open.length], turn };
+				if (own >= 0) return { ...open[own], turn: own };
+				const side = sideOf(i);
+				const near = open.filter((gap) => gap.side === side);
+				const from = near.length ? near : open;
+				const n = next[side]++;
+				return { ...from[n % from.length], turn: open.length + n * 2 + side };
 			});
 		}
 
@@ -260,10 +276,10 @@ export function PhotoLine() {
 				plan(HOLD / 2);
 			}
 
-			const now_ = showing();
+			const shown = showing();
 			for (const [i, img] of images.entries()) {
 				const place = pour?.[i];
-				const at = now_.indexOf(i);
+				const at = shown.indexOf(i);
 				const row = place?.row ?? rows[at >> 1];
 				const slot = place?.slot ?? row?.slots[at & 1];
 				const start = 0.03 + (place?.turn ?? 0) * 0.021;
@@ -370,9 +386,13 @@ export function PhotoLine() {
 						<span>loves</span>
 						{still(14)}
 					</span>{" "}
-					<span data-row="window" className="line-row">
+					<span data-row="upper" className="line-row">
 						{still(10)}
 						{still(26)}
+					</span>
+					<span data-row="lower" className="line-row">
+						{still(5)}
+						{still(33)}
 					</span>
 					<span data-row="company" className="line-row">
 						{still(33)}

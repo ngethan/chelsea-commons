@@ -667,6 +667,7 @@ body:has(.home)::after {
 /* The hero sentence. Every space between words and photos is 0.15em, and each
    row is trimmed to its ink: ascender or x-height down to the baseline. */
 .line {
+	--edge: 40px;
 	position: relative;
 	isolation: isolate;
 	overflow-x: clip;
@@ -682,9 +683,9 @@ body:has(.home)::after {
 	position: relative;
 	display: grid;
 	gap: 0.15em;
-	width: 4.98em;
+	width: calc(100vw - 2 * var(--edge));
 	padding-bottom: 0.174em;
-	font-size: min((100vw - 80px) / 4.98, 29svh);
+	font-size: min((100vw - 80px) / 4.98, (100svh - 150px) / 2.87);
 	font-weight: 500;
 	letter-spacing: -0.045em;
 	line-height: 0.715;
@@ -696,6 +697,8 @@ body:has(.home)::after {
 	height: 0.715em;
 }
 .line-row > span {
+	position: relative;
+	top: -0.0155em;
 	flex: none;
 	padding-right: 0.045em;
 }
@@ -716,14 +719,15 @@ body:has(.home)::after {
 .line-row[data-row="company"] {
 	justify-content: end;
 }
-.line-row[data-row="window"] {
+.line-row[data-row="upper"],
+.line-row[data-row="lower"] {
 	display: none;
 }
 .line-photos {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 1.2vw;
-	padding: 4vw 40px 9vw;
+	padding: 4vw var(--edge) 9vw;
 }
 .line-photos li {
 	flex: var(--aspect) 1 calc(var(--aspect) * 11.2%);
@@ -739,22 +743,27 @@ body:has(.home)::after {
 	transform-origin: 0 0;
 }
 
+@media (max-width: 767px) {
+	.line {
+		--edge: 16px;
+	}
+}
 @media (max-aspect-ratio: 1 / 1) {
 	.line-title {
-		width: 3.79em;
-		font-size: min((100vw - 32px) / 3.79, 16svh);
+		font-size: min((100vw - 2 * var(--edge)) / 3.79, 16svh);
 	}
 	.line-row[data-row="loves"],
 	.line-row[data-row="company"] {
 		justify-content: start;
 	}
-	.line-row[data-row="window"] {
+	.line-row[data-row="upper"],
+	.line-row[data-row="lower"] {
 		display: flex;
-		height: min(2.5em, 34svh);
+		height: min(1.3em, 17svh);
 	}
 	.line-photos {
 		gap: 1.6vw;
-		padding: 12vw 16px 20vw;
+		padding: 12vw var(--edge) 20vw;
 	}
 	.line-photos li {
 		flex-basis: calc(var(--aspect) * 21.7%);
@@ -777,5 +786,15 @@ body:has(.home)::after {
 	.line-row[data-row="ambition"] > img,
 	.line-row[data-row="loves"] > img:first-child {
 		display: none;
+	}
+}
+
+/* The homepage streams inside a hidden container that a script reveals. Without
+   scripts, show it. It has to share Tailwind's layer to beat its [hidden]. */
+@layer base {
+	@media (scripting: none) {
+		[hidden]:has(> .home) {
+			display: block !important;
+		}
 	}
 }
