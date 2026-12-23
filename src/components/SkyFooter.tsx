@@ -129,7 +129,7 @@ export function SkyFooter() {
 								key={name}
 								className="flex max-sm:flex-col sm:items-center gap-x-3 last:items-end sm:last:items-center"
 							>
-								<span className="font-medium">{name}</span>
+								<span>{name}</span>
 								{date && (
 									<time dateTime={date.toISOString()} className="tabular-nums">
 										{date.toLocaleTimeString("en-US", {
