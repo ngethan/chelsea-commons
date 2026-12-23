@@ -266,7 +266,7 @@ function Scene({
 				<img
 					{...src("front")}
 					sizes="(min-width: 700px) 100vw, 116vw"
-					alt="A painting of New York brownstones running into San Francisco's hills, on a sunny morning, with a rooftop water tower lettered Chelsea Commons, a long table set for lunch and the Golden Gate Bridge joining the two in the mist"
+					alt="A painting of New York brownstones running into San Francisco's hills, on a sunny morning, with a long rooftop table set for lunch and the Golden Gate Bridge joining the two in the mist"
 					width={width}
 					height={height}
 					loading="lazy"
@@ -284,7 +284,10 @@ const linkClass = "py-1 underline-offset-4 hover:underline";
 export function TwoCoastsFooter() {
 	const [paused, setPaused] = useState(false);
 	return (
-		<footer className="relative overflow-clip bg-white text-black">
+		<footer
+			aria-label="Chelsea Commons"
+			className="relative overflow-clip bg-white text-black"
+		>
 			<div className="relative z-10 flex flex-col gap-8 px-6 pt-24 pb-10 min-[700px]:flex-row min-[700px]:items-start min-[700px]:justify-between md:px-12 min-[700px]:pt-32 min-[700px]:pb-[62px]">
 				<p className="shrink-0 text-base">New York and San Francisco</p>
 				<nav
