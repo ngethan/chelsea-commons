@@ -1,41 +1,90 @@
 import { Pause, Play } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-// WebP id, description, can lead the foreground, accent drawn from the print
+// WebP id, description, can lead the foreground. The first waits alone; the
+// brightest sit fourth to twelfth, which pass the front as the ring lets go.
 const photos = [
-	[10, "Boat party", true, "#2a95c0"],
-	[15, "Friends on the rooftop", false, "#b68685"],
-	[14, "Making pasta", true, "#c0732a"],
-	[1, "Poker night", false, "#467360"],
-	[34, "By the Statue of Liberty", true, "#437783"],
-	[5, "Friends at dinner", false, "#c0702a"],
-	[11, "Dinner by the wine shelves", true, "#c0652a"],
-	[16, "Rooftop mixer", false, "#90718c"],
-	[7, "Talking across the table", false, "#c08d2a"],
-	[27, "Pizza and board games at Harvey", true, "#965550"],
-	[26, "Dinner with M13", false, "#507e92"],
-	[32, "Builders Cup", true, "#c0a02a"],
-	[2, "Dinner by candlelight", false, "#c0682a"],
-	[9, "Dinner with Cory Levy", false, "#c0882a"],
-	[13, "Sidewalk dinner", true, "#2a80c0"],
-	[19, "Builders Cup team", false, "#92703c"],
-	[33, "Rooftop social", false, "#bb7877"],
-	[28, "Stripe dinner", true, "#c0682a"],
-	[29, "Dinner with Lerer Hippeau", false, "#995d72"],
+	[1, "Poker night", false],
+	[10, "Boat party", true],
+	[16, "Rooftop mixer", false],
+	[14, "Making pasta", true],
+	[29, "Dinner with Lerer Hippeau", false],
+	[27, "Pizza and board games at Harvey", true],
+	[33, "Rooftop social", false],
+	[28, "Stripe dinner", true],
+	[15, "Friends on the rooftop", false],
+	[32, "Builders Cup", true],
+	[5, "Friends at dinner", false],
+	[13, "Sidewalk dinner", true],
+	[7, "Talking across the table", false],
+	[34, "By the Statue of Liberty", true],
+	[26, "Dinner with M13", false],
+	[11, "Dinner by the wine shelves", true],
+	[2, "Dinner by candlelight", false],
+	[9, "Dinner with Cory Levy", false],
+	[19, "Builders Cup team", false],
 ] as const;
 const count = photos.length;
 const step = (2 * Math.PI) / count;
 
+// The opening acts out the headline: "Ambition" and one print, everyone rushes
+// in, and the release uncovers "loves company" on its way out to the orbit.
+// Seconds from the first arrival; turns are radians.
+const GATHER = 0.6;
+// A whip that dies quickly over a glide that takes its time: [turn, seconds].
+const WHIP = [2.9, 0.45];
+const GLIDE = [1.6, 1.6];
+const SPIN = WHIP[0] + GLIDE[0];
+const TOP_SPEED = WHIP[0] / WHIP[1] + GLIDE[0] / GLIDE[1];
+const SETTLED = 5;
+
+/**
+ * Picks the full opening (once a day) or the short one, before first paint.
+ * Also inlined as text by the root route, so it can't use anything outside it.
+ */
+export function pickOpening() {
+	const root = document.documentElement;
+	if (root.dataset.opening) return;
+	let full = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+	try {
+		const seen = Number(localStorage.getItem("cc-opening"));
+		if (Date.now() - seen < 864e5) full = false;
+	} catch {}
+	root.dataset.opening = full ? "full" : "short";
+}
+
+/** How far the ring still has to turn: winds up, then coasts down to nothing. */
+function spinLeft(t: number) {
+	if (t < GATHER)
+		return SPIN + (TOP_SPEED * GATHER * (1 - (t / GATHER) ** 4)) / 4;
+	const [whip, glide] = [WHIP, GLIDE].map(
+		([turn, seconds]) => turn * Math.exp((GATHER - t) / seconds),
+	);
+	return whip + glide;
+}
+
+/** 0 while gathered, 1 on the orbit. */
+function release(t: number) {
+	const s = Math.max(0, t - GATHER);
+	return 1 - Math.exp(-9 * s) * (1 + 9 * s);
+}
+
 export function PhotoOrbit() {
 	const scene = useRef<HTMLDivElement>(null);
 	const [paused, setPaused] = useState(false);
-	const wash = useRef<HTMLDivElement>(null);
 	const freeze = useRef(false);
 	const redraw = useRef<() => void>(null);
 	useEffect(() => {
 		freeze.current = paused;
 		redraw.current?.();
 	}, [paused]);
+
+	useLayoutEffect(() => {
+		pickOpening();
+		return () => {
+			delete document.documentElement.dataset.opening;
+		};
+	}, []);
 
 	useEffect(() => {
 		if (!scene.current) return;
@@ -50,17 +99,30 @@ export function PhotoOrbit() {
 		let frame = 0;
 		let last = 0;
 		let elapsed = 0;
+		const full =
+			document.documentElement.dataset.opening === "full" && scrollY < 1;
+		// The short opening joins the same gesture partway through the release.
+		let t = full ? 0 : GATHER + 0.4;
+		let ready = false;
+		let centerY = 0;
+		let aside = 0;
 		let phase = 0;
 		let velocity = 0;
 		let releaseSpeed = 0;
 		let drift = 0;
 		let drag = 0;
 		let scroll = 0;
-		let front = -1;
 		let radius = 0;
+		let size = 0;
+		let reach = 0;
 		let stripStep = 0;
 		let flat = 0;
-		const prints: { cropX: number; cropY: number; ringScale: number }[] = [];
+		const prints: {
+			w: number;
+			cropX: number;
+			cropY: number;
+			ringScale: number;
+		}[] = [];
 		let x = 0;
 		let y = 0;
 		let targetX = 0;
@@ -82,11 +144,13 @@ export function PhotoOrbit() {
 				: Math.max(0, Math.min(1, -root.getBoundingClientRect().top / height));
 			scroll += (goal - scroll) * ease(14);
 			if (Math.abs(goal - scroll) < 0.0001 || still) scroll = goal;
-			if (still) elapsed = Math.max(elapsed, 2);
+			if (still) t = SETTLED;
 			if (!frozen) {
 				elapsed += dt;
+				if (ready || scroll > 0.01) t += dt;
 				// Let the idle motor slow down independently of a throw.
-				drift += ((press ? 0 : 0.082) - drift) * ease(press ? 22 : 4);
+				const motor = press || t < GATHER ? 0 : 0.082;
+				drift += (motor - drift) * ease(press ? 22 : 4);
 				phase += dt * drift;
 				x += (targetX - x) * ease(4);
 				y += (targetY - y) * ease(4);
@@ -100,8 +164,8 @@ export function PhotoOrbit() {
 			drag -= follow;
 			if (!frozen || scroll !== goal) requestDraw();
 			// Straighten the front arc into a contact strip as the headline leaves.
-			const t = Math.min(1, scroll / 0.56);
-			flat = t * t * (3 - 2 * t);
+			const lined = Math.min(1, scroll / 0.56);
+			flat = lined * lined * (3 - 2 * lined);
 			root.parentElement?.style.setProperty(
 				"--cue",
 				String(Math.max(0, 1 - scroll * 6)),
@@ -110,15 +174,23 @@ export function PhotoOrbit() {
 				"--cue-visibility",
 				scroll >= 1 / 6 ? "hidden" : "visible",
 			);
-			// Arrive along the same arc as the idle drift, easing out to its speed.
-			const intro = Math.max(0, 1 - elapsed / 1.95) ** 3 * (1 - flat);
-			const rotation = phase + flat * 0.28 - 0.79 * intro;
-			const nearest = ((Math.round(-rotation / step) % count) + count) % count;
-			if (nearest !== front) {
-				front = nearest;
-				if (wash.current) wash.current.style.backgroundColor = photos[front][3];
-			}
+			if (full && t >= GATHER) uncover();
+			// Photos late, words already out: wait and gather below them instead.
+			if (full && !t && shown() > wordsDelay) aside += (1 - aside) * ease(5);
+			// The pile covers the headline, then leaves it standing in the middle.
+			root.style.zIndex = full && t > 0 && t < GATHER + 1.4 ? "1" : "";
+			// Scrolling hands everything over to the strip, wherever the opening is.
+			const open = release(t) + (1 - release(t)) * flat;
+			const spin = spinLeft(t) * (1 - flat);
+			const rush = Math.min(1, spin / SPIN);
+			// It leans into the pile, then throws the prints out toward the viewer.
+			const squeeze = 1 - 0.18 * Math.min(1, t / GATHER) ** 4;
+			const s = Math.max(0, t - GATHER) / 0.24;
+			const swell = s * Math.exp(1 - s) * (1 - flat);
+			const fade = full ? 1 : Math.min(1, (t - GATHER - 0.4) / 0.35);
+			const rotation = phase + flat * 0.28 - spin;
 			const rise = height * 0.28;
+			const gatherY = centerY + (rise - centerY) * aside;
 			for (const [i, card] of cards.entries()) {
 				const target = i * step + rotation;
 				// Increase spacing on the tight turns without disturbing the strip.
@@ -129,41 +201,68 @@ export function PhotoOrbit() {
 				const depth = Math.cos(angle);
 				const far = Math.max(0, -depth);
 				const jitter = Math.sin(i * 8.2 + elapsed * 0.52);
-				const z = depth * 0.22 * (1 - flat);
+				const z = depth * 0.22 * (1 - flat) * open;
 				// Keep the projected ellipse centered while perspective sizes each print.
 				const distance = 1 - z;
-				const spread = 1 + intro * (0.21 + 0.16 * jitter);
-				const dx =
-					side * radius * spread + width * (0.003 * jitter + x * 0.032 * depth);
+				const dx = side * radius + width * (0.003 * jitter + x * 0.032 * depth);
 				const dy =
-					depth * rise * spread +
+					depth * (rise + swell * size * 0.4) +
 					height * (0.008 * jitter - 0.017 * side + y * 0.03 * depth);
 				const stripX = (Math.atan2(side, depth) / step) * stripStep;
 				const mix = flat * Math.max(0, 1 - 2 * far);
-				const px = dx * (1 - mix) + stripX * mix;
-				const py = dy * (1 - mix) + height * 0.31 * mix;
+				// Arrivals snowball, each speeding up all the way in and braking late.
+				const order = ((i * 7) % count) / count;
+				const land = GATHER - 0.26 * (1 - order ** 0.6);
+				const way = Math.min(1, Math.max(0, 1 - (land - t) / 0.55)) ** 1.8;
+				const away = i
+					? (1 - way * way * (3 - 2 * way)) * (reach + gatherY) * (1 - flat)
+					: 0;
+				const huddle = i ? size * squeeze * (0.55 + 0.45 * ((i * 5) % 3)) : 0;
+				const gx = side * (huddle * (phone ? 0.7 : 1.15) + away);
+				const gy = gatherY + depth * (huddle * (phone ? 0.6 : 0.24) + away);
+				const px = gx + (dx * (1 - mix) + stripX * mix - gx) * open;
+				const py = gy + (dy * (1 - mix) + height * 0.31 * mix - gy) * open;
 				const hidden =
-					Math.abs(px) > width / 2 + stripStep || flat * far >= 1 / 6;
+					t > GATHER &&
+					(Math.abs(px) > width / 2 + stripStep || flat * far >= 1 / 6);
 				if (card.hidden !== hidden) card.hidden = hidden;
 				if (hidden) continue;
-				const { ringScale, cropX, cropY } = prints[i];
+				const { ringScale, cropX, cropY, w } = prints[i];
 				const growth = (1 - flat) * (1 - 0.39 * side ** 2) * ringScale + flat;
-				const scale = (1 - 0.83 * intro) * growth;
+				const small = (size * (i ? 0.8 * squeeze : 0.64)) / w;
+				const scale =
+					(small + (growth - small) * open) *
+					(1 + swell * (phone ? 0.5 : 1) * (0.35 + 0.35 * depth));
 				// Crop only as the prints grow, so the visible edges glide together.
 				const crop = flat / growth;
+				const lean =
+					(1 - open) * (i ? ((i * 11) % 25) - 12 : -4) - rush * open * 14;
 				card.style.clipPath = flat
 					? `inset(${cropY * crop}px ${cropX * crop}px round 5px)`
 					: "";
-				card.style.transform = `translate(-50%,-50%) translate3d(${px * distance}px,${py * distance}px,${z * 1000}px) rotateY(${(side * 16 + x * 12) * (1 - flat)}deg) rotateX(${(y * -10 - depth * 8) * (1 - flat)}deg) rotateZ(${(jitter * 3.5 + side * 2 - intro * 19) * (1 - flat)}deg) scale(${scale})`;
+				card.style.transform = `translate(-50%,-50%) translate3d(${px * distance}px,${py * distance}px,${z * 1000}px) rotateY(${(side * 16 + x * 12) * (1 - flat) * open}deg) rotateX(${(y * -10 - depth * 8) * (1 - flat) * open}deg) rotateZ(${(jitter * 3.5 + side * 2) * (1 - flat) * open + lean}deg) scale(${scale})`;
 				card.style.opacity = String(
-					(1 - far * 0.4) * (1 - intro) * Math.max(0, 1 - flat * far * 6),
+					(1 - far * 0.4 * open) * fade * Math.max(0, 1 - flat * far * 6),
 				);
-
+				const haze = far * (1 - rush) * open;
 				card.style.filter =
-					far > 0
-						? `blur(${((far ** 2 * 1.6) / ringScale).toFixed(2)}px) saturate(${(1 - far * 0.25).toFixed(2)})`
+					haze > 0
+						? `blur(${((haze ** 2 * 1.6) / ringScale).toFixed(2)}px) saturate(${(1 - haze * 0.25).toFixed(2)})`
 						: "none";
 			}
+		}
+		// Runs from first paint, and uncovers the words by itself if photos are late.
+		const words =
+			document
+				.querySelector(".orbit-company")
+				?.getAnimations({ subtree: true }) ?? [];
+		const wordsDelay = words[0]?.effect?.getTiming().delay ?? 0;
+		const shown = () => Number(words[0]?.currentTime ?? 0);
+		function uncover() {
+			const skip = wordsDelay - shown();
+			if (skip > 0)
+				for (const word of words)
+					word.currentTime = Number(word.currentTime) + skip;
 		}
 		function requestDraw() {
 			if (visible && !frame) frame = requestAnimationFrame(draw);
@@ -173,7 +272,7 @@ export function PhotoOrbit() {
 			height = root.clientHeight;
 			phone = width < 700 || height > width * 1.1;
 			radius = width * (phone ? 1.23 : 0.44);
-			const size = phone
+			size = phone
 				? Math.min(width * 0.35, height * 0.163)
 				: Math.min(width * 0.112, height * 0.195);
 			// Lay out at full strip resolution, then scale down into the ring.
@@ -189,11 +288,18 @@ export function PhotoOrbit() {
 				const w = Math.max(stripWidth, stripHeight * aspect);
 				card.style.width = `${w}px`;
 				prints[i] = {
+					w,
 					cropX: (w - stripWidth) / 2,
 					cropY: (w / aspect - stripHeight) / 2,
 					ringScale: (size * (photos[i][2] ? 1 : 0.64)) / w,
 				};
 			}
+			reach = Math.hypot(width, height) / 2 + size;
+			// Gather where "loves company" will be.
+			const headline = root.parentElement?.querySelector("h1");
+			centerY = headline
+				? 0.7 * Number.parseFloat(getComputedStyle(headline).fontSize)
+				: 0;
 			requestDraw();
 		}
 		function leave() {
@@ -242,6 +348,18 @@ export function PhotoOrbit() {
 					: releaseSpeed * Math.exp(-(e.timeStamp - stamp) / 75);
 			requestDraw();
 		}
+		const alone = new Promise((done) =>
+			setTimeout(done, full ? 250 - shown() : 0),
+		);
+		const loaded = Promise.allSettled(cards.map((card) => card.decode()));
+		const patience = new Promise((done) => setTimeout(done, 4000));
+		Promise.all([alone, Promise.race([loaded, patience])]).then(() => {
+			ready = true;
+			try {
+				if (full) localStorage.setItem("cc-opening", String(Date.now()));
+			} catch {}
+			requestDraw();
+		});
 		const observer = new IntersectionObserver(([entry]) => {
 			visible = entry.isIntersecting;
 			if (visible) requestDraw();
@@ -291,18 +409,17 @@ export function PhotoOrbit() {
 				)}
 			</button>
 			<div
-				ref={wash}
-				className="pointer-events-none absolute inset-0 opacity-[0.07] [mask-image:radial-gradient(ellipse_50%_30%_at_50%_82%,black,transparent)] motion-safe:transition-colors duration-[1600ms]"
-			/>
-			<div
 				ref={scene}
 				className="absolute inset-0 cursor-grab active:cursor-grabbing touch-pan-y touch-pinch-zoom select-none perspective-[1000px] isolate"
 			>
-				{photos.map(([id, label]) => (
+				{photos.map(([id, label], i) => (
 					<img
 						key={id}
 						draggable={false}
-						className="absolute top-1/2 left-1/2 max-w-none rounded-[5px] pointer-events-none opacity-0"
+						// The first print stays on top, the brighter ones above the rest.
+						style={{ zIndex: count - i }}
+						fetchPriority={i ? undefined : "high"}
+						className="orbit-print absolute top-1/2 left-1/2 max-w-none rounded-[5px] pointer-events-none opacity-0"
 						src={`/orbit/${id}.webp`}
 						alt={label}
 						onError={(e) => {
