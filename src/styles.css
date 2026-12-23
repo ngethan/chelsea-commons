@@ -645,3 +645,21 @@ html[data-resizing] * {
 		background: none;
 	}
 }
+
+.home {
+	--background: white;
+	--foreground: black;
+	--border: #dedede;
+	--muted-foreground: #555;
+	--font-serif: var(--font-sans);
+}
+.home footer {
+	filter: grayscale(1);
+}
+body:has(.home)::after {
+	display: none;
+}
+.orbit-cue {
+	opacity: var(--cue, 1);
+	visibility: var(--cue-visibility, visible);
+}
