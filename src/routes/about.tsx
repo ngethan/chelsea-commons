@@ -25,6 +25,11 @@ const COHORT_STATS = [
 	{ value: 10, label: "companies they worked at that summer" },
 ];
 
+// From the same profiles. Each group had at least two people in it, so that no
+// line describes one person.
+const COHORT_GROUPS =
+	"Stanford students, Ramp interns, researchers, software engineers, banking and private equity interns, and startup founders.";
+
 function WhoWeAre() {
 	const today = useToday();
 	const eventsHosted = getDisplayEvents().filter(
@@ -54,9 +59,15 @@ function WhoWeAre() {
 				<PhotoStrip />
 
 				<section
-					aria-label="Chelsea Commons in numbers"
+					aria-label="Our first cohort"
 					className="mt-14 md:mt-24 bg-black text-white px-4 md:px-10 py-14 md:py-28"
 				>
+					<p className="mb-16 md:mb-32 max-w-[16em] text-[clamp(2.5rem,6.6vw,7.5rem)] leading-[1.02] tracking-[-.045em] text-pretty">
+						<span className="text-neutral-400">
+							Our first cohort brought together
+						</span>{" "}
+						{COHORT_GROUPS}
+					</p>
 					<dl className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 md:gap-x-8 gap-y-12">
 						{stats.map((stat) => (
 							<div
@@ -66,7 +77,7 @@ function WhoWeAre() {
 								<dt className="max-w-[13em] text-balance text-base md:text-lg leading-snug">
 									{stat.label}
 								</dt>
-								<dd className="text-[clamp(5.5rem,13vw,13rem)] leading-[.8] tracking-[-.06em] tabular-nums">
+								<dd className="text-[clamp(4rem,8vw,8.5rem)] leading-[.8] tracking-[-.06em] tabular-nums">
 									{stat.value}
 								</dd>
 							</div>

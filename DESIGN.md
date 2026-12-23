@@ -142,6 +142,8 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
 - **Logo row** (`src/components/LogoMarquee.tsx`, which holds the partner list):
   logos in greyscale at one height and 70% opacity, full colour on hover. Use the
   company's official file without changing its shapes.
+- **Who the people were** (Who we are): one very large, regular-weight sentence
+  naming groups in the first cohort, above the stats on the same black band.
 - **Stats:** three to five large, regular-weight numbers on the black band, each
   with a plain label. Every number must be countable from our own data, and a
   comment in the code says how. No "10,000+" style counters.
@@ -152,8 +154,8 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
 - **Posts** (`src/styles/post-prose.css`): regular-weight headings. A private
   letter has no nav or footer.
 
-`/fall2026` and `/build` keep their own artwork, drawn in black and white, with
-the shared type and nav.
+`/build` keeps its own artwork, drawn in black and white, with the shared type
+and nav.
 
 ## 7. Motion
 
@@ -165,7 +167,8 @@ stands still under `prefers-reduced-motion`.
 - Don't use one large photo as a focus, or bold anything but the page headline.
 - Don't bring back cream, grain, halftone photos or serif type on public pages.
 - Don't italicise "Chelsea Commons".
-- Don't name or show past residents as a list. Use the stats.
+- Don't name or show past residents. Describe them as groups of at least two
+  people, with the stats.
 - Don't use startup-landing or hacker-house looks: gradients, feature grids,
   neon on dark, monospace as decoration.
 - Don't publish a photo with its location data. Strip the metadata first.
