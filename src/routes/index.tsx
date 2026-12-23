@@ -31,7 +31,7 @@ export const Route = createFileRoute("/")({
 				{
 					// React streams the homepage inside a hidden container until its script runs.
 					children:
-						"html,body{background-color:white!important}#loading-screen{display:none}@media(scripting:none){[hidden]:has(>.home){display:block!important}}",
+						"html,body{background-color:white!important}#loading-screen{display:none}@layer base{@media(scripting:none){[hidden]:has(>.home){display:block!important}}}",
 				},
 			],
 		};
