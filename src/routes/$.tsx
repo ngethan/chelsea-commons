@@ -1,5 +1,7 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
-import { motion } from "motion/react";
+import { Navbar } from "../components/Navbar";
+import { PageTitle } from "../components/PageTitle";
+import { PhotoStrip } from "../components/PhotoStrip";
 import { buildSeoTags } from "../site-config";
 
 export const Route = createFileRoute("/$")({
@@ -18,38 +20,25 @@ export const Route = createFileRoute("/$")({
 
 function NotFound() {
 	return (
-		<div className="min-h-svh flex items-center justify-center px-6 relative z-10">
-			<motion.div
-				initial={{ opacity: 0, y: 15 }}
-				animate={{ opacity: 1, y: 0 }}
-				transition={{ duration: 0.4, ease: "easeOut" }}
-				className="flex flex-col items-center justify-center space-y-6 text-center w-full max-w-lg"
-			>
-				<div className="relative w-full overflow-hidden aspect-[13/5]">
-					<img
-						src="/assets/creation-of-adam.png"
-						alt="Two hands reaching toward each other but not quite touching, after Michelangelo's Creation of Adam"
-						className="absolute inset-0 h-full w-full object-cover"
-					/>
-				</div>
-				<div className="space-y-3">
-					<h1 className="font-serif italic text-6xl md:text-8xl text-foreground">
-						404
-					</h1>
-					<p className="text-xl md:text-2xl text-foreground">
+		<div className="min-h-svh flex flex-col overflow-hidden">
+			<Navbar />
+			<main className="flex-1 flex flex-col justify-between gap-14 pt-14 md:pt-20 pb-8 md:pb-14">
+				<div className="px-4 md:px-10">
+					<PageTitle className="max-w-[9em]">
 						Nothing at this address.
+					</PageTitle>
+					<p className="mt-8 md:mt-10 text-lg">
+						404. The page you're looking for doesn't exist or has moved.{" "}
+						<Link
+							to="/"
+							className="link-static underline underline-offset-4 whitespace-nowrap"
+						>
+							Back to home
+						</Link>
 					</p>
 				</div>
-				<p className="text-sm text-muted-foreground leading-relaxed">
-					The page you're looking for doesn't exist or has moved.
-				</p>
-				<Link
-					to="/"
-					className="text-sm text-foreground hover:text-muted-foreground transition-colors duration-300 border-b border-foreground hover:border-muted-foreground"
-				>
-					← Back to home
-				</Link>
-			</motion.div>
+				<PhotoStrip />
+			</main>
 		</div>
 	);
 }

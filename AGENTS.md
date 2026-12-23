@@ -8,8 +8,8 @@ easy to break by accident.
 ## Brand
 
 - **Never italicize "Chelsea Commons."** The name is always set upright, in any
-  medium: page copy, the navbar wordmark, email templates, decks, alt text. The
-  serif italic treatment is for other display text, not for the name itself.
+  medium: page copy, the navbar wordmark, email templates, decks, alt text. On
+  the public site it is also regular weight, never bold.
 - **Never write the house's street address.** Not in page copy, not in email
   footers, not in these docs. "Chelsea" or "New York" is as specific as it gets.
 
@@ -21,6 +21,9 @@ easy to break by accident.
 
 ## Styling
 
+- On public pages only a page's main headline is heavier than regular, and
+  photos appear in groups at moderate sizes, never as one large focus. The
+  reasons and the components for both are in `DESIGN.md`.
 - Fonts are set by the `--font-*` tokens in `src/styles.css`. Change them there
   and nowhere else. `@theme inline` turns each into its `font-*` class, and
   `body` and `code` read the token too; hard-coding a stack anywhere silently
@@ -427,7 +430,7 @@ reset either).
   changing it means re-embedding everything.
 - **It is dark, and only it is dark.** `__root.tsx` puts `dark` on `<html>`
   for `/admin` and `/sign-in` via `src/lib/admin-theme.ts`. The palette is
-  berth's, in the `.dark` block of `styles.css`; the cream tokens above it
+  berth's, in the `.dark` block of `styles.css`; the white and black tokens above it
   are the public site's and stay put. Portals mount on `<body>`, which is why
   the class is on the root and not on the shell.
 - **Its design system is `DESIGN-ADMIN.md`**, not `DESIGN.md`. The short
@@ -586,7 +589,7 @@ it has.
   disconnected, and no code or config names it.
 - **The preview is the real page.** `/admin/writing/<id>/preview` is routed
   from `admin_.writing.$id.preview.tsx`: the trailing underscore keeps it out
-  of the admin layout, so it renders `PostPage`, grain and all, with a Draft
+  of the admin layout, so it renders `PostPage` itself, with a Draft
   bar across the top.
 - **Public reads are server functions, not tRPC** (`src/lib/posts-server.ts`),
   so `procedures.test.ts` keeps its "every router procedure is protected"

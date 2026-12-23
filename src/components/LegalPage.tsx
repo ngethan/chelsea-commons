@@ -1,6 +1,7 @@
 import type * as React from "react";
 import { Footer } from "./Footer";
 import { Navbar } from "./Navbar";
+import { PageTitle } from "./PageTitle";
 
 export function LegalPage({
 	title,
@@ -12,20 +13,16 @@ export function LegalPage({
 	children: React.ReactNode;
 }) {
 	return (
-		<div className="min-h-screen flex flex-col">
+		<div className="min-h-svh flex flex-col">
 			<Navbar />
-			<main className="flex-1">
-				<article className="mx-auto max-w-2xl px-6 py-12 md:py-24">
-					<header className="mb-10 border-b border-border pb-8">
-						<h1 className="text-2xl font-medium text-foreground">{title}</h1>
-						<p className="mt-2 text-sm text-muted-foreground">
-							Effective {effective}
-						</p>
-					</header>
-					<div className="flex flex-col gap-10 text-foreground leading-relaxed [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:text-muted-foreground [&_a]:transition-colors">
+			<main className="flex-1 px-4 md:px-10 pt-14 md:pt-28 pb-20 md:pb-36">
+				<PageTitle>{title}</PageTitle>
+				<div className="mt-12 md:mt-24 border-t border-border pt-6 md:pt-8 grid gap-10 md:grid-cols-[1fr_2fr]">
+					<p className="text-muted-foreground">Effective {effective}</p>
+					<div className="flex max-w-[42rem] flex-col gap-12 text-lg leading-relaxed text-muted-foreground [&_a]:underline [&_a]:underline-offset-4 [&_strong]:font-normal [&_strong]:text-foreground">
 						{children}
 					</div>
-				</article>
+				</div>
 			</main>
 			<Footer />
 		</div>
@@ -41,7 +38,9 @@ export function Section({
 }) {
 	return (
 		<section className="flex flex-col gap-3">
-			<h2 className="text-lg font-medium">{title}</h2>
+			<h2 className="text-2xl md:text-3xl leading-tight tracking-[-.03em] text-foreground">
+				{title}
+			</h2>
 			{children}
 		</section>
 	);
