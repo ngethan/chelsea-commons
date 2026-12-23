@@ -37,7 +37,7 @@ const FAQS = [
 	{
 		question: "What is Chelsea Commons?",
 		answer:
-			"A community of young, ambitious builders, operators, and founders in New York and San Francisco. It started as twelve people living together in Chelsea. Our San Francisco house is opening. We host dinners, mixers, and events across both cities.",
+			"A community of young, ambitious builders, operators, and founders in New York and San Francisco. It started as twelve people living together in Chelsea. Our San Francisco house is opening. We host dinners, mixers, and events.",
 	},
 	{
 		question: "Who is it for?",
@@ -95,7 +95,7 @@ function Events() {
 	return (
 		<section className="past">
 			<h2>Past events</h2>
-			<p>Dinners, mixers, and gatherings across both cities.</p>
+			<p>Dinners, mixers, and gatherings.</p>
 			<Link className="more" to="/events">
 				See all →
 			</Link>

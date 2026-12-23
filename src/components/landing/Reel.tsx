@@ -275,8 +275,7 @@ export function Reel() {
 					<p>
 						A community of young, ambitious builders, operators, and founders in
 						New York and San Francisco, born out of a house in Chelsea. Our San
-						Francisco house is opening. We host dinners, mixers, and events
-						across both cities.
+						Francisco house is opening. We host dinners, mixers, and events.
 					</p>
 					<p>
 						Want to come to an event? Fill out our{" "}
