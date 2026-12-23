@@ -1,0 +1,268 @@
+/* React streams the page inside a hidden wrapper until its reveal script runs. */
+@layer base {
+	body > [hidden]:has(> .summer-home) {
+		display: block !important;
+	}
+}
+@media (scripting: none) {
+	.table-controls button {
+		display: none;
+	}
+}
+.long-table {
+	--pad: clamp(20px, 3.5vw, 64px);
+	position: relative;
+	height: 200svh;
+	color: white;
+}
+.table-screen {
+	position: sticky;
+	top: 0;
+	height: 100svh;
+	overflow: hidden;
+}
+.summer-wall,
+.dinner,
+.table-overlay {
+	position: absolute;
+	inset: 0;
+}
+.dinner {
+	isolation: isolate;
+	background: black;
+	overflow: hidden;
+	touch-action: pan-y pinch-zoom;
+}
+.dinner picture {
+	position: absolute;
+	inset: 0;
+	background: black;
+	overflow: hidden;
+	animation-play-state: inherit;
+}
+.dinner .arrival {
+	z-index: 1;
+	transform-origin: 50% 53%;
+	box-shadow: 0 0 0 10px black, 0 0 0 12px #ffffff90, 0 0 140px 80px #000d;
+	animation: table-arrive 6s linear forwards;
+	animation-play-state: inherit;
+}
+@keyframes table-arrive {
+	0%,
+	78% {
+		transform: scale(0);
+	}
+	83% {
+		transform: scale(0.12);
+		animation-timing-function: cubic-bezier(0.34, 0.14, 0.18, 0.98);
+	}
+	100% {
+		transform: scale(1);
+	}
+}
+.dinner img {
+	position: absolute;
+	top: 53%;
+	left: 50%;
+	width: max(var(--width), var(--height));
+	max-width: none;
+	translate: calc(-1 * var(--x) + var(--pan, 0px)) calc(-1 * var(--y));
+	transform-origin: var(--x) var(--y);
+	mask-image: linear-gradient(transparent, black 16%);
+	transition: translate .65s ease-out;
+}
+.dinner .current img {
+	animation: table-glide 6s linear forwards;
+	animation-play-state: inherit;
+}
+@keyframes table-glide {
+	0% {
+		transform: scale(1);
+		animation-timing-function: cubic-bezier(0.18, 0.45, 0.48, 0.68);
+	}
+	78% {
+		transform: scale(1.37);
+		animation-timing-function: cubic-bezier(0.62, 0.05, 0.9, 0.4);
+	}
+	100% {
+		transform: scale(3.2);
+	}
+}
+.dinner:after {
+	z-index: 2;
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(
+		black,
+		rgba(0, 0, 0, 0.74) 22%,
+		transparent 52%,
+		transparent 70%,
+		rgba(0, 0, 0, 0.93)
+	);
+}
+.summer-prints {
+	position: absolute;
+	display: grid;
+	inset: -100% -200%;
+	grid-template-columns: repeat(5, 1fr);
+	grid-template-rows: repeat(3, 1fr);
+	pointer-events: none;
+}
+.summer-prints:before {
+	content: "";
+	grid-area: 2 / 3;
+}
+.summer-prints img {
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	object-fit: cover;
+	padding: 1.8vw;
+}
+.table-overlay {
+	padding: clamp(20px, 4svh, 48px) var(--pad);
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	pointer-events: none;
+}
+.table-overlay :is(a, button) {
+	pointer-events: auto;
+	cursor: pointer;
+}
+.table-overlay a:hover {
+	opacity: 0.8;
+}
+.table-rsvp {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	background: white;
+	color: black;
+	padding: 11px 21px;
+	border-radius: 999px;
+}
+.table-overlay h1 {
+	position: absolute;
+	top: max(19%, 80px);
+	left: 0;
+	width: 100%;
+	text-align: center;
+	font-size: min(8.7vw, 15svh);
+	line-height: 0.95;
+	letter-spacing: -.051em;
+	word-spacing: .025em;
+}
+.table-controls {
+	display: grid;
+	grid-template-columns: minmax(52px, 1fr) minmax(0, auto) minmax(52px, 1fr);
+	align-items: center;
+}
+.table-controls button[aria-pressed] {
+	width: clamp(40px, 5.2vw, 92px);
+	min-width: 0;
+	min-height: 44px;
+	opacity: 0.58;
+	transition: opacity .2s;
+}
+.table-controls button:is([aria-pressed="true"], :hover) {
+	opacity: 1;
+}
+.table-controls img {
+	width: 100%;
+	aspect-ratio: 1.5;
+	object-fit: cover;
+	border-radius: 3px;
+}
+.table-controls [aria-pressed="true"] img {
+	outline: 1.5px solid white;
+	outline-offset: 3px;
+}
+@media (max-aspect-ratio: 1 / 1) {
+	.dinner .arrival {
+		transform-origin: 50% 57%;
+	}
+	.table-overlay h1 {
+		font-size: min(15vw, 10svh);
+		top: 17%;
+	}
+	.table-overlay h1 span {
+		display: block;
+	}
+	.dinner img {
+		top: 57%;
+		width: max(var(--width), calc(var(--height) * 0.93));
+	}
+	.dinner:after {
+		background: linear-gradient(
+			black 9%,
+			rgba(0, 0, 0, 0.8) 33%,
+			transparent 55%,
+			transparent 75%,
+			black
+		);
+	}
+	.summer-prints {
+		inset: -150% -150%;
+		grid-template-columns: 1.5fr 1fr 1.5fr;
+		grid-template-rows: repeat(2, .75fr) 1fr repeat(2, .75fr);
+	}
+	.summer-prints:before {
+		grid-area: 3 / 2;
+	}
+}
+@media (max-width: 640px) and (max-aspect-ratio: 1 / 1) {
+	.table-rsvp {
+		position: absolute;
+		left: 50%;
+		translate: -50%;
+		top: max(36%, calc(17% + min(30vw, 20svh) + 14px));
+		padding: 12px 22px;
+		font-size: 16px;
+	}
+	.table-controls img {
+		aspect-ratio: 1.1;
+	}
+}
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+	.long-table {
+		height: auto;
+	}
+	.table-screen {
+		height: auto;
+		position: relative;
+	}
+	.summer-wall {
+		position: static;
+		transform: none !important;
+	}
+	.dinner {
+		position: relative;
+		height: 100svh;
+	}
+	.dinner .arrival {
+		display: none;
+		animation: none;
+	}
+	.dinner .current img {
+		--pan: 0px;
+		animation: none;
+	}
+	.table-overlay {
+		height: 100svh;
+		opacity: 1 !important;
+	}
+	.summer-prints {
+		position: static;
+		grid-template-columns: repeat(auto-fit, minmax(min(30vw, 240px), 1fr));
+		grid-template-rows: none;
+	}
+	.summer-prints:before {
+		display: none;
+	}
+	.summer-prints img {
+		aspect-ratio: 1.3;
+		padding: .5vw;
+	}
+}

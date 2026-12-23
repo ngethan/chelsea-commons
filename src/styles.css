@@ -645,3 +645,14 @@ html[data-resizing] * {
 		background: none;
 	}
 }
+
+.summer-home {
+	--foreground: black;
+	--background: white;
+	--border: #ddd;
+	--muted-foreground: #555;
+	--font-serif: var(--font-sans);
+}
+.summer-home footer {
+	filter: grayscale(1);
+}
