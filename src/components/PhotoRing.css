@@ -134,7 +134,9 @@
 
 /* React streams the homepage inside a hidden wrapper until its inline script runs. */
 @media (scripting: none) {
-	[hidden]:has(> .home) {
-		display: block;
+	@layer base {
+		[hidden]:has(> .home) {
+			display: block !important;
+		}
 	}
 }
