@@ -80,8 +80,8 @@ size, space and grey, not with bold. Bold an author applies inside a post stays.
 
 **The subject is all of us together.** Never use one large photo as the focus of
 a page or a section. Show several photos at moderate sizes: the ring on home,
-where sizes vary but none leads, the drifting strip on Who we are, the grid
-under "Past events". If only one photo is available, leave it out. Event
+where sizes vary but none leads, the drifting strip on Who we are, the prints
+beside "Past events". If only one photo is available, leave it out. Event
 galleries inside the event drawer are the exception, because somebody has asked
 to see that event.
 
@@ -173,16 +173,18 @@ have been. Some were in the daytime, so don't call them all nights.
   answers RSVP, the interest form link and opening an event. Never on load, scroll
   or hover. The speaker in the nav, or in the phone menu, turns it off and is
   remembered.
-- **Past events** (`src/components/PastEvents.tsx`): a handful of events in large
-  type, most recent first, each with its date, who it was with, and what and where
-  it was, using only what the Events page shows. Pointing at one with its own photo
-  brings the photo up. When something is on the calendar, "Upcoming events" comes
-  first in the same type, each with its RSVP. When nothing is, that part isn't
-  there. The visitor's own date decides. White-bordered prints on flat
-  blue paper, with two big abstract ink shapes torn off by the edges, one on a
-  phone. Text and links always sit on clear blue, never on the ink. Prefer close,
-  candid, mid-moment photos over posed groups. `scripts/print-band.py` draws the
-  paper, the ink and the crops.
+- **Past events** (`src/components/PastEvents.tsx`): the latest four events in large
+  type beside three photos, about one screen tall. On a phone it is three events,
+  then one row of smaller photos. Each event has its date, who it was with, and what
+  and where it was, using only what the Events page shows. "See all" leads there.
+  When something is on the calendar, "Upcoming events" comes first, up to three with
+  their RSVP, and only two past events follow, so the section stays short. When
+  nothing is, that part isn't there. The visitor's own date decides. White-bordered
+  prints on flat blue paper, with one abstract ink shape torn off by the top edge on
+  a phone. Text and links always sit on clear blue, never on the ink. Prefer close,
+  candid, mid-moment photos over posed groups, and don't let a description tie a
+  photo to a listed event it isn't from. `PHOTOS` in the component says which are up.
+  `scripts/print-band.py` draws the paper, the ink and the crops.
 - **Other buttons:** black pills with white text. Text links are underlined.
 - **PhotoOrbit** (home): photos circle the headline and open into a filmstrip on
   scroll. They are not clickable. It has a pause button.
@@ -253,7 +255,7 @@ Slow and continuous for photos and logos, brief for the interface. Everything
 stands still under `prefers-reduced-motion`.
 
 Movement tied to the page follows the scroll closely, has a top speed, and settles
-in under a second. It never takes over scrolling. The rows of prints use `glide`
+in under a second. It never takes over scrolling. On a phone the row of prints uses `glide`
 in `src/lib/glide.ts`.
 
 Only drawn things step: the printed ink at ten a second, the paintings at twelve.
@@ -263,7 +265,7 @@ as lag.
 - **Paintings:** each goes up once in blue brush strokes when it is first reached,
   and turns to full colour as it scrolls into view. Then it is still. It never
   reacts to the pointer.
-- **Ink:** four drawings in a loop. The ones on the band stop after 4.4 seconds.
+- **Ink:** four drawings in a loop. The one on the band stops after 4.4 seconds.
 
 ## 8. Don't
 
