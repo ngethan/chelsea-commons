@@ -105,10 +105,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 		name: "Chelsea Commons",
 		url: "https://chelseacommons.co",
 		logo: "https://chelseacommons.co/og.png",
-		description:
-			pathname === "/"
-				? homeDescription
-				: "A community of young, ambitious builders, operators, and founders in New York, with a new cohort living together in Chelsea each summer.",
+		description: homeDescription,
 		address: {
 			"@type": "PostalAddress",
 			addressLocality: "New York",
@@ -175,6 +172,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 					dangerouslySetInnerHTML={{
 						__html: `
 							(function() {
+								// The home page never waits: its photos arrive around the headline.
+								if (location.pathname === '/') return;
 								var loadingScreen = document.createElement('div');
 								loadingScreen.id = 'loading-screen';
 								loadingScreen.style.cssText = 'position:fixed;inset:0;background-color:${ground};z-index:var(--z-splash,80);transition:opacity 0.3s ease-out;pointer-events:none;';

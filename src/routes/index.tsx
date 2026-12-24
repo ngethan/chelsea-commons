@@ -1,7 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
 import { LogoMarquee, PARTNERS } from "../components/LogoMarquee";
 import { Navbar } from "../components/Navbar";
+import { PastEvents } from "../components/PastEvents";
 import { PhotoOrbit } from "../components/PhotoOrbit";
 import { TwoCoastsFooter } from "../components/TwoCoastsFooter";
 import { buildSeoTags, homeDescription } from "../site-config";
@@ -17,15 +17,6 @@ export const Route = createFileRoute("/")({
 	}),
 	component: App,
 });
-
-const PAST_EVENT_PHOTOS = [
-	[14, "Making pasta"],
-	[10, "Boat party"],
-	[28, "Stripe dinner"],
-	[27, "Pizza and board games at Harvey"],
-	[32, "Builders Cup"],
-	[13, "Sidewalk dinner"],
-] as const;
 
 function App() {
 	return (
@@ -72,38 +63,7 @@ function App() {
 					</p>
 				</section>
 				<LogoMarquee label="In partnership with" logos={PARTNERS} />
-				<section className="bg-black text-white py-14 md:py-24 px-4 md:px-10">
-					<Link to="/events" className="group no-underline block">
-						<div className="flex items-center justify-between mb-10">
-							<h2 className="text-4xl md:text-6xl tracking-[-.045em]">
-								Past events
-							</h2>
-							<span className="inline-flex items-center gap-1 group-hover:underline underline-offset-4">
-								See all <ArrowUpRight size={18} />
-							</span>
-						</div>
-						<div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3">
-							{PAST_EVENT_PHOTOS.map(([id, label]) => (
-								<img
-									key={id}
-									loading="lazy"
-									src={`/orbit/${id}.webp`}
-									alt={label}
-									className="w-full aspect-[3/2] rounded-[5px] object-cover"
-								/>
-							))}
-						</div>
-					</Link>
-					<p className="mt-8 text-lg">
-						Want to host or sponsor an event with us?{" "}
-						<a
-							href="mailto:hey@chelseacommons.co"
-							className="link-static underline underline-offset-4"
-						>
-							hey@chelseacommons.co
-						</a>
-					</p>
-				</section>
+				<PastEvents />
 			</main>
 			<TwoCoastsFooter />
 		</div>

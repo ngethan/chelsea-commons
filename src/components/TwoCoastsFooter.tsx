@@ -9,6 +9,8 @@ type Painting = {
 	name: string;
 	size: readonly [number, number];
 	bridgeHeight: number;
+	// How far the bridge's image reaches above the scene's top edge.
+	bridgeRise: number;
 	widths: readonly number[];
 	// Places the sky so its haze sits above the bridge; the pixel limit keeps its white top inside the footer.
 	sky: string;
@@ -22,20 +24,22 @@ const WIDE: Painting = {
 	name: "wide",
 	size: [2752, 1336],
 	bridgeHeight: 668,
+	bridgeRise: 0,
 	widths: [1600, 2752],
 	sky: "w-full top-[max(-47%,-440px)]",
-	deck: { crest: 1130, y: 575, sag: 13, reach: 950 },
-	drive: [650, 2130],
+	deck: { crest: 1120, y: 542, sag: 47, reach: 1017 },
+	drive: [650, 1990],
 	cab: 42,
 };
 
 const TALL: Painting = {
 	name: "tall",
 	size: [1792, 1580],
-	bridgeHeight: 375,
+	bridgeHeight: 420,
+	bridgeRise: 45,
 	widths: [1300],
 	sky: "w-[190%] top-[max(-79%,-345px)]",
-	deck: { crest: 750, y: 259, sag: 12, reach: 978 },
+	deck: { crest: 766, y: 267, sag: 39, reach: 840 },
 	drive: [170, 1600],
 	cab: 54,
 };
@@ -67,7 +71,7 @@ function Scene({
 	const wetSky = useRef<HTMLCanvasElement>(null);
 	const frozen = useRef(paused);
 	const redraw = useRef<() => void>(null);
-	const { name, size, bridgeHeight, widths } = painting;
+	const { name, size, bridgeHeight, bridgeRise, widths } = painting;
 	const [width, height] = size;
 	const src = (layer: string) => ({
 		src: `/footer/${name}-${layer}-${widths[0]}.webp`,
@@ -258,7 +262,8 @@ function Scene({
 					height={bridgeHeight}
 					loading="lazy"
 					decoding="async"
-					className="absolute top-0 left-0 w-full h-auto max-w-none"
+					className="absolute left-0 w-full h-auto max-w-none"
+					style={{ top: `${(-bridgeRise / height) * 100}%` }}
 				/>
 			</div>
 			<div className="footer-fog footer-fog-far" />
@@ -266,7 +271,7 @@ function Scene({
 				<img
 					{...src("front")}
 					sizes="(min-width: 700px) 100vw, 116vw"
-					alt="A painting of New York brownstones running into San Francisco's hills, on a sunny morning, with a long rooftop table set for lunch and the Golden Gate Bridge joining the two in the mist"
+					alt="A painting of New York brownstones running into San Francisco's hills, on a sunny morning, with a long rooftop table set for lunch and the Brooklyn Bridge reaching between the two in the mist"
 					width={width}
 					height={height}
 					loading="lazy"
@@ -288,7 +293,7 @@ export function TwoCoastsFooter() {
 			aria-label="Chelsea Commons"
 			className="relative overflow-clip bg-white text-black"
 		>
-			<div className="relative z-10 flex flex-col gap-8 px-6 pt-24 pb-10 min-[700px]:flex-row min-[700px]:items-start min-[700px]:justify-between md:px-12 min-[700px]:pt-32 min-[700px]:pb-[62px]">
+			<div className="relative z-10 flex flex-col gap-8 px-4 pt-24 pb-12 min-[700px]:flex-row min-[700px]:items-start min-[700px]:justify-between md:px-10 min-[700px]:pt-32 min-[700px]:pb-[62px]">
 				<p className="shrink-0 text-base">New York and San Francisco</p>
 				<nav
 					aria-label="Footer"

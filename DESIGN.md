@@ -61,11 +61,13 @@ open space do the arranging. The photographs supply the colour.
 
 **What makes it look like us**
 
-- White and black, with a few neutral greys. No cream, no tint, no paper grain.
+- White and black, with a few neutral greys. No cream, no tint. The one exception
+  is the printed blue band on home.
 - One typeface, Neue Montreal, almost always at regular weight.
 - Photographs in groups, never one big picture.
 - "Chelsea Commons" as plain, upright, regular-weight text. There is no logo mark.
-- One black band at most on a page, to change the pace.
+- One band at most on a page, to change the pace: printed blue on home, black
+  elsewhere.
 
 ## 2. The two rules that come first
 
@@ -88,7 +90,7 @@ values.
 | Token | Value | Use |
 | --- | --- | --- |
 | `background` | `#ffffff` | Every page |
-| `foreground` | `#000000` | Text, the RSVP pill, black bands |
+| `foreground` | `#000000` | Text, the RSVP button, black bands |
 | `muted`, `secondary`, `accent` | `#f3f3f3` | Quiet fills and hover |
 | `border`, `input` | `#dedede` | Hairlines and field strokes |
 | `muted-foreground` | `#555555` | Supporting text |
@@ -96,6 +98,8 @@ values.
 
 - The second half of a large statement may drop to `text-neutral-500`. That grey
   is for large text only.
+- `#0652de` is printed ink: the band behind "Past events" on home, and the RSVP
+  button while it is touched. Nowhere else.
 - `destructive` is for errors. No other saturated colour appears in the
   interface, apart from the painted footer.
 - `.dark` in the same file overrides all of this for the admin and sign-in.
@@ -108,10 +112,12 @@ fragments. Playfair Display is only for the admin shell and sign-in, and must
 not come back to public pages.
 
 - **Page title** (`src/components/PageTitle.tsx`): 500, very large, line height
-  .94, tracking -.045em. One per page.
+  .94, tracking -.045em. One per page. The Events page shows none: its title is
+  there for screen readers only.
 - **Statement:** regular, `clamp(1.75rem, 3.6vw, 4.25rem)`, tracking -.03em, at
   most 27em wide. Says what the page is about in a sentence or two.
-- **Section heading:** regular, `text-4xl md:text-6xl`, tracking -.045em.
+- **Section heading:** regular, `text-4xl md:text-6xl`, tracking -.045em. On the
+  Events page, where they lead, `text-5xl md:text-7xl`.
 - **Body:** regular, 16 to 18px. Keep long text to about 65 to 75 characters.
 
 Tighten tracking as type gets larger. Use sentence case. The small label above
@@ -124,7 +130,7 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
 
 - Page gutters are 16px on phones and 40px on desktop (`px-4 md:px-10`).
 - Sections have a lot of vertical space, and are separated by it, a hairline
-  (`border-t border-border`) or the black band.
+  (`border-t border-border`) or the band.
 - Text aligns left. Only the home headline is centred, inside the ring.
 - Nothing may scroll sideways at 320px.
 - No shadows on page content. They are for things that float, such as the drawer.
@@ -132,18 +138,38 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
 ## 6. Components
 
 - **Navbar** (`src/components/Navbar.tsx`): the name on the left; "Who we are",
-  "Events" and the black RSVP pill on the right. The same on phones, with no
-  menu button. The current page is underlined. Page titles match these labels.
-- **Buttons:** black pills with white text. Text links are underlined.
+  "Events" and the RSVP button on the right. On phones the links move into a
+  menu, a white sheet with large regular-weight links, behind a plain two-line
+  control. Buttons stay in the bar: add them to `Actions`. The current page is
+  underlined. Page titles match these labels.
+- **RSVP** (`src/components/RsvpButton.tsx`): a rough block of black ink with the
+  word centred in it, level with the other links. It turns blue the instant it is
+  touched and fades back slowly. Hover and focus make the outline redraw itself for
+  1.2 seconds; a press stamps it down and throws out a few small drops. Use it
+  wherever a button says RSVP.
+- **Past events** (`src/components/PastEvents.tsx`): white-bordered prints on flat
+  blue paper, with two big abstract ink shapes torn off by the edges, one on a
+  phone. Text and links always sit on clear blue, never on the ink. Prefer close,
+  candid, mid-moment photos over posed groups. `scripts/print-band.py` draws the
+  paper, the ink and the crops.
+- **Other buttons:** black pills with white text. Text links are underlined.
 - **PhotoOrbit** (home): photos circle the headline and open into a filmstrip on
   scroll. They are not clickable. It has a pause button.
+  The photos glide in on one curve and settle into a slow drift. The ring has
+  weight: moving the pointer pushes air at it. A slow move tilts it, a flick
+  spins and opens it, and after a sudden stop the photos swing past and settle,
+  the front ones most. A swipe or scroll does the same on a phone. Photos only
+  ever move outward or along the ring, so none can cover the headline.
 - **PhotoStrip** (`src/components/PhotoStrip.tsx`): small, slightly tilted prints
   in a slow row. Used on Who we are and the 404 page.
 - **Logo row** (`src/components/LogoMarquee.tsx`, which holds the partner list):
   logos in greyscale at one height and 70% opacity, full colour on hover. Use the
   company's official file without changing its shapes.
 - **Who the people were** (Who we are): one very large, regular-weight sentence
-  naming groups in the first cohort, above the stats on the same black band.
+  naming groups in the first cohort, then a smaller one naming schools and
+  companies, above the stats on the same black band. Three or four names each, all
+  from the cohort's own profiles, and never one person's school beside their
+  company.
 - **Stats:** three to five large, regular-weight numbers on the black band, each
   with a plain label. Every number must be countable from our own data, and a
   comment in the code says how. No "10,000+" style counters.
@@ -163,10 +189,19 @@ and nav.
 Slow and continuous for photos and logos, brief for the interface. Everything
 stands still under `prefers-reduced-motion`.
 
+Movement tied to the page follows the scroll closely, has a top speed, and settles
+in under a second. It never takes over scrolling. The rows of prints use `glide`
+in `src/lib/glide.ts`.
+
+Only the printed ink steps, at ten a second. Everything in the hero, scrolling,
+text and the answer to a touch stay smooth: stepped photos read as lag there.
+
+- **Ink:** four drawings in a loop. The ones on the band stop after 4.4 seconds.
+
 ## 8. Don't
 
 - Don't use one large photo as a focus, or bold anything but the page headline.
-- Don't bring back cream, grain, halftone photos or serif type on public pages.
+- Don't bring back cream, page grain, halftone photos or serif type on public pages.
 - Don't italicise "Chelsea Commons".
 - Don't name or show past residents. Describe them as groups of at least two
   people, with the stats.

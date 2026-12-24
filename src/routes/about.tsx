@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { Navbar } from "../components/Navbar";
 import { PageTitle } from "../components/PageTitle";
 import { PhotoStrip } from "../components/PhotoStrip";
@@ -10,7 +10,8 @@ export const Route = createFileRoute("/about")({
 	head: () =>
 		buildSeoTags({
 			title: "Who we are - Chelsea Commons",
-			description: "Learn more about why we're building Chelsea Commons.",
+			description:
+				"Founders, researchers, and engineers living together in Chelsea. A new cohort every season, at the center of a growing community across New York.",
 			path: "/about",
 		}),
 	component: WhoWeAre,
@@ -25,10 +26,12 @@ const COHORT_STATS = [
 	{ value: 10, label: "companies they worked at that summer" },
 ];
 
-// From the same profiles. Each group had at least two people in it, so that no
-// line describes one person.
+// Schools and summer companies are from the same profiles. Keep them apart, so
+// that no line pairs one with the other and points at one person.
 const COHORT_GROUPS =
-	"Stanford students, Ramp interns, researchers, software engineers, banking and private equity interns, and startup founders.";
+	"Stanford researchers, quant researchers, and startup founders.";
+const COHORT_PLACES =
+	"They came from Harvard, Yale, and UC Berkeley, and worked at Ramp, Figma, JPMorgan, and BlackRock.";
 
 function WhoWeAre() {
 	const today = useToday();
@@ -47,11 +50,10 @@ function WhoWeAre() {
 				<div className="px-4 md:px-10 pt-14 md:pt-28 pb-14 md:pb-24">
 					<PageTitle>Who we are</PageTitle>
 					<p className="mt-12 md:mt-24 max-w-[27em] text-[clamp(1.75rem,3.6vw,4.25rem)] leading-[1.1] tracking-[-.03em] text-pretty">
-						A new cohort every season.{" "}
+						Founders, researchers, and engineers living together in Chelsea.{" "}
 						<span className="text-neutral-500">
-							Each season, Chelsea Commons brings a new batch of ambitious
-							builders, operators, and founders to live together in Chelsea and
-							anchor a growing community across New York.
+							A new cohort every season, at the center of a growing community
+							across New York.
 						</span>
 					</p>
 				</div>
@@ -62,11 +64,14 @@ function WhoWeAre() {
 					aria-label="Our first cohort"
 					className="mt-14 md:mt-24 bg-black text-white px-4 md:px-10 py-14 md:py-28"
 				>
-					<p className="mb-16 md:mb-32 max-w-[16em] text-[clamp(2.5rem,6.6vw,7.5rem)] leading-[1.02] tracking-[-.045em] text-pretty">
+					<p className="max-w-[16em] text-[clamp(2.5rem,6.6vw,7.5rem)] leading-[1.02] tracking-[-.045em] text-pretty">
 						<span className="text-neutral-400">
 							Our first cohort brought together
 						</span>{" "}
 						{COHORT_GROUPS}
+					</p>
+					<p className="mt-8 md:mt-14 mb-16 md:mb-32 max-w-[27em] text-[clamp(1.75rem,3.6vw,4.25rem)] leading-[1.1] tracking-[-.03em] text-pretty">
+						{COHORT_PLACES}
 					</p>
 					<dl className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 md:gap-x-8 gap-y-12">
 						{stats.map((stat) => (
@@ -85,20 +90,8 @@ function WhoWeAre() {
 					</dl>
 				</section>
 
-				<section className="px-4 md:px-10 py-20 md:py-36">
-					<p className="max-w-[27em] text-[clamp(1.75rem,3.6vw,4.25rem)] leading-[1.1] tracking-[-.03em] text-pretty">
-						We're backed by a unicorn founder and a Warp executive.{" "}
-						<Link
-							to="/rsvp"
-							target="_blank"
-							rel="noopener noreferrer"
-							className="link-static underline decoration-1 underline-offset-[.14em]"
-						>
-							Sign up
-						</Link>{" "}
-						for our seasonal events and mixers.
-					</p>
-					<p className="mt-10 text-lg">
+				<section className="px-4 md:px-10 py-14 md:py-20">
+					<p className="text-lg">
 						Reach us at{" "}
 						<a
 							href="mailto:hey@chelseacommons.co"

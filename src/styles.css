@@ -690,3 +690,124 @@ html[data-resizing] * {
 		transform: translate3d(-50%, 0, 0);
 	}
 }
+
+/* Flat blue ink on paper. Two strips of white eat into its ends like a roller's. */
+.printed {
+	background: #0652de url(/print/paper.webp) 0 0 / 320px;
+}
+.printed::before,
+.printed::after {
+	content: "";
+	position: absolute;
+	inset: -1px 0 auto;
+	height: 36px;
+	background: url(/print/edge.webp) 0 0 / 800px 36px repeat-x;
+}
+.printed::after {
+	inset: auto 0 -1px;
+	rotate: 180deg;
+}
+
+/* A strip of four drawings of one thing, stepped through on a steady beat. */
+@keyframes redraw {
+	to {
+		transform: translate3d(-100%, 0, 0);
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.ink.drawing .redraw {
+		animation: redraw 0.4s steps(4) 11;
+	}
+}
+
+.rsvp {
+	position: relative;
+	display: inline-grid;
+	place-items: center;
+	height: 42px;
+	padding: 0 18px;
+	color: white;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-tap-highlight-color: transparent;
+	touch-action: manipulation;
+	/* Off is slow, on is instant, so a quick tap still leaves a mark. */
+	transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* Shorter than the link, which stays a comfortable size to tap. */
+.rsvp-ink {
+	position: absolute;
+	inset: 3px 0;
+	overflow: hidden;
+}
+.rsvp-ink .redraw {
+	display: block;
+	width: 400%;
+	height: 100%;
+	background: black;
+	/* Inlined, or the button is missing until the file arrives. */
+	mask: url(./rsvp-ink.webp?inline) 0 0 / 100% 100%;
+	transition: background-color 0.7s ease-out;
+}
+.rsvp-drops {
+	position: absolute;
+	inset: -50% -25%;
+	background: #0652de;
+	mask: url(/print/drops.webp) 0 0 / 100% 100%;
+	opacity: 0;
+	transform: scale(0.7);
+	transition: opacity 0.5s steps(4), transform 0.5s steps(4);
+	pointer-events: none;
+}
+.rsvp:focus-visible {
+	outline: 2px solid black;
+	outline-offset: 4px;
+	border-radius: 8px;
+}
+@media (hover: hover) {
+	.rsvp:hover .redraw {
+		background: #0652de;
+		transition-duration: 0s;
+	}
+}
+.rsvp:is(:focus-visible, [data-pressed]) .redraw {
+	background: #0652de;
+	transition-duration: 0s;
+}
+.rsvp[data-pressed] {
+	transform: scale(0.92);
+	transition-duration: 0.07s;
+}
+.rsvp[data-pressed] .rsvp-drops {
+	opacity: 1;
+	transform: none;
+	transition-duration: 0s, 0.2s;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.rsvp:is(:hover, :focus-visible, [data-pressed]) .redraw {
+		animation: redraw 0.4s steps(4) 3;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.rsvp,
+	.rsvp-drops {
+		transition: none;
+	}
+	.rsvp[data-pressed] .rsvp-drops {
+		opacity: 0;
+	}
+}
+@media (max-width: 375px) {
+	.rsvp {
+		padding-inline: 11px;
+	}
+}
+@media (min-width: 768px) {
+	.rsvp {
+		height: 52px;
+		padding: 0 28px;
+	}
+	.rsvp-ink {
+		inset-block: 4px;
+	}
+}
