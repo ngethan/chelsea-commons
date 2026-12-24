@@ -13,7 +13,7 @@ import { fill } from "../heroPhotos";
  *
  * Quick cuts are safe for photosensitive people if everything that changes fits
  * in a quarter of a 341 x 256 area (WCAG 2.3.1), which is 21,824 square pixels.
- * All these outlines and their dates stay under it, on every screen.
+ * All these outlines together stay under it, on every screen.
  */
 export const CYCLE = [
 	{ id: 11, w: 64, h: 82, crop: [0, 0.2, 0.5, 1] },
@@ -30,8 +30,8 @@ export const CYCLE = [
 ] as const;
 /** Where the last photo is, whichever that turns out to be. */
 export const SPOT = { w: 172, h: 106 };
-/** White, and larger than every photo and its date, so it hides the hero. */
-export const STAGE = { w: 176, h: 168 };
+/** White, and a little larger than every photo, so it hides the hero. */
+export const STAGE = { w: 176, h: 140 };
 /**
  * How long each photo before the last stays, in sixtieths of a second. Every
  * cut is slower than the one before, like a wheel coming to rest.

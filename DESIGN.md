@@ -138,8 +138,8 @@ Home runs: the ring with the headline, the larger community text, the painted
 city directly under it, the logos, then Past events.
 
 **One idea runs through the site:** Chelsea Commons is the events it has hosted,
-and the next one is yours. Photos and events run from the oldest to the latest,
-with small dates. Never show how many events there have been, or number the next
+and the next one is yours. Photos and events run from the oldest to the latest.
+Photos carry no dates: a date belongs to an event, in its text. Never show how many events there have been, or number the next
 one. Some were in the daytime, so don't call them all nights.
 
 - Page gutters are 16px on phones and 40px on desktop (`px-4 md:px-10`).
@@ -205,14 +205,14 @@ one. Some were in the daytime, so don't call them all nights.
   tap or key skips it. It never waits more than 1.1 seconds for photos: it uses
   the ones it has, or goes straight to the page with fewer than five. So do
   reduced motion and no JavaScript. Add `?intro` to the address to replay it.
-  The photos run from the oldest event to the latest, each with its date. All their
-  outlines and dates together stay under the flashing-area limit for photosensitive
+  The photos run from the oldest event to the latest. All their
+  outlines together stay under the flashing-area limit for photosensitive
   people (21,824 square pixels) on every screen. A test checks it, so don't make
   them larger.
   `cycle.ts` holds the photos and pace, and `ring.ts` the part that opens, so
   another hero can take over from the last photo.
 - **PhotoStrip** (`src/components/PhotoStrip.tsx`): small prints in a
-  slow row, oldest event first, with dates. Used on Who we are.
+  slow row, oldest event first. Used on Who we are.
 - **Painting** (`src/components/Painting.tsx`): one city seen from many places.
   Midtown over the rooftops on home, a street of walk-ups on Who we are, the
   harbor on Events, San Francisco on the 404 page. The sky is always bare white

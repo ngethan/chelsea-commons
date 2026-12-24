@@ -799,21 +799,6 @@ html[data-resizing] * {
 	}
 }
 
-/* The day of the event, just under its photo. */
-.photo-day {
-	position: absolute;
-	padding-top: 7px;
-	font-size: 12px;
-	line-height: 1;
-	white-space: nowrap;
-	color: var(--muted-foreground);
-}
-@media (width >= 700px) {
-	.photo-day {
-		font-size: 13px;
-	}
-}
-
 /* RSVP's own block of ink, with other words in it: it never leaves the button. */
 .stamp {
 	position: absolute;

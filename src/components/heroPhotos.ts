@@ -1,44 +1,25 @@
-// WebP id, description, width in the ring, the part of the photo shown there
-// (left, top, right and bottom, as shares), and the day of the event. They run
-// from the oldest event to the latest, which is also the way round the ring.
+// WebP id, description, width in the ring, and the part of the photo shown
+// there (left, top, right and bottom, as shares). They run from the oldest event
+// to the latest, which is also the way round the ring.
 // Neighbors differ in size: that is where the contrast comes from.
 export const photos = [
-	[
-		11,
-		"Dinner with Menlo Ventures and Rho",
-		0.6,
-		[0, 0.3, 0.5, 1],
-		"2026-06-02",
-	],
-	[9, "Dinner with Cory Levy", 0.95, [0.04, 0.2, 0.96, 0.66], "2026-06-03"],
-	[1, "Poker night with Pareto", 0.9, [0.1, 0.07, 1, 0.61], "2026-06-16"],
-	[29, "Dinner with Lerer Hippeau", 0.95, [0, 0.28, 1, 0.75], "2026-07-01"],
-	[5, "Friends at dinner", 0.88, [0, 0.46, 1, 0.86], "2026-07-08"],
+	[11, "Dinner with Menlo Ventures and Rho", 0.6, [0, 0.3, 0.5, 1]],
+	[9, "Dinner with Cory Levy", 0.95, [0.04, 0.2, 0.96, 0.66]],
+	[1, "Poker night with Pareto", 0.9, [0.1, 0.07, 1, 0.61]],
+	[29, "Dinner with Lerer Hippeau", 0.95, [0, 0.28, 1, 0.75]],
+	[5, "Friends at dinner", 0.88, [0, 0.46, 1, 0.86]],
 	[
 		33,
 		"The cohort on a Manhattan rooftop at sunset",
 		1.12,
 		[0.04, 0.12, 0.96, 0.85],
-		"2026-07-14",
 	],
-	[
-		32,
-		"The team at the Builders Cup hackathon",
-		1.15,
-		[0.13, 0, 0.93, 0.92],
-		"2026-07-18",
-	],
-	[19, "Builders Cup team", 0.7, [0.1, 0.3, 0.9, 0.9], "2026-07-18"],
-	[28, "Dinner with Stripe", 0.95, [0, 0.1, 1, 0.95], "2026-08-04"],
-	[
-		27,
-		"A full room at the Harvey office",
-		0.95,
-		[0, 0.27, 1, 0.92],
-		"2026-08-06",
-	],
-	[34, "By the Statue of Liberty", 0.56, [0.3, 0, 0.78, 0.92], "2026-08-07"],
-	[10, "Boat party", 1.25, [0, 0.08, 1, 0.92], "2026-08-07"],
+	[32, "The team at the Builders Cup hackathon", 1.15, [0.13, 0, 0.93, 0.92]],
+	[19, "Builders Cup team", 0.7, [0.1, 0.3, 0.9, 0.9]],
+	[28, "Dinner with Stripe", 0.95, [0, 0.1, 1, 0.95]],
+	[27, "A full room at the Harvey office", 0.95, [0, 0.27, 1, 0.92]],
+	[34, "By the Statue of Liberty", 0.56, [0.3, 0, 0.78, 0.92]],
+	[10, "Boat party", 1.25, [0, 0.08, 1, 0.92]],
 ] as const;
 
 /**

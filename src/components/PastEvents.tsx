@@ -25,17 +25,17 @@ const NIGHTS = [
 	["1g5qhv6y", "Google for Startups", "Founder panel, Atlanta", null],
 ] as const;
 
-// File in public/print, description, width / height, tilt in degrees, day
+// File in public/print, description, width / height, tilt in degrees
 const ROWS = [
 	[
-		["rooftop", "Laughing at the rooftop mixer", 1.237, -1.2, "2026-07-14"],
-		["poker", "Poker night", 1, 0.8, "2026-06-16"],
-		["flash", "Talking across the table at dinner", 1.199, -0.6, "2026-07-08"],
+		["rooftop", "Laughing at the rooftop mixer", 1.237, -1.2],
+		["poker", "Poker night", 1, 0.8],
+		["flash", "Talking across the table at dinner", 1.199, -0.6],
 	],
 	[
-		["pasta", "Making pasta", 1.57, 0.7, "2026-08-03"],
-		["talk", "Mid-story at dinner", 1.193, -1, "2026-07-08"],
-		["sundaes", "Sundaes at the rooftop mixer", 1.006, 1.3, "2026-07-14"],
+		["pasta", "Making pasta", 1.57, 0.7],
+		["talk", "Mid-story at dinner", 1.193, -1],
+		["sundaes", "Sundaes at the rooftop mixer", 1.006, 1.3],
 	],
 ] as const;
 
@@ -106,20 +106,16 @@ function Row({
 			className="relative overflow-x-auto overflow-y-clip [scrollbar-width:none]"
 		>
 			<div className="flex w-max min-w-full gap-3 px-4 py-3 md:gap-5 md:px-[9vw] md:py-4">
-				{photos.map(([name, label, ratio, tilt, day]) => (
-					<figure key={name} className="shrink-0">
-						<img
-							loading="lazy"
-							decoding="async"
-							src={`/print/${name}.webp`}
-							alt={label}
-							style={{ aspectRatio: ratio, rotate: `${tilt}deg` }}
-							className="box-content h-[62vw] w-auto max-w-none border-[7px] border-white bg-white object-cover md:h-[min(27vw,54svh)] md:border-[10px]"
-						/>
-						<figcaption className="mt-3 text-sm leading-none md:mt-4 md:text-base">
-							<time dateTime={day}>{shortDate(day)}</time>
-						</figcaption>
-					</figure>
+				{photos.map(([name, label, ratio, tilt]) => (
+					<img
+						key={name}
+						loading="lazy"
+						decoding="async"
+						src={`/print/${name}.webp`}
+						alt={label}
+						style={{ aspectRatio: ratio, rotate: `${tilt}deg` }}
+						className="box-content h-[62vw] w-auto max-w-none shrink-0 border-[7px] border-white bg-white object-cover md:h-[min(27vw,54svh)] md:border-[10px]"
+					/>
 				))}
 			</div>
 		</div>
@@ -185,24 +181,17 @@ function Nights() {
 				className="absolute right-10 bottom-[12%] hidden aspect-[1.38] w-[33vw] md:block"
 			>
 				{nights.map(
-					({ id, photo, day }) =>
+					({ id, photo }) =>
 						photo && (
-							<figure
+							<img
 								key={id}
 								data-up={shown === photo || undefined}
-								className="pointed absolute inset-0"
-							>
-								<img
-									alt=""
-									loading="lazy"
-									decoding="async"
-									src={`/orbit/${photo}.webp`}
-									className="aspect-3/2 w-full rotate-[0.8deg] border-[10px] border-white bg-white object-cover"
-								/>
-								<figcaption className="mt-4 text-base leading-none">
-									{shortDate(day)}
-								</figcaption>
-							</figure>
+								alt=""
+								loading="lazy"
+								decoding="async"
+								src={`/orbit/${photo}.webp`}
+								className="pointed absolute inset-0 aspect-3/2 w-full rotate-[0.8deg] border-[10px] border-white bg-white object-cover"
+							/>
 						),
 				)}
 			</div>

@@ -1,5 +1,4 @@
 import { expect, test } from "vitest";
-import { getDisplayEvents } from "../../lib/lumaEvents";
 import { photos } from "../heroPhotos";
 import { CYCLE, SPOT, STAGE, cycleLength, turnAt } from "./cycle";
 
@@ -27,21 +26,10 @@ test("fewer photos make a shorter cycle that still ends on the last", () => {
 });
 
 test("everything that changes stays under the flashing-area limit", () => {
-	// One pixel at a time, with a 13px date 7px under each photo's left edge.
-	const DATE = { w: 44, top: 7, h: 13 };
+	// They share a middle, so together they cover the widest at each height.
 	let area = 0;
-	for (let y = -STAGE.h / 2; y < STAGE.h; y++)
-		for (let x = -STAGE.w / 2; x < STAGE.w / 2; x++)
-			if (
-				CYCLE.some(({ w, h }) => {
-					const under = y - h / 2 - DATE.top;
-					return (
-						(x >= -w / 2 && x < w / 2 && y >= -h / 2 && y < h / 2) ||
-						(x >= -w / 2 && x < DATE.w - w / 2 && under >= 0 && under < DATE.h)
-					);
-				})
-			)
-				area++;
+	for (let y = 0.5; y < STAGE.h / 2; y++)
+		area += 2 * Math.max(...CYCLE.map(({ w, h }) => (y < h / 2 ? w : 0)), 0);
 	expect(area).toBeLessThan((341 * 256) / 4);
 });
 
@@ -53,19 +41,6 @@ test("each cut changes the shape, and the last photo is the largest", () => {
 	const areas = CYCLE.map(({ w, h }) => w * h);
 	expect(Math.max(...areas)).toBe(SPOT.w * SPOT.h);
 	expect(areas.at(-1)).toBe(SPOT.w * SPOT.h);
-});
-
-test("the cycle and the ring both run from the oldest event to the latest", () => {
-	const days = photos.map((photo) => photo[4] as string);
-	expect(days).toEqual([...days].sort());
-	const cycle = CYCLE.map(({ id }) => photos.find((p) => p[0] === id)?.[4]);
-	expect(cycle).toEqual([...cycle].sort());
-	expect(CYCLE.at(-1)?.id).toBe(photos.at(-1)?.[0]);
-});
-
-test("every photo's day is the day of a real event", () => {
-	const real = getDisplayEvents().map((event) => event.date);
-	expect(photos.filter((photo) => !real.includes(photo[4]))).toEqual([]);
 });
 
 test("every photo in the cycle is also in the ring", () => {

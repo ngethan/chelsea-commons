@@ -1,7 +1,6 @@
 import { Pause, Play } from "lucide-react";
 import { cubicBezier } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { shortDate } from "../lib/lumaEvents";
 import { fill, photos } from "./heroPhotos";
 import { show } from "./opening/show";
 
@@ -65,7 +64,6 @@ export function PhotoOrbit() {
 		redraw.current = requestDraw;
 		const cards = Array.from(root.querySelectorAll("div"));
 		const images = Array.from(root.querySelectorAll("img"));
-		const days = Array.from(root.querySelectorAll("time"));
 		const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 		let width = 0;
 		let height = 0;
@@ -244,12 +242,6 @@ export function PhotoOrbit() {
 					(1 - far * 0.4) *
 						(frozen ? 1 : arrival.shown) *
 						Math.max(0, 1 - flat * far * 6),
-				);
-				// The date keeps its size and its place under the visible part.
-				days[i].style.transform =
-					`translate(${left}px,${h - bottom}px) scale(${1 / growth})`;
-				days[i].style.opacity = String(
-					held?.first ? 1 : Math.max(0, 2 * free - 1),
 				);
 				images[i].style.filter =
 					far > 0
@@ -450,7 +442,7 @@ export function PhotoOrbit() {
 				data-ring
 				className="absolute inset-0 cursor-grab active:cursor-grabbing touch-pan-y touch-pinch-zoom select-none perspective-[1000px] isolate"
 			>
-				{photos.map(([id, label, , , day]) => (
+				{photos.map(([id, label]) => (
 					<div
 						key={id}
 						className="absolute top-1/2 left-1/2 pointer-events-none opacity-0"
@@ -464,12 +456,6 @@ export function PhotoOrbit() {
 								e.currentTarget.style.display = "none";
 							}}
 						/>
-						<time
-							dateTime={day}
-							className="photo-day top-0 left-0 origin-top-left"
-						>
-							{shortDate(day)}
-						</time>
 					</div>
 				))}
 			</div>
