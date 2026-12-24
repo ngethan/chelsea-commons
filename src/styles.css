@@ -720,6 +720,120 @@ html[data-resizing] * {
 	}
 }
 
+/* The home page intro. Its words and pictures move ten times a second, on purpose:
+   every keyframe is a pose that is held, and nothing slides between two. */
+.intro-statement {
+	font-size: min(14.4vw, 7.5rem);
+	line-height: 0.98;
+	letter-spacing: -0.045em;
+}
+.intro-picture {
+	position: absolute;
+	left: 0;
+	bottom: 0.13em;
+	width: var(--wide);
+	height: var(--tall, 0.76em);
+	overflow: hidden;
+	border-radius: 5px;
+}
+.intro-wide {
+	--wide: 2.05em;
+}
+.intro-big {
+	--wide: 2.8em;
+	--tall: 1.87em;
+	padding-top: 1.07em;
+}
+.intro-piece:has(.intro-picture) {
+	padding-left: calc(var(--wide) + 0.17em);
+}
+.intro-place {
+	position: absolute;
+	bottom: 1.1em;
+	left: calc(100% + 0.6em);
+	font-size: 13px;
+	line-height: 1.2;
+	letter-spacing: 0;
+	color: var(--foreground);
+}
+@media (width >= 48rem) {
+	.intro-statement {
+		font-size: min(9.4vw, 15rem);
+		line-height: 0.96;
+	}
+	.intro-place {
+		bottom: 1.5em;
+		font-size: 14px;
+	}
+}
+@keyframes cut-in {
+	0% {
+		opacity: 1;
+		color: #0652de;
+		transform: translateX(1.1em);
+	}
+	25% {
+		color: #0652de;
+		transform: translateX(0.4em);
+	}
+	50% {
+		color: #0652de;
+		transform: translateX(0.1em);
+	}
+	75%,
+	100% {
+		opacity: 1;
+		transform: none;
+	}
+}
+@keyframes make-room {
+	0% {
+		padding-left: 0;
+	}
+	25% {
+		padding-left: calc(var(--wide) * 0.4 + 0.17em);
+	}
+	50% {
+		padding-left: calc(var(--wide) * 0.8 + 0.17em);
+	}
+}
+@keyframes open-picture {
+	0% {
+		width: 0;
+	}
+	25% {
+		width: calc(var(--wide) * 0.4);
+	}
+	50% {
+		width: calc(var(--wide) * 0.8);
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.intro-line {
+		--wait: 0s;
+	}
+	.intro-piece:nth-of-type(2) {
+		--wait: 0.1s;
+	}
+	.intro-piece:nth-of-type(n + 3) {
+		--wait: 0.2s;
+	}
+	/* Gone until its turn, then the last pose keeps it there. */
+	.intro-line[data-cut] .intro-piece {
+		opacity: 0;
+	}
+	.intro-line[data-cut="in"] .intro-piece {
+		animation: cut-in 0.4s step-end var(--wait) forwards;
+	}
+	.intro-line[data-cut="in"] .intro-piece:has(.intro-picture) {
+		animation-name: cut-in, make-room;
+		animation-fill-mode: forwards, both;
+	}
+	.intro-line[data-cut="in"] .intro-picture {
+		animation: open-picture 0.4s step-end var(--wait) both;
+	}
+}
+
 .rsvp {
 	position: relative;
 	display: inline-grid;

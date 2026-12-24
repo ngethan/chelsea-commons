@@ -18,7 +18,7 @@ const TILTS = ["-rotate-2", "rotate-1", "rotate-2", "-rotate-1"];
 
 export function PhotoStrip() {
 	return (
-		<ScrollVelocityRow baseVelocity={1} direction={-1} lockDirection>
+		<ScrollVelocityRow baseVelocity={1} direction={-1}>
 			{PHOTOS.map(([id, label, ratio], i) => (
 				<img
 					key={id}

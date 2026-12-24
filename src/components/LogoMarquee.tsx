@@ -122,7 +122,6 @@ export function LogoMarquee({
 			<ScrollVelocityRow
 				baseVelocity={3}
 				direction={-1}
-				lockDirection
 				className={
 					fade
 						? "[mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
