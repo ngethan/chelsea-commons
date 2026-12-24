@@ -67,7 +67,7 @@ function App() {
 					</p>
 				</section>
 				<Painting name="rise" className="lg:-mt-[min(13.5vw,19vw-72px)]" />
-				<div className="pt-20 pb-8 md:pt-36 md:pb-14">
+				<div className="pt-10 pb-8 md:pb-14">
 					<LogoMarquee label="In partnership with" logos={PARTNERS} overlay />
 				</div>
 				<PastEvents />
