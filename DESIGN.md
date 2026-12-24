@@ -98,8 +98,8 @@ values.
 
 - The second half of a large statement may drop to `text-neutral-500`. That grey
   is for large text only.
-- `#0652de` is printed ink: the band behind "Past events", frame numbers,
-  pencil marks and the RSVP button on home. Elsewhere RSVP turns blue on touch.
+- `#0652de` is printed ink: the band behind "Past events", the opening
+  counter and the RSVP button while it is touched.
 - `destructive` is for errors. No other saturated colour appears in the
   interface, apart from the painted footer.
 - `.dark` in the same file overrides all of this for the admin and sign-in.
@@ -144,11 +144,11 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
   underlined. Page titles match these labels.
 - **RSVP** (`src/components/RsvpButton.tsx`): a rough block of black ink with the
   word centred in it, level with the other links. It turns blue the instant it is
-  touched and fades back slowly. On home the two colours swap places.
+  touched and fades back slowly.
   Hover and focus make the outline redraw itself for
   1.2 seconds; a press stamps it down and throws out a few small drops. Use it
   wherever a button says RSVP.
-- **Past events** (`src/components/PastEvents.tsx`): numbered photos on flat
+- **Past events** (`src/components/PastEvents.tsx`): photos on flat
   blue paper, with two big abstract ink shapes torn off by the edges, one on a
   phone. Text and links always sit on clear blue, never on the ink. Prefer close,
   candid, mid-moment photos over posed groups. `scripts/print-band.py` draws the
@@ -158,9 +158,9 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
   of candid photos advancing from opposite sides around the name and a frame counter.
   On home the rows become the hero. Elsewhere they part to reveal the page.
   Scrolling, pressing a key or touching the screen skips the opening.
-  On home a blue pencil circles one and ticks another. They then hold still. The headline
-  stays in the white space between the rows. Photos have no click action.
-  Frame numbers continue on the event prints and the painted footer.
+  The rows split to reveal the headline and then hold still. Small detail crops
+  sit alongside larger groups. Photos have no click action and never repeat
+  between the hero and Past events.
   `scripts/print-band.py` grades both sets from the event photos.
 - **PhotoStrip** (`src/components/PhotoStrip.tsx`): small, slightly tilted prints
   in a slow row. Used on Who we are and the 404 page.
@@ -196,7 +196,7 @@ in under a second. On home, Lenis eases wheel input with at most a third of
 a screen queued. Touch and keyboard scrolling stay native. The rows of prints use `glide`
 in `src/lib/glide.ts`.
 
-Only the pencil, frame counter and printed ink step. Everything in the hero, scrolling,
+Only the frame counter and printed ink step. Everything in the hero, scrolling,
 text and the answer to a touch stay smooth: stepped photos read as lag there.
 
 - **Ink:** four drawings in a loop. The ones on the band stop after 4.4 seconds.

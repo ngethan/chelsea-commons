@@ -180,12 +180,13 @@ def save_ink(path, mask, color, soften):
 # Name, source and crop, as shares of the photo: left, top, right, bottom.
 MIXER = "mu0akf9q-nyc-healthcare-builders-rooftop-mixer"
 TQ = "7z6dr7uw-tq-ventures-dinner"
+CUP = "nrletiv9-builders-cup-2026-a-hackathon-by-ramp"
 PRINTS = [
-    ("rooftop", f"{MIXER}/IMG_8176.webp", (0, 0.18, 1, 0.98)),
-    ("poker", "31s59mlz-pizza-poker-board-games-with-pareto/IMG_7949.webp", (0.12, 0.22, 1, 0.88)),
-    ("flash", f"{TQ}/B41C345C-79E7-4684-82E9-4ACA06AB73FD_1_201_a.webp", (0, 0.18, 1, 1)),
-    ("pasta", "jxxvlz64-firstmark-rho-pasta-making/01.webp", (0.04, 0, 0.92, 1)),
-    ("talk", f"{TQ}/33220059-9881-4EA8-B53C-0ED5FAB7F9AB_1_201_a.webp", (0.1, 0.25, 1, 1)),
+    ("pitch", f"{CUP}/IMG_8200.webp", (0, 0.08, 1, 0.9)),
+    ("stripe", "pm7ju8nh-stripe-dinner/01.webp", (0, 0.06, 1, 0.96)),
+    ("team", f"{CUP}/IMG_8197.webp", (0, 0.17, 0.9, 0.99)),
+    ("sidewalk", "ir6ssuak-soxton-ai-dinner/IMG_6778.webp", (0.12, 0.11, 0.91, 0.93)),
+    ("friends", "dsysfoju-chelsea-commons-dinner-hosted-by-chelsea-commons-x-menlo-ventures-x-rho/IMG_0088.webp", (0.08, 0.1, 0.91, 0.96)),
     ("sundaes", f"{MIXER}/IMG_8178.webp", (0, 0.05, 1, 1)),
 ]
 
@@ -201,7 +202,7 @@ ROLL = [
     ("zxcggiex-slow-ventures-soxton/01.webp", (0.16, 0.06, 0.69, 0.76)),
     ("jxxvlz64-firstmark-rho-pasta-making/01.webp", (0.29, 0.37, 0.9, 1)),
     (f"{TQ}/76688FE3-BA8D-485E-A258-5924C1B9A161_1_201_a.webp", (0, 0.27, 1, 1)),
-    ("nrletiv9-builders-cup-2026-a-hackathon-by-ramp/IMG_8202.webp", (0.06, 0.6, 0.82, 0.995)),
+    (f"{CUP}/IMG_8202.webp", (0.06, 0.6, 0.82, 0.995)),
     ("9fiw8f43-boat-party/01.webp", (0, 0.12, 1, 0.96)),
 ]
 
@@ -209,6 +210,7 @@ ROLL = [
 def prints():
     roll = Path("public/roll")
     roll.mkdir(exist_ok=True)
+    assert {source for _, source, _ in PRINTS}.isdisjoint(source for source, _ in ROLL)
     for folder, entries, size, quality in [
         (OUT, PRINTS, (1600, 840), 85),
         (roll, [(str(i), *shot) for i, shot in enumerate(ROLL, 1)], (670, 540), 87),

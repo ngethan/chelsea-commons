@@ -1,26 +1,10 @@
-.on-film {
-	--pencil: #0652de;
-}
-.on-film .rsvp:not(:is(:hover, :focus-visible, [data-pressed])) .redraw {
-	background: var(--pencil);
-}
-.on-film .rsvp:is(:hover, :focus-visible, [data-pressed]) .redraw {
-	background: black;
-}
-.on-film .coasts::before {
-	content: "19 ▸" / "";
-	font-family: var(--font-mono);
-	color: var(--pencil);
-	font-size: 12px;
-	margin-right: 12px;
-}
 .contact-sheet {
 	height: var(--stable-vh, 100svh);
 	min-height: 550px;
 	display: grid;
 	grid-template-rows: 1fr auto;
-	padding: clamp(108px, 14.5svh, 140px) 40px 24px;
-	gap: 38px;
+	padding: clamp(108px, 13svh, 130px) 40px 24px;
+	gap: 24px;
 	overflow: clip;
 }
 .proof {
@@ -30,96 +14,56 @@
 	container-type: size;
 }
 .proof h1 {
-	font-size: min(12vw, 16.5cqh);
+	font-size: min(12vw, 16cqh);
 }
+
 .strip {
-	color: var(--pencil);
 	position: absolute;
 	inset: 0 0 auto;
-	display: grid;
-	grid-template-rows: minmax(0, 1fr);
-	grid-template-columns: 12fr 21fr 7fr 20fr 14fr 13fr;
-	gap: .85vw;
-	width: min(100%, 224cqh);
 	margin-inline: auto;
-	height: min(30cqh, 18vw);
-	align-items: start;
+	display: grid;
+	align-items: center;
+	grid-template-rows: minmax(0, 1fr);
+	grid-template-columns: 7fr 26fr 5fr 25fr 12fr 19fr;
+	gap: .8vw;
+	height: min(30.5cqh, 19vw);
+	width: min(100%, 232cqh);
 }
 .strip:last-child {
 	inset: auto 0 0;
-	align-items: end;
-	grid-template-columns: 14fr 10fr 14fr 20fr 7fr 22fr;
-}
-.strip figure {
-	position: relative;
-	min-width: 0;
-	height: 69%;
-}
-.strip figure:nth-child(2),
-.strip figure:nth-child(6) {
-	height: 100%;
-}
-.strip figure:nth-child(3) {
-	height: 40%;
-}
-.strip figure:nth-child(4) {
-	height: 63%;
-}
-.strip:last-child figure:first-child {
-	height: 86%;
-}
-.strip:last-child figure:nth-child(3) {
-	height: 53%;
-}
-.strip:last-child figure:nth-child(5) {
-	height: 36%;
+	grid-template-columns: 19fr 11fr 8fr 24fr 5fr 27fr;
 }
 .strip img {
 	width: 100%;
 	height: 100%;
+	min-width: 0;
 	object-fit: cover;
 }
-.strip span {
-	position: absolute;
-	left: 0;
-	top: calc(100% + 4px);
+.strip img:first-child {
+	height: 44%;
 }
-.frame-number {
-	color: var(--pencil);
-	font-size: 12px;
-	display: flex;
-	align-items: center;
-	gap: 4px;
+.strip img:nth-child(3) {
+	height: 31%;
 }
-.frame-number::after {
-	content: "";
-	border-block: 3px solid transparent;
-	border-left: 5px solid;
+.strip img:nth-child(4) {
+	height: 83%;
 }
-.strip:last-child span {
-	top: auto;
-	bottom: calc(100% + 4px);
+.strip img:nth-child(5) {
+	height: 59%;
 }
-.strip .circle {
-	position: absolute;
-	inset: -15% -10%;
-	width: 119%;
-	height: 128%;
-	z-index: 1;
-	pointer-events: none;
+.strip:last-child img:first-child {
+	height: 96%;
 }
-.strip .tick {
-	position: absolute;
-	right: 0;
-	top: 0;
-	width: min(26%, 9cqh);
-	transform: translate(18%, -46%) rotate(-8deg);
-	pointer-events: none;
+.strip:last-child img:nth-child(2) {
+	height: 76%;
 }
+.strip:last-child img:nth-child(5) {
+	height: 25%;
+}
+
 @media (max-width: 767px) {
 	.contact-sheet {
 		padding: 92px 16px 16px;
-		gap: 30px;
 	}
 }
 @media (max-width: 699px) {
@@ -128,51 +72,50 @@
 	}
 	.strip,
 	.strip:last-child {
-		width: min(100%, 72cqh);
-		height: min(24cqh, 46vw);
+		inset-inline: -50%;
+		width: min(140vw, 95cqh);
+		height: min(29cqh, 51vw);
+		grid-template-columns: 31fr 56fr 13fr 36fr;
 		gap: 6px;
-		grid-template-columns: 23fr 48fr 24fr;
 	}
-	.strip:first-child figure:nth-child(n + 3):nth-child(-n + 5),
-	.strip:last-child figure:nth-child(odd) {
+	.strip:last-child {
+		grid-template-columns: 42fr 16fr 78fr;
+	}
+	.strip:first-child img:nth-child(4),
+	.strip:first-child img:nth-child(5),
+	.strip:last-child img:nth-child(-n + 2),
+	.strip:last-child img:nth-child(5) {
 		display: none;
 	}
-	.strip figure:first-child,
-	.strip figure:nth-child(6),
-	.strip:last-child figure:nth-child(2) {
-		height: 74%;
+	.strip:first-child img:nth-child(6) {
+		height: 82%;
 	}
-	.strip:last-child figure:nth-child(4) {
-		height: 86%;
-	}
-	.strip:last-child figure:nth-child(6) {
-		height: 39%;
-	}
-	.strip:first-child figure:first-child {
-		height: 52%;
-	}
-	.strip span {
-		font-size: 10px;
+	.strip:last-child img:nth-child(4) {
+		order: -1;
+		height: 78%;
+		object-position: right;
 	}
 }
-
 .roll-title,
 .site-intro {
 	display: none;
 }
 @media (prefers-reduced-motion: no-preference) {
+	[data-advance] {
+		--split: cubic-bezier(0.79, 0, 0.07, 1);
+	}
 	[data-advance] .on-film > header {
 		animation: reveal-nav .55s .72s cubic-bezier(0.14, 0.8, 0.2, 1) backwards;
 	}
 	[data-advance] .strip {
-		--entry: 72vw;
-		--scale: 0.48;
+		--entry: 24vw;
+		--scale: 0.67;
 		--center: calc(50cqh - 100% - 28px);
 		transform-origin: 50% 100%;
 		animation: advance 1.62s both;
 	}
 	[data-advance] .strip:last-child {
-		--entry: -72vw;
+		--entry: -24vw;
 		--center: calc(100% + 28px - 50cqh);
 		transform-origin: 50% 0;
 	}
@@ -190,7 +133,7 @@
 		position: absolute;
 		inset: 0 0 49.9%;
 		background: white;
-		animation: open-page .92s .7s cubic-bezier(0.64, 0, 0.1, 1) both;
+		animation: open-page .92s .7s var(--split) both;
 	}
 	.site-intro::after {
 		inset: 49.9% 0 0;
@@ -221,39 +164,30 @@
 		line-height: 1;
 		width: 2ch;
 		height: 1em;
-		color: var(--pencil);
+		color: #0652de;
 	}
 	.counter span {
 		display: block;
 		animation: count .7s steps(11, end) both;
 	}
 	[data-advance] .proof h1 {
-		animation: expose .92s .7s cubic-bezier(0.64, 0, 0.1, 1) backwards;
-	}
-	[data-advance] .strip path {
-		stroke-dasharray: 1;
-		animation: mark .54s 1.47s steps(7, end) backwards;
-	}
-	[data-advance] .strip .tick path {
-		animation-delay: 2.03s;
-		animation-duration: .32s;
-		animation-timing-function: steps(4, end);
+		animation: expose .92s .7s var(--split) backwards;
 	}
 	@media (max-width: 699px) {
 		[data-advance] .strip {
-			--scale: 0.78;
+			--scale: 0.8;
 		}
 	}
 }
 @keyframes advance {
 	from {
 		transform: translate(var(--entry), var(--center)) scale(var(--scale));
-		animation-timing-function: cubic-bezier(0.08, 0.7, 0.14, 1);
+		animation-timing-function: cubic-bezier(0.14, 0.82, 0.12, 1);
 	}
-	38%,
+	36%,
 	43% {
 		transform: translate(0, var(--center)) scale(var(--scale));
-		animation-timing-function: cubic-bezier(0.64, 0, 0.1, 1);
+		animation-timing-function: var(--split);
 	}
 	to {
 		transform: translateY(var(--exit, 0));
@@ -266,12 +200,12 @@
 }
 @keyframes expose {
 	from {
-		transform: scale(0.79);
+		transform: scale(0.54);
 		clip-path: inset(50% 0);
 	}
 	to {
 		transform: none;
-		clip-path: inset(-4%);
+		clip-path: inset(-35% 0);
 	}
 }
 @keyframes count {
@@ -284,16 +218,8 @@
 		transform: scaleY(0);
 	}
 }
-@keyframes mark {
-	from {
-		stroke-dashoffset: 1;
-	}
-}
 @keyframes reveal-nav {
 	from {
 		transform: translateY(-100%);
 	}
-}
-.printed .frame-number {
-	color: white;
 }

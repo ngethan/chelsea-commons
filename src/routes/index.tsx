@@ -67,7 +67,7 @@ function App() {
 							to="/rsvp"
 							target="_blank"
 							rel="noopener noreferrer"
-							className="link-static whitespace-nowrap text-[var(--pencil)] underline underline-offset-4"
+							className="whitespace-nowrap underline underline-offset-4"
 						>
 							interest form
 						</Link>

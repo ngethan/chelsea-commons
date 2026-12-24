@@ -19,62 +19,14 @@ function Strip({ start, intro }: { start: number; intro: boolean }) {
 			{frames.slice(start, start + 6).map((alt, i) => {
 				const number = start + i + 1;
 				return (
-					<figure key={alt}>
-						<img
-							src={`/roll/${number}.webp`}
-							alt={alt}
-							loading={
-								intro || [3, 4, 5, 7, 9, 11].includes(number) ? "lazy" : "eager"
-							}
-						/>
-						<span aria-hidden="true" className="frame-number font-mono">
-							{String(number).padStart(2, "0")}
-						</span>
-						{number === 2 && (
-							<svg
-								className="circle"
-								aria-hidden="true"
-								viewBox="0 0 300 220"
-								preserveAspectRatio="none"
-								fill="none"
-								stroke="currentColor"
-								strokeLinecap="round"
-							>
-								<path
-									pathLength="1"
-									strokeWidth="5"
-									d="M226 14C156 -2 9 32 10 132C7 191 71 217 162 205C249 193 304 126 288 66C275 20 213 3 144 18C102 27 61 50 35 68"
-								/>
-								<path
-									pathLength="1"
-									strokeWidth="1.8"
-									d="M205 8C121 3 2 41 5 136C2 203 90 224 175 205C247 188 306 119 290 68C274 18 214 -2 131 17C92 26 62 46 35 62"
-								/>
-							</svg>
-						)}
-						{number === 10 && (
-							<svg
-								className="tick"
-								aria-hidden="true"
-								viewBox="0 0 76 70"
-								fill="none"
-								stroke="currentColor"
-								strokeLinecap="round"
-								strokeLinejoin="round"
-							>
-								<path
-									pathLength="1"
-									strokeWidth="6"
-									d="M5 37Q13 40 23 63Q47 21 71 4"
-								/>
-								<path
-									pathLength="1"
-									strokeWidth="1.7"
-									d="M4 33Q12 36 21 62Q44 23 68 3"
-								/>
-							</svg>
-						)}
-					</figure>
+					<img
+						key={alt}
+						src={`/roll/${number}.webp`}
+						alt={alt}
+						loading={
+							intro || [4, 5, 7, 8, 11].includes(number) ? "lazy" : "eager"
+						}
+					/>
 				);
 			})}
 		</div>
@@ -105,14 +57,14 @@ export function SiteOpening({ home }: { home: boolean }) {
 						for (const type of ['wheel','scroll','pointerdown','keydown','pagehide']) {
 							window.addEventListener(type, finish, { passive: true, signal: skip.signal });
 						}
-						setTimeout(finish, 2600);
+						setTimeout(finish, 1850);
 					})();
 				`,
 				}}
 			/>
 
 			{!home && (
-				<div aria-hidden="true" className="site-intro on-film">
+				<div aria-hidden="true" className="site-intro">
 					<Proof intro />
 				</div>
 			)}
