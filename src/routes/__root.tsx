@@ -14,6 +14,7 @@ import { MotionConfig } from "motion/react";
 import type React from "react";
 import type { makeVanillaClient } from "../trpc/client";
 
+import { pickOpening } from "../components/PhotoOrbit";
 import { ADMIN_GROUND, isAdminPath } from "../lib/admin-theme";
 import { homeDescription, siteConfig } from "../site-config";
 import appCss from "../styles.css?url";
@@ -171,10 +172,20 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 					}}
 				/>
 				<script
+					// The function's source text differs between server and client builds.
+					suppressHydrationWarning
+					// biome-ignore lint/security/noDangerouslySetInnerHtml: our own function, no dynamic input
+					dangerouslySetInnerHTML={{
+						__html: `if (location.pathname === "/") (${pickOpening})();`,
+					}}
+				/>
+				<script
 					// biome-ignore lint/security/noDangerouslySetInnerHtml: <explanation>
 					dangerouslySetInnerHTML={{
 						__html: `
 							(function() {
+								// The home page never waits: its photos arrive around the headline.
+								if (location.pathname === '/') return;
 								var loadingScreen = document.createElement('div');
 								loadingScreen.id = 'loading-screen';
 								loadingScreen.style.cssText = 'position:fixed;inset:0;background-color:${ground};z-index:var(--z-splash,80);transition:opacity 0.3s ease-out;pointer-events:none;';
