@@ -85,16 +85,27 @@ function Row({
 			className="relative overflow-x-auto overflow-y-clip [scrollbar-width:none]"
 		>
 			<div className="flex w-max min-w-full gap-3 px-4 py-3 md:gap-5 md:px-[9vw] md:py-4">
-				{photos.map(([name, label, ratio, tilt]) => (
-					<img
+				{photos.map(([name, label, ratio, tilt], i) => (
+					<figure
 						key={name}
-						loading="lazy"
-						decoding="async"
-						src={`/print/${name}.webp`}
-						alt={label}
-						style={{ aspectRatio: ratio, rotate: `${tilt}deg` }}
-						className="box-content h-[62vw] w-auto max-w-none shrink-0 border-[7px] border-white bg-white object-cover md:h-[min(27vw,54svh)] md:border-[10px]"
-					/>
+						style={{ rotate: `${tilt}deg` }}
+						className="shrink-0"
+					>
+						<img
+							loading="lazy"
+							decoding="async"
+							src={`/print/${name}.webp`}
+							alt={label}
+							style={{ aspectRatio: ratio }}
+							className="h-[62vw] w-auto max-w-none object-cover md:h-[min(27vw,54svh)]"
+						/>
+						<figcaption
+							aria-hidden="true"
+							className="frame-number font-mono py-1"
+						>
+							{(direction === 1 ? 13 : 16) + i}
+						</figcaption>
+					</figure>
 				))}
 			</div>
 		</div>

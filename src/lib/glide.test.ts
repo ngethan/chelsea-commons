@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { glide } from "./glide";
+import { glide, wheelDelta } from "./glide";
 
 const FRAME = 1 / 60;
 
@@ -21,4 +21,11 @@ test("lands exactly on its goal and stays there", () => {
 	expect(glide(99.95, 100, FRAME)).toBe(100);
 	expect(glide(100, 100, FRAME)).toBe(100);
 	expect(glide(12, 80, 0)).toBe(12);
+});
+
+test("wheel input respects small movements, caps a fling and reverses immediately", () => {
+	expect(wheelDelta(12, 80, 900)).toBe(12);
+	expect(wheelDelta(4000, 80, 900)).toBe(220);
+	expect(wheelDelta(-4000, -80, 900)).toBe(-220);
+	expect(wheelDelta(-12, 80, 900)).toBe(-92);
 });

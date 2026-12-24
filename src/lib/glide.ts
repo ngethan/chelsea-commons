@@ -10,3 +10,10 @@ export function glide(x: number, goal: number, seconds: number) {
 	const next = x + Math.max(-most, Math.min(most, move));
 	return Math.abs(goal - next) < 0.1 ? goal : next;
 }
+
+// Limit queued travel to a third of a screen. Reversing cancels the old direction.
+export function wheelDelta(delta: number, pending: number, height: number) {
+	const goal = delta + (pending * delta > 0 ? pending : 0);
+	const limit = height / 3;
+	return Math.max(-limit, Math.min(limit, goal)) - pending;
+}
