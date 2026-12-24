@@ -10,7 +10,7 @@ const count = photos.length;
 const step = (2 * Math.PI) / count;
 
 // Each print takes as much of the ring as it is wide, so the gaps are even.
-const GAP = 0.2;
+const GAP = 0.22;
 const around = photos.reduce((sum, [, , wide]) => sum + wide + GAP, 0);
 // The latest event starts at the front, with the ones before it to its left.
 const latest = count - 1;
@@ -155,7 +155,7 @@ export function PhotoOrbit() {
 			const away = (1 - settle(Math.min(1, arrived / ARRIVAL))) * (1 - flat);
 			const wide = Math.max(0, opened.at) * (1 - flat);
 			const rotation = phase + flat * 0.28 - 0.9 * away;
-			const rise = height * 0.31;
+			const rise = height * (phone ? 0.274 : 0.293);
 			for (const [i, card] of cards.entries()) {
 				const held = shot?.(i, t);
 				const free = held?.free ?? 1;
@@ -172,8 +172,8 @@ export function PhotoOrbit() {
 					target +
 					(1 - flat) *
 						(phone
-							? 0.2 * Math.sin(target) - 0.12 * Math.sin(2 * target)
-							: 0.1 * Math.sin(target) - 0.16 * Math.sin(2 * target));
+							? 0.17 * Math.sin(target) - 0.12 * Math.sin(2 * target)
+							: 0.13 * Math.sin(target) - 0.17 * Math.sin(2 * target));
 				const side = Math.sin(angle);
 				const depth = Math.cos(angle);
 				const far = Math.max(0, -depth) * free;
@@ -187,7 +187,7 @@ export function PhotoOrbit() {
 					side * radius * spread * (out + 0.09 * wide) + width * 0.003 * jitter;
 				const dy =
 					depth * rise * spread * (out + (phone ? 0.1 : 0.24) * wide) +
-					height * (0.008 * jitter - 0.017 * side);
+					height * (0.008 * jitter - 0.017 * side + 0.017 * depth ** 2);
 				const stripX = (Math.atan2(side, depth) / step) * stripStep;
 				const mix = flat * Math.max(0, 1 - 2 * far);
 				const box = held?.box;
@@ -199,7 +199,7 @@ export function PhotoOrbit() {
 				if (hidden) continue;
 				const { w, h, inset, strip, ringScale } = prints[i];
 				let growth =
-					(1 - flat) * (1 - (phone ? 0.39 : 0.2) * side ** 2) * ringScale +
+					(1 - flat) * (1 - (phone ? 0.43 : 0.22) * side ** 2) * ringScale +
 					flat;
 				// Recrop only as the prints grow, so the visible edges glide together.
 				const crop = flat / growth;
@@ -289,10 +289,10 @@ export function PhotoOrbit() {
 			width = root.clientWidth;
 			height = root.clientHeight;
 			phone = width < 700 || height > width * 1.1;
-			radius = width * (phone ? 1.1 : 0.4);
+			radius = width * (phone ? 1.18 : 0.408);
 			size = phone
-				? Math.min(width * 0.43, height * 0.195)
-				: Math.min(width * 0.135, height * 0.2155);
+				? Math.min(width * 0.47, height * 0.217)
+				: Math.min(width * 0.142, height * 0.228);
 			// Lay out at full strip resolution, then scale down into the ring.
 			const stripHeight = Math.min(
 				width * (phone ? 0.42 : 0.19),

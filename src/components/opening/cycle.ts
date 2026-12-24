@@ -30,8 +30,8 @@ export const CYCLE = [
 ] as const;
 /** Where the last photo is, whichever that turns out to be. */
 export const SPOT = { w: 172, h: 106 };
-/** White, and a little larger than every photo, so it hides the hero. */
-export const STAGE = { w: 176, h: 140 };
+/** White, and larger than every photo and its date, so it hides the hero. */
+export const STAGE = { w: 176, h: 168 };
 /**
  * How long each photo before the last stays, in sixtieths of a second. Every
  * cut is slower than the one before, like a wheel coming to rest.

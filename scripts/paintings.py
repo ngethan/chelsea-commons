@@ -1,6 +1,6 @@
 """Cuts the city paintings for the public pages.
 
-    python scripts/paintings.py <folder holding city, street, harbor and bay .jpg>
+    python scripts/paintings.py <folder holding rise, street, harbor and bay .jpg>
 
 Needs pillow, numpy and scipy. Each painting is on white paper: the sky is bare
 and the lower edge breaks off in dry brush. This makes the paper pure white, so
@@ -25,13 +25,13 @@ rng = np.random.default_rng(7)
 
 # Left, top, right and bottom, as shares of the painting.
 VIEWS = {
-    "city": ((0, 0, 1, 1), (0.095, 0, 0.426, 1)),
+    "rise": ((0.04, 0, 1, 1), (0.56, 0, 0.97, 1)),
     "street": ((0, 0.13, 0.965, 0.985), (0, 0.13, 0.475, 0.985)),
     "harbor": ((0, 0, 1, 1), (0.07, 0, 0.57, 1)),
     "bay": ((0, 0.03, 1, 1), (0.44, 0.16, 0.95, 1)),
 }
-# Pixels to give back to the paper: a second Chrysler Building, and a stroke the canvas cut off.
-ERASE = {"city": (4600, 900, 4757, 1262), "harbor": (1380, 2540, 1640, 2688)}
+# Pixels to give back to the paper: a stroke the canvas cut off.
+ERASE = {"harbor": (1380, 2540, 1640, 2688)}
 
 
 def paper(name, a):
