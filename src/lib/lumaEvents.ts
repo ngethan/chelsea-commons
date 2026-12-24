@@ -27,6 +27,19 @@ export interface CCEvent {
 
 const galleriesById = galleriesJson.galleries as Record<string, string[]>;
 
+function localDateStr(): string {
+	const d = new Date();
+	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+const BUILD_DAY = generatedJson.generatedAt.slice(0, 10);
+const subscribe = () => () => {};
+
+/** The visitor's own day, from the day of the build. Only /rebrand uses it. */
+export function useToday(): string {
+	return useSyncExternalStore(subscribe, localDateStr, () => BUILD_DAY);
+}
+
 const newYork = new Intl.DateTimeFormat("en-CA", {
 	timeZone: "America/New_York",
 	year: "numeric",
@@ -37,13 +50,11 @@ const newYork = new Intl.DateTimeFormat("en-CA", {
 /** The day in New York, as YYYY-MM-DD, wherever the server or visitor is. */
 export const todayInNewYork = (now = new Date()) => newYork.format(now);
 
-const subscribe = () => () => {};
-
 /**
- * Today, in the visitor's browser. `served` is the day the page was rendered,
- * which it starts from: a cached page can be from the day before.
+ * Today in New York, in the visitor's browser. `served` is the day the page was
+ * rendered, which it starts from: a cached page can be from the day before.
  */
-export function useToday(served: string): string {
+export function useNewYorkToday(served: string): string {
 	return useSyncExternalStore(
 		subscribe,
 		() => todayInNewYork(),

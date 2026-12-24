@@ -15,7 +15,7 @@ import {
 	shortDate,
 	splitEvents,
 	todayInNewYork,
-	useToday,
+	useNewYorkToday,
 } from "../lib/lumaEvents";
 import { knock } from "../lib/stamp";
 import { buildSeoTags } from "../site-config";
@@ -265,7 +265,7 @@ function Events() {
 	const [selectedEvent, setSelectedEvent] = useState<CCEvent | null>(null);
 	const [open, setOpen] = useState(false);
 	const opener = useRef<HTMLElement | null>(null);
-	const today = useToday(Route.useLoaderData().today);
+	const today = useNewYorkToday(Route.useLoaderData().today);
 	const { upcoming, past } = splitEvents(getDisplayEvents(), today);
 	const select = (event: CCEvent, tile: HTMLElement) => {
 		knock();

@@ -6,7 +6,7 @@ import { Painting } from "../components/Painting";
 import { PastEvents } from "../components/PastEvents";
 import { PhotoOrbit } from "../components/PhotoOrbit";
 import { TwoCoastsFooter } from "../components/TwoCoastsFooter";
-import { todayInNewYork, useToday } from "../lib/lumaEvents";
+import { todayInNewYork, useNewYorkToday } from "../lib/lumaEvents";
 import { readyStamp, stamp } from "../lib/stamp";
 import { buildSeoTags, homeDescription } from "../site-config";
 
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/")({
 });
 
 function App() {
-	const today = useToday(Route.useLoaderData().today);
+	const today = useNewYorkToday(Route.useLoaderData().today);
 	return (
 		<div className="relative">
 			<Navbar className="absolute top-0 inset-x-0 z-10" />

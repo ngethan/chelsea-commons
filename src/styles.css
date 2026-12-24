@@ -12,6 +12,9 @@
 @source "./components/brand*.tsx";
 @source "./routes/brand*.tsx";
 
+/* /rebrand has its own stylesheet. */
+@source not "./rebrand";
+
 body {
 	@apply m-0;
 	font-family: var(--font-sans);

@@ -12,9 +12,9 @@ const config = defineConfig({
 		}),
 		tailwindcss(),
 		tanstackStart({
-			// Pages are found by following links from here. Home is where that starts by
-			// default, but it is rendered on request, so it can't.
-			pages: [{ path: "/about" }],
+			// Pages are found by following links from these. Home is where that starts by
+			// default, but it is rendered on request, so it can't. Nothing links to /rebrand.
+			pages: [{ path: "/about" }, { path: "/rebrand" }],
 			prerender: {
 				enabled: true,
 				filter: ({ path }: { path: string }) =>
