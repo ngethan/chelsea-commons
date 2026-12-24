@@ -4,6 +4,7 @@ import { Dialog } from "radix-ui";
 import { type RefObject, useRef, useState } from "react";
 import { LogoMarquee, PARTNERS } from "../components/LogoMarquee";
 import { Navbar } from "../components/Navbar";
+import { NextRow } from "../components/NextRow";
 import { Painting } from "../components/Painting";
 import { RsvpButton } from "../components/RsvpButton";
 import { TwoCoastsFooter } from "../components/TwoCoastsFooter";
@@ -12,11 +13,20 @@ import {
 	type CCEvent,
 	getDisplayEvents,
 	isUpcoming,
+	shortDate,
+	todayInNewYork,
 	useToday,
 } from "../lib/lumaEvents";
+import { knock } from "../lib/stamp";
 import { buildSeoTags } from "../site-config";
 
 export const Route = createFileRoute("/events")({
+	// Rendered on request, not at build time, so "upcoming" is right in the page
+	// itself and not only once scripts run. An hour is as stale as it gets.
+	loader: () => ({ today: todayInNewYork() }),
+	headers: () => ({
+		"cache-control": "public, max-age=0, s-maxage=3600",
+	}),
 	head: () =>
 		buildSeoTags({
 			title: "Events - Chelsea Commons",
@@ -38,12 +48,6 @@ function formatLongDate(dateStr: string): string {
 		month: "long",
 		day: "numeric",
 	});
-}
-
-function formatShortDate(dateStr: string): string {
-	const [y, m, day] = dateStr.split("-").map(Number);
-	const d = new Date(y, m - 1, day);
-	return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 function EventTile({
@@ -77,7 +81,7 @@ function EventTile({
 				{event.title}
 			</p>
 			<p className="mt-1.5 text-sm md:text-base leading-snug text-muted-foreground">
-				{formatShortDate(event.date)}, {event.time}
+				{shortDate(event.date)}, {event.time}
 				<br />
 				{event.location}
 			</p>
@@ -254,7 +258,7 @@ function Events() {
 	const [selectedEvent, setSelectedEvent] = useState<CCEvent | null>(null);
 	const [open, setOpen] = useState(false);
 	const opener = useRef<HTMLElement | null>(null);
-	const today = useToday();
+	const today = useToday(Route.useLoaderData().today);
 	const allEvents = getDisplayEvents();
 
 	const upcoming = allEvents
@@ -264,6 +268,7 @@ function Events() {
 		.filter((e) => !isUpcoming(e, today))
 		.sort((a, b) => b.date.localeCompare(a.date));
 	const select = (event: CCEvent, tile: HTMLElement) => {
+		knock();
 		opener.current = tile;
 		setSelectedEvent(event);
 		setOpen(true);
@@ -281,6 +286,11 @@ function Events() {
 					</p>
 				)}
 				<Section title="Upcoming events" events={upcoming} onSelect={select} />
+				{upcoming.length === 0 && (
+					<div className="px-4 md:px-10 pt-6 md:pt-8 pb-16 md:pb-28">
+						<NextRow className="border-b" />
+					</div>
+				)}
 				<Section title="Past events" events={past} onSelect={select} />
 			</main>
 

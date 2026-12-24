@@ -3,8 +3,9 @@ const SITE_URL = (
 	"https://chelseacommons.co"
 ).replace(/\/$/, "");
 
+/** The line under the headline, and what search results and shared links say. */
 export const homeDescription =
-	"A community of young, ambitious builders, operators, and founders in New York and San Francisco.";
+	"A community of young, ambitious builders, operators, and founders.";
 
 export const siteConfig = {
 	name: "Chelsea Commons",

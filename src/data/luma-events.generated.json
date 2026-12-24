@@ -1,17 +1,18 @@
 {
-	"generatedAt": "2026-10-29T21:10:22.786Z",
+	"generatedAt": "2026-12-24T05:58:24.830Z",
 	"calendarApiId": "cal-Ab7IiaASyPX2MKb",
 	"events": [
 		{
-			"id": "8zovoi55",
-			"title": "Matter Dinner",
-			"date": "2026-11-03",
-			"time": "6:30 PM",
-			"endTime": "8:30 PM",
-			"location": "Berkeley, CA",
-			"image": "https://images.lumacdn.com/uploads/ja/51437847-81e1-4388-a492-2a7ffa8594d3.png",
-			"rsvpUrl": "https://luma.com/8zovoi55",
-			"lumaEventApiId": "evt-AXiiC9QNN4cyupM",
+			"id": "rlr9vjel",
+			"title": "Private Omakase Dinner",
+			"date": "2026-12-02",
+			"time": "8:00 PM",
+			"endTime": "10:00 PM",
+			"location": "106 Avenue B",
+			"address": "106 Avenue B, New York, NY 10009, USA",
+			"image": "https://images.lumacdn.com/uploads/nu/d874ae42-018a-4ff1-95e1-b995d6096ae1.png",
+			"rsvpUrl": "https://luma.com/rlr9vjel",
+			"lumaEventApiId": "evt-xmUg5qkGIKtB5oA",
 			"hosts": [
 				{
 					"name": "Chelsea Commons",
@@ -24,17 +25,86 @@
 					"username": "sachinsashti"
 				},
 				{
-					"name": "Erfan Ballew",
-					"avatar": "https://cdn.lu.ma/avatars-default/avatar_32.png",
+					"name": "Ava Payman",
+					"avatar": "https://cdn.lu.ma/avatars-default/avatar_22.png",
 					"username": null
 				},
 				{
-					"name": "Devin Fitzpatrick",
-					"avatar": "https://cdn.lu.ma/avatars-default/avatar_37.png",
+					"name": "Joe Doyle",
+					"avatar": "https://cdn.lu.ma/avatars-default/avatar_20.png",
+					"username": null
+				},
+				{
+					"name": "Ethan Ng",
+					"avatar": "https://images.lumacdn.com/uploads/kx/3382a637-b1da-45e2-904a-0acd62a2b00a.jpg",
 					"username": null
 				}
 			],
-			"description": "dinner for berekely students interested in startups. by invite only"
+			"description": "we have the whole restaurant :)"
+		},
+		{
+			"id": "1g5qhv6y",
+			"title": "Building in Atlanta: Founder Panel w/ Google for Startups",
+			"date": "2026-11-17",
+			"time": "6:00 PM",
+			"endTime": "7:30 PM",
+			"location": "817 W Peachtree St NW",
+			"address": "817 W Peachtree St NW, Atlanta, GA 30308, USA",
+			"image": "https://images.lumacdn.com/uploads/wc/884a3a1d-45e4-44e1-b6b7-bed60aa642aa.webp",
+			"rsvpUrl": "https://luma.com/1g5qhv6y",
+			"lumaEventApiId": "evt-yNsqSaLUCXr73UC",
+			"hosts": [
+				{
+					"name": "Chelsea Commons",
+					"avatar": "https://images.lumacdn.com/avatars/n0/a7632b07-7df4-450d-8ca3-733592031441.png",
+					"username": "chelseacommons"
+				}
+			],
+			"description": "Join Chelsea Commons, the GTVC, and GVC for a panel with Atlanta founders on building, fundraising, and the local ecosystem, followed by networking with founders, investors, and student builders.\n\n🎤 Panelists\n\nJacob Kaempf, CEO & Founder, Lykos IndustriesLeandro Gryngarten, CTO & Co-founder, Pyrrhus AeronauticsSayem Hoque, CEO & Founder, Flexbone\n\nModerated by Google for Startups\n\n📍 The Biltmore, 817 W Peachtree St NW, Atlanta, GA 30308\n🕕 Tuesday, November 17, 6:00–7:30 PM\n🍕 Pizza and drinks"
+		},
+		{
+			"id": "8whv00js",
+			"title": "a16z dinner",
+			"date": "2026-11-11",
+			"time": "7:00 PM",
+			"endTime": "9:00 PM",
+			"location": "Stanford, CA",
+			"image": "https://images.lumacdn.com/uploads/wq/5f6efc3a-359f-4a0c-85be-144c1e0ac6e4.png",
+			"rsvpUrl": "https://luma.com/8whv00js",
+			"lumaEventApiId": "evt-YUHhCTFJ1hdAcFB",
+			"hosts": [
+				{
+					"name": "Chelsea Commons",
+					"avatar": "https://images.lumacdn.com/avatars/n0/a7632b07-7df4-450d-8ca3-733592031441.png",
+					"username": "chelseacommons"
+				}
+			],
+			"description": "dinner for stanford students interested in startups. by invite only"
+		},
+		{
+			"id": "s06e02pm",
+			"title": "M13 Dinner | LA",
+			"date": "2026-11-11",
+			"time": "6:30 PM",
+			"endTime": "8:30 PM",
+			"location": "Bacari Culver City",
+			"address": "Bacari Culver City, 3833 Main St, Culver City, CA 90232, USA",
+			"image": "https://images.lumacdn.com/uploads/vv/c8ab2637-1d52-4fa5-9c3a-f3d882351b10.jpg",
+			"rsvpUrl": "https://luma.com/s06e02pm",
+			"lumaEventApiId": "evt-hhOwdryvpUA4El6",
+			"hosts": [
+				{
+					"name": "Chelsea Commons",
+					"avatar": "https://images.lumacdn.com/avatars/n0/a7632b07-7df4-450d-8ca3-733592031441.png",
+					"username": "chelseacommons"
+				},
+				{
+					"name": "Amedeo Lorenzotti",
+					"avatar": "https://cdn.lu.ma/avatars-default/avatar_4.png",
+					"username": null
+				}
+			],
+			"description": "M13 and Chelsea Commons are bringing together LA’s top student builders and emerging talent for a private dinner at Bacari in Culver City.\n\n📍 3833 Main St, Culver City, CA 90232\n🕖 Wednesday, November 11, 6:30–8:30pm"
 		},
 		{
 			"id": "pibqw6aa",
@@ -71,23 +141,38 @@
 			"description": "dinner for berekely students interested in startups. by invite only"
 		},
 		{
-			"id": "8whv00js",
-			"title": "a16z dinner",
-			"date": "2026-11-11",
-			"time": "7:00 PM",
-			"endTime": "9:00 PM",
-			"location": "Stanford, CA",
-			"image": "https://images.lumacdn.com/uploads/wq/5f6efc3a-359f-4a0c-85be-144c1e0ac6e4.png",
-			"rsvpUrl": "https://luma.com/8whv00js",
-			"lumaEventApiId": "evt-YUHhCTFJ1hdAcFB",
+			"id": "8zovoi55",
+			"title": "Matter Dinner",
+			"date": "2026-11-03",
+			"time": "6:30 PM",
+			"endTime": "8:30 PM",
+			"location": "Berkeley, CA",
+			"image": "https://images.lumacdn.com/uploads/ja/51437847-81e1-4388-a492-2a7ffa8594d3.png",
+			"rsvpUrl": "https://luma.com/8zovoi55",
+			"lumaEventApiId": "evt-AXiiC9QNN4cyupM",
 			"hosts": [
 				{
 					"name": "Chelsea Commons",
 					"avatar": "https://images.lumacdn.com/avatars/n0/a7632b07-7df4-450d-8ca3-733592031441.png",
 					"username": "chelseacommons"
+				},
+				{
+					"name": "Sachin Sashti",
+					"avatar": "https://cdn.lu.ma/avatars-default/avatar_29.png",
+					"username": "sachinsashti"
+				},
+				{
+					"name": "Erfan Ballew",
+					"avatar": "https://cdn.lu.ma/avatars-default/avatar_32.png",
+					"username": null
+				},
+				{
+					"name": "Devin Fitzpatrick",
+					"avatar": "https://cdn.lu.ma/avatars-default/avatar_37.png",
+					"username": null
 				}
 			],
-			"description": "dinner for stanford students interested in startups. by invite only"
+			"description": "dinner for berekely students interested in startups. by invite only"
 		},
 		{
 			"id": "89vv12wm",

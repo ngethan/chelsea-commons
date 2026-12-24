@@ -3,6 +3,7 @@ import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { Dialog } from "radix-ui";
 import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { RsvpButton } from "./RsvpButton";
+import { SoundToggle } from "./SoundToggle";
 import { Opening } from "./opening/Opening";
 
 declare module "@tanstack/react-router" {
@@ -131,6 +132,7 @@ function Menu() {
 								{label}
 							</Link>
 						))}
+						<SoundToggle words className="mt-6 text-lg tracking-tight" />
 					</nav>
 				</Dialog.Content>
 			</Dialog.Portal>
@@ -154,6 +156,7 @@ export function Navbar({ className }: { className?: string }) {
 							{label}
 						</Link>
 					))}
+					<SoundToggle className="max-sm:hidden -mx-2 md:-mx-5" />
 					<Actions />
 					<Menu />
 				</nav>

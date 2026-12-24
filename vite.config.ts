@@ -15,7 +15,9 @@ const config = defineConfig({
 			prerender: {
 				enabled: true,
 				filter: ({ path }: { path: string }) =>
-					!path.startsWith("/admin") && !path.startsWith("/sign-in"),
+					!path.startsWith("/admin") &&
+					!path.startsWith("/sign-in") &&
+					path !== "/events",
 				autoSubfolderIndex: true,
 				concurrency: 14,
 				crawlLinks: true,

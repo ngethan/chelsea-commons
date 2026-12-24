@@ -6,8 +6,8 @@ import { fill, photos } from "../heroPhotos";
  * `SPOT`. The last cut uncovers it, so nothing is swapped when it opens.
  */
 
-// WebP ids. Small groups and crowds, indoors and out, getting lighter overall.
-export const CYCLE = [34, 28, 19, 2, 10, 5, 13, 32, 33, 9, 15];
+// WebP ids, from the oldest event to the latest one with photos.
+export const CYCLE = [11, 9, 1, 26, 29, 2, 33, 32, 14, 28, 10];
 /**
  * How long each photo before the last stays, in sixtieths of a second. Every
  * cut is slower than the one before, like a wheel coming to rest.

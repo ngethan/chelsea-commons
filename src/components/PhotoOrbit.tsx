@@ -1,6 +1,7 @@
 import { Pause, Play } from "lucide-react";
 import { cubicBezier } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { shortDate } from "../lib/lumaEvents";
 import { FEELS, chosen } from "./feels";
 import { fill, photos } from "./heroPhotos";
 import { show } from "./opening/show";
@@ -11,7 +12,9 @@ const step = (2 * Math.PI) / count;
 // Each print takes as much of the ring as it is wide, so the gaps are even.
 const GAP = 0.19;
 const around = photos.reduce((sum, [, , wide]) => sum + wide + GAP, 0);
-let taken = -photos[0][2] / 2;
+// The latest event starts at the front, with the ones before it to its left.
+const latest = count - 1;
+let taken = photos[latest][2] / 2 + GAP - around;
 const places = photos.map(([, , wide]) => {
 	const middle = taken + wide / 2;
 	taken += wide + GAP;
@@ -54,6 +57,7 @@ export function PhotoOrbit() {
 		redraw.current = requestDraw;
 		const cards = Array.from(root.querySelectorAll("div"));
 		const images = Array.from(root.querySelectorAll("img"));
+		const days = Array.from(root.querySelectorAll("time"));
 		const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 		let width = 0;
 		let height = 0;
@@ -159,7 +163,7 @@ export function PhotoOrbit() {
 				const arrival = arrivals[i];
 				// Still behind the opening's photo, so it needn't fade in.
 				if (free === 0 && arrival.loaded) arrival.shown = 1;
-				const place = places[i] * (1 - flat) + i * step * flat;
+				const place = places[i] * (1 - flat) + (i - latest) * step * flat;
 				const target = place + rotation + (held?.turn ?? 0);
 				// Increase spacing on the tight turns without disturbing the strip.
 				const angle = phone
@@ -226,7 +230,13 @@ export function PhotoOrbit() {
 						(frozen ? 1 : arrival.shown) *
 						Math.max(0, 1 - flat * far * 6),
 				);
-				card.style.filter =
+				// The date keeps its size and its place under the visible part.
+				days[i].style.transform =
+					`translate(${left}px,${h - bottom}px) scale(${1 / growth})`;
+				days[i].style.opacity = String(
+					held?.first ? 1 : Math.max(0, 2 * free - 1),
+				);
+				images[i].style.filter =
 					far > 0
 						? `blur(${((far ** 2 * 1.6) / ringScale).toFixed(2)}px) saturate(${(1 - far * 0.25).toFixed(2)})`
 						: "none";
@@ -274,8 +284,8 @@ export function PhotoOrbit() {
 			phone = width < 700 || height > width * 1.1;
 			radius = width * (phone ? 1.23 : 0.44);
 			size = phone
-				? Math.min(width * 0.35, height * 0.163)
-				: Math.min(width * 0.112, height * 0.195);
+				? Math.min(width * 0.38, height * 0.177)
+				: Math.min(width * 0.12, height * 0.209);
 			// Lay out at full strip resolution, then scale down into the ring.
 			const stripHeight = Math.min(
 				width * (phone ? 0.42 : 0.19),
@@ -431,7 +441,7 @@ export function PhotoOrbit() {
 				data-ring
 				className="absolute inset-0 cursor-grab active:cursor-grabbing touch-pan-y touch-pinch-zoom select-none perspective-[1000px] isolate"
 			>
-				{photos.map(([id, label]) => (
+				{photos.map(([id, label, , , day]) => (
 					<div
 						key={id}
 						className="absolute top-1/2 left-1/2 pointer-events-none opacity-0"
@@ -445,6 +455,12 @@ export function PhotoOrbit() {
 								e.currentTarget.style.display = "none";
 							}}
 						/>
+						<time
+							dateTime={day}
+							className="photo-day top-0 left-0 origin-top-left"
+						>
+							{shortDate(day)}
+						</time>
 					</div>
 				))}
 			</div>

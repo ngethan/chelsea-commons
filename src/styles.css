@@ -755,6 +755,36 @@ html[data-resizing] * {
 	rotate: 180deg;
 }
 
+/* One print of the pile is up. The new one lands on the last, which then goes. */
+.pointed {
+	opacity: 0;
+	transform: scale(1.04);
+	transition: opacity 0s 0.12s, transform 0s 0.12s;
+}
+.pointed[data-up] {
+	z-index: 1;
+	opacity: 1;
+	transform: none;
+	transition: opacity 0.05s, transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* Blue ink can't show on blue paper, so there a touch turns the button white. */
+.on-blue .rsvp:is(:focus-visible, [data-pressed]) {
+	color: #0652de;
+	outline-color: white;
+}
+.on-blue .rsvp:is(:focus-visible, [data-pressed]) .redraw,
+.on-blue .rsvp-drops {
+	background: white;
+}
+@media (hover: hover) {
+	.on-blue .rsvp:hover {
+		color: #0652de;
+	}
+	.on-blue .rsvp:hover .redraw {
+		background: white;
+	}
+}
+
 /* A strip of four drawings of one thing, stepped through on a steady beat. */
 @keyframes redraw {
 	to {
@@ -764,6 +794,50 @@ html[data-resizing] * {
 @media (prefers-reduced-motion: no-preference) {
 	.ink.drawing .redraw {
 		animation: redraw 0.4s steps(4) 11;
+	}
+}
+
+/* The day of the event, just under its photo. */
+.photo-day {
+	position: absolute;
+	padding-top: 7px;
+	font-size: 12px;
+	line-height: 1;
+	white-space: nowrap;
+	color: var(--muted-foreground);
+}
+@media (width >= 700px) {
+	.photo-day {
+		font-size: 13px;
+	}
+}
+
+/* Real ink darkens what it covers, so the words underneath stay readable. */
+.stamp {
+	position: fixed;
+	z-index: calc(var(--z-splash) + 1);
+	top: 50%;
+	left: 50%;
+	width: min(84vw, 96svh, 1000px);
+	max-width: none;
+	pointer-events: none;
+	mix-blend-mode: multiply;
+	transform: translate(-50%, -50%) rotate(-6deg);
+	animation: stamp 0.05s linear;
+}
+@keyframes stamp {
+	from {
+		opacity: 0.5;
+		transform: translate(-50%, -50%) rotate(-6deg) scale(1.16);
+	}
+}
+.stamp.dry {
+	opacity: 0;
+	transition: opacity 0.7s ease-in;
+}
+@media (prefers-reduced-motion: reduce) {
+	.stamp {
+		animation: none;
 	}
 }
 

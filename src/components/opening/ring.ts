@@ -45,7 +45,11 @@ export function openRing({
 	const behind = { w: from.box.w * 0.92, h: from.box.h * 0.92 };
 	// The page is only seen through the opening.
 	const seen = hero
-		? [hero.querySelector("h1"), hero.querySelector(".orbit-cue"), header]
+		? [
+				hero.querySelector("[data-headline]"),
+				hero.querySelector(".orbit-cue"),
+				header,
+			]
 		: [header, main];
 	const places = seen.map((el) => el?.getBoundingClientRect());
 	return {

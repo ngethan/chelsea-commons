@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { shortDate } from "../../lib/lumaEvents";
 import { PhotoOrbit } from "../PhotoOrbit";
-import { SPOT, loadCycle, startCycle } from "./cycle";
+import { photos } from "../heroPhotos";
+import { SPOT, loadCycle, startCycle, turnAt } from "./cycle";
 import { PATIENCE } from "./pick";
 import { openRing } from "./ring";
 import { show } from "./show";
@@ -39,6 +41,11 @@ export function Opening() {
 				style={{ width: SPOT.w, height: SPOT.h }}
 				className="invisible absolute top-1/2 left-1/2 -translate-1/2 rounded-[5px]"
 			/>
+			{/* Where the ring's own date is, which takes over from the last photo. */}
+			<time
+				style={{ marginLeft: -SPOT.w / 2, marginTop: SPOT.h / 2 }}
+				className="photo-day top-1/2 left-1/2"
+			/>
 		</div>
 	);
 }
@@ -47,6 +54,7 @@ function play(stage: HTMLElement, done: () => void) {
 	const root = document.documentElement;
 	const main = document.querySelector("main");
 	const canvas = stage.querySelector("canvas");
+	const date = stage.querySelector(":scope > time");
 	const began = Number(root.dataset.introAt);
 	const touched = new Map<HTMLElement, Set<string>>();
 	function set(el: Element | null | undefined, styles: Record<string, string>) {
@@ -119,6 +127,10 @@ function play(stage: HTMLElement, done: () => void) {
 			window.addEventListener(name, skip, { passive: true });
 		function draw(t: number) {
 			cycle.draw(t);
+			const up = turnAt(t, ready.length);
+			const day = photos.find(([id]) => id === ready[up].id)?.[4];
+			const text = day && up < ready.length - 1 ? shortDate(day) : "";
+			if (date && date.textContent !== text) date.textContent = text;
 			opening.frame(t - cycle.length);
 		}
 		draw(0);

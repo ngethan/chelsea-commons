@@ -27,16 +27,38 @@ export interface CCEvent {
 
 const galleriesById = galleriesJson.galleries as Record<string, string[]>;
 
-function localDateStr(): string {
-	const d = new Date();
-	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const newYork = new Intl.DateTimeFormat("en-CA", {
+	timeZone: "America/New_York",
+	year: "numeric",
+	month: "2-digit",
+	day: "2-digit",
+});
+
+/** The day in New York, as YYYY-MM-DD, wherever the server or visitor is. */
+export const todayInNewYork = (now = new Date()) => newYork.format(now);
+
+const subscribe = () => () => {};
+const LATER = "9999-12-31";
+
+/**
+ * Today. Some pages are built ahead of time and can be weeks old, so until a
+ * browser knows the day this is a day no event is after: a stale page never
+ * calls a finished event upcoming. A page rendered on request passes its day.
+ */
+export function useToday(served = LATER): string {
+	return useSyncExternalStore(
+		subscribe,
+		() => todayInNewYork(),
+		() => served,
+	);
 }
 
-const BUILD_DAY = generatedJson.generatedAt.slice(0, 10);
-const subscribe = () => () => {};
-
-export function useToday(): string {
-	return useSyncExternalStore(subscribe, localDateStr, () => BUILD_DAY);
+export function shortDate(day: string): string {
+	return new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", {
+		month: "short",
+		day: "numeric",
+		timeZone: "UTC",
+	});
 }
 
 export const isUpcoming = (event: CCEvent, today: string) =>
