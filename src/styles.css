@@ -691,6 +691,35 @@ html[data-resizing] * {
 	}
 }
 
+/* The image waits for the canvas that paints it in. If that never comes, it shows. */
+.painting {
+	position: relative;
+}
+.painting img,
+.painting canvas {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+.painting canvas {
+	position: absolute;
+	inset: 0;
+	height: 100%;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+	.painting:not([data-painted=""]) img {
+		opacity: 0;
+	}
+	.painting:not([data-painted]) img {
+		animation: painting-late 0s 4s forwards;
+	}
+}
+@keyframes painting-late {
+	to {
+		opacity: 1;
+	}
+}
+
 /* Flat blue ink on paper. Two strips of white eat into its ends like a roller's. */
 .printed {
 	background: #0652de url(/print/paper.webp) 0 0 / 320px;

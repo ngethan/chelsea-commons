@@ -57,7 +57,8 @@ described in `DESIGN-ADMIN.md`.
 
 The landing page sets the style and every other public page follows it: a white
 page, black type, and colour photographs of the community. Large, tight type and
-open space do the arranging. The photographs supply the colour.
+open space do the arranging. The photographs supply the colour, and so does one
+painted city.
 
 **What makes it look like us**
 
@@ -65,6 +66,7 @@ open space do the arranging. The photographs supply the colour.
   is the printed blue band on home.
 - One typeface, Neue Montreal, almost always at regular weight.
 - Photographs in groups, never one big picture.
+- A painted city whose rough brushed edge gives way to white paper and plain text.
 - "Chelsea Commons" as plain, upright, regular-weight text. There is no logo mark.
 - One band at most on a page, to change the pace: printed blue on home, black
   elsewhere.
@@ -102,7 +104,7 @@ values.
 - `#0652de` is printed ink: the band behind "Past events" on home, and the RSVP
   button while it is touched. Nowhere else.
 - `destructive` is for errors. No other saturated colour appears in the
-  interface, apart from the painted footer.
+  interface, apart from the paintings.
 - `.dark` in the same file overrides all of this for the admin and sign-in.
   Changing a `:root` colour must not change those screens.
 
@@ -166,7 +168,16 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
   the front ones most. A swipe or scroll does the same on a phone. Photos only
   ever move outward or along the ring, so none can cover the headline.
 - **PhotoStrip** (`src/components/PhotoStrip.tsx`): small, slightly tilted prints
-  in a slow row. Used on Who we are and the 404 page.
+  in a slow row. Used on Who we are.
+- **Painting** (`src/components/Painting.tsx`): one city seen from many places.
+  Midtown over the rooftops on home, a street of walk-ups on Who we are, the
+  harbor on Events, San Francisco on the 404 page. The sky is always bare white
+  paper, so a painting has no top edge, and its lower edge breaks off in dry brush.
+  White space follows, then the page's text in plain type.
+  One to a page at most, besides the footer. Paintings and photos never overlap.
+  New York leads. No people, large water towers or real homes, and nothing that
+  looks like a storybook. New ones match the light and brushwork of these.
+  `scripts/paintings.py` cuts them, with a separate crop for phones.
 - **Logo row** (`src/components/LogoMarquee.tsx`, which holds the partner list):
   logos in greyscale at one height and 70% opacity, full colour on hover. Use the
   company's official file without changing its shapes.
@@ -198,9 +209,13 @@ Movement tied to the page follows the scroll closely, has a top speed, and settl
 in under a second. It never takes over scrolling. The rows of prints use `glide`
 in `src/lib/glide.ts`.
 
-Only the printed ink steps, at ten a second. Everything in the hero, scrolling,
-text and the answer to a touch stay smooth: stepped photos read as lag there.
+Only drawn things step: the printed ink at ten a second, the paintings at twelve.
+Photos, scrolling, text and the answer to a touch stay smooth: stepped photos read
+as lag.
 
+- **Paintings:** each goes up once in blue brush strokes when it is first reached,
+  and turns to full colour as it scrolls into view. Then it is still. It never
+  reacts to the pointer.
 - **Ink:** four drawings in a loop. The ones on the band stop after 4.4 seconds.
 
 ## 8. Don't

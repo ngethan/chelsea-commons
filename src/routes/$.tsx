@@ -1,7 +1,7 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { Navbar } from "../components/Navbar";
 import { PageTitle } from "../components/PageTitle";
-import { PhotoStrip } from "../components/PhotoStrip";
+import { Painting } from "../components/Painting";
 import { buildSeoTags } from "../site-config";
 
 export const Route = createFileRoute("/$")({
@@ -20,10 +20,15 @@ export const Route = createFileRoute("/$")({
 
 function NotFound() {
 	return (
-		<div className="min-h-svh flex flex-col overflow-hidden">
+		<div className="min-h-svh">
 			<Navbar />
-			<main className="flex-1 flex flex-col justify-between gap-14 pt-14 md:pt-20 pb-8 md:pb-14">
-				<div className="px-4 md:px-10">
+			<main className="pb-14">
+				<Painting
+					name="bay"
+					sizes="(width < 700px) 100vw, 62vw"
+					className="min-[700px]:w-[62%]"
+				/>
+				<div className="px-4 md:px-10 pt-10 md:pt-12">
 					<PageTitle className="max-w-[9em]">
 						Nothing at this address.
 					</PageTitle>
@@ -37,7 +42,6 @@ function NotFound() {
 						</Link>
 					</p>
 				</div>
-				<PhotoStrip />
 			</main>
 		</div>
 	);

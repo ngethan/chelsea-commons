@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Navbar } from "../components/Navbar";
 import { PageTitle } from "../components/PageTitle";
+import { Painting } from "../components/Painting";
 import { PhotoStrip } from "../components/PhotoStrip";
 import { TwoCoastsFooter } from "../components/TwoCoastsFooter";
 import { getDisplayEvents, isUpcoming, useToday } from "../lib/lumaEvents";
@@ -47,7 +48,8 @@ function WhoWeAre() {
 		<div className="relative">
 			<Navbar />
 			<main>
-				<div className="px-4 md:px-10 pt-14 md:pt-28 pb-14 md:pb-24">
+				<Painting name="street" />
+				<div className="px-4 md:px-10 pt-12 md:pt-16 pb-14 md:pb-24">
 					<PageTitle>Who we are</PageTitle>
 					<p className="mt-12 md:mt-24 max-w-[27em] text-[clamp(1.75rem,3.6vw,4.25rem)] leading-[1.1] tracking-[-.03em] text-pretty">
 						Founders, researchers, and engineers living together in Chelsea.{" "}
