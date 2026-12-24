@@ -4,17 +4,17 @@ import { useEffect, useRef } from "react";
 import { glide } from "../lib/glide";
 import { cn } from "../lib/utils";
 
-// File in public/print, description, width / height, tilt in degrees
+// File in public/print, description, width / height
 const ROWS = [
 	[
-		["rooftop", "Laughing at the rooftop mixer", 1.237, -1.2],
-		["poker", "Poker night", 1, 0.8],
-		["flash", "Talking across the table at dinner", 1.199, -0.6],
+		["rooftop", "Laughing at the rooftop mixer", 1.237],
+		["poker", "Poker night", 1],
+		["flash", "Talking across the table at dinner", 1.199],
 	],
 	[
-		["pasta", "Making pasta", 1.57, 0.7],
-		["talk", "Mid-story at dinner", 1.193, -1],
-		["sundaes", "Sundaes at the rooftop mixer", 1.006, 1.3],
+		["pasta", "Making pasta", 1.57],
+		["talk", "Mid-story at dinner", 1.193],
+		["sundaes", "Sundaes at the rooftop mixer", 1.006],
 	],
 ] as const;
 
@@ -85,14 +85,14 @@ function Row({
 			className="relative overflow-x-auto overflow-y-clip [scrollbar-width:none]"
 		>
 			<div className="flex w-max min-w-full gap-3 px-4 py-3 md:gap-5 md:px-[9vw] md:py-4">
-				{photos.map(([name, label, ratio, tilt]) => (
+				{photos.map(([name, label, ratio]) => (
 					<img
 						key={name}
 						loading="lazy"
 						decoding="async"
 						src={`/print/${name}.webp`}
 						alt={label}
-						style={{ aspectRatio: ratio, rotate: `${tilt}deg` }}
+						style={{ aspectRatio: ratio }}
 						className="box-content h-[62vw] w-auto max-w-none shrink-0 border-[7px] border-white bg-white object-cover md:h-[min(27vw,54svh)] md:border-[10px]"
 					/>
 				))}
@@ -135,14 +135,10 @@ function Ink({ name, className }: { name: string; className: string }) {
 
 export function PastEvents() {
 	return (
-		<section className="printed relative isolate overflow-clip pt-52 pb-44 text-white md:pt-60 md:pb-36">
+		<section className="printed relative isolate overflow-clip pt-[max(78vw,13rem)] pb-44 text-white md:pt-60 md:pb-36">
 			<Ink
-				name="arch"
-				className="-right-[16%] top-[calc(200px-100vw)] w-[100vw] max-md:-scale-y-100 md:-right-[2%] md:-top-[3%] md:w-[46%]"
-			/>
-			<Ink
-				name="drift"
-				className="hidden md:block md:-right-[6%] md:-bottom-[7%] md:w-[42%]"
+				name="city"
+				className="-right-[27%] top-[10px] w-[84vw] md:-right-[1%] md:top-[1.5vw] md:w-[50%]"
 			/>
 			<Link
 				to="/events"

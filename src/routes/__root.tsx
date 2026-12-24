@@ -14,7 +14,9 @@ import { MotionConfig } from "motion/react";
 import type React from "react";
 import type { makeVanillaClient } from "../trpc/client";
 
+import { Opening } from "../components/Opening";
 import { ADMIN_GROUND, isAdminPath } from "../lib/admin-theme";
+import { useEasyScroll } from "../lib/page-scroll";
 import { homeDescription, siteConfig } from "../site-config";
 import appCss from "../styles.css?url";
 
@@ -87,8 +89,13 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 });
 
 function RootComponent() {
+	const isPublic = useRouterState({
+		select: (s) => !isAdminPath(s.location.pathname),
+	});
+	useEasyScroll(isPublic);
 	return (
 		<MotionConfig reducedMotion="user">
+			{isPublic && <Opening />}
 			<Outlet />
 		</MotionConfig>
 	);
@@ -172,7 +179,23 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 					dangerouslySetInnerHTML={{
 						__html: `
 							(function() {
-								// The home page never waits: its photos arrive around the headline.
+								// The first public page of a visit plays the opening instead.
+								if (!${dark} && !/^\\/(unsubscribe|rsvp|brand)/.test(location.pathname) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+									try {
+										if (!sessionStorage.getItem('opened')) {
+											sessionStorage.setItem('opened', '1');
+											document.documentElement.dataset.opening = 'shut';
+											['wheel', 'touchmove', 'pointerdown', 'keydown'].forEach(function(kind) {
+												addEventListener(kind, function() { document.documentElement.dataset.hurry = ''; }, { once: true, passive: true });
+											});
+											// The files paintCity will ask for.
+											var tall = innerWidth < 700 || innerWidth < innerHeight;
+											var sharp = innerWidth * Math.min(devicePixelRatio, 1.5) > 1900;
+											['/home/' + (tall ? 'tall-900' : sharp ? 'wide-2752' : 'wide-1600'), '/home/' + (tall ? 'tall' : 'wide') + '-strokes', '/home/' + (tall ? 'tall' : 'wide') + '-front'].forEach(function(file) { new Image().src = file + '.webp'; });
+											return;
+										}
+									} catch (e) {}
+								}
 								if (location.pathname === '/') return;
 								var loadingScreen = document.createElement('div');
 								loadingScreen.id = 'loading-screen';

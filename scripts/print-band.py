@@ -60,20 +60,6 @@ def curve(points, steps=14):
     return [tuple(q) for q in out]
 
 
-# Points on a 100 by 100 sheet: a cut form, and the patch a dry sponge left round it.
-# Both run off the right of the sheet, where the page crops them.
-ARCH = (
-    [(22, 88), (15, 74), (17, 55), (27, 33), (45, 17), (68, 9), (90, 12), (112, 8),
-     (112, 47), (94, 44), (77, 40), (62, 46), (53, 59), (53, 73), (47, 86), (34, 92)],
-    [(32, 26), (60, 0), (112, -8), (112, 84), (86, 74), (74, 84), (60, 76), (54, 86), (26, 90), (9, 76), (14, 50)],
-)
-DRIFT = (
-    [(22, 60), (33, 46), (50, 47), (58, 34), (74, 27), (86, 36), (84, 52), (96, 60),
-     (112, 56), (112, 86), (92, 82), (78, 89), (62, 80), (44, 86), (27, 79)],
-    [(6, 66), (26, 40), (48, 30), (66, 12), (90, 10), (112, 30), (112, 98), (60, 98), (24, 92)],
-)
-
-
 def warp(mask, seed, reach):
     h, w = mask.shape
     y, x = np.mgrid[:h, :w]
@@ -85,18 +71,27 @@ def warp(mask, seed, reach):
     return mask[y.round().astype(int).clip(0, h - 1), x.round().astype(int).clip(0, w - 1)]
 
 
-def filled(points, size):
-    sheet = Image.new("L", (size, size))
-    draw = ImageDraw.Draw(sheet)
-    draw.polygon([(x * size / 100, y * size / 100) for x, y in curve(points)], fill=255)
-    return sheet
+def skyline(size):
+    """The home page's painted city as one block of ink, with its sunlit walls left bare."""
+    art = Image.open("public/home/tall-900.webp")
+    art = art.resize((size, round(size * art.height / art.width)), Image.LANCZOS).crop((0, 0, size, size))
+    there = Image.fromarray((np.asarray(art)[..., 3] > 90).astype("uint8") * 255).filter(ImageFilter.MaxFilter(3))
+    a = np.asarray(art.convert("RGB").filter(ImageFilter.MedianFilter(5)), float) / 255
+    # Sunlight is the warm paint. The pale far towers are cool, so they stay solid.
+    sunlit = (a[..., 0] > 0.8) & (a[..., 0] - a[..., 2] > 0.2)
+    # The foot and the left of the block took no ink, so neither ends in a straight line.
+    along = np.arange(size) / size
+    foot = np.maximum((along[:, None] - 0.74) / 0.22, 1 - along[None] / 0.16)
+    there = (np.asarray(there) > 0) & (0.7 * noise((size, size), 26, 31) + 0.3 * noise((size, size), 5, 32) > foot)
+    return there & ~sunlit, there
 
 
-def ink(name, shape, color, flecks, seed, size=760):
+def ink(name, form, patch, color, flecks, seed):
     """A solid form that breaks up into speckle, with flecks of a second ink."""
-    form, patch = (filled(points, size) for points in shape)
-    solid = np.asarray(form, float) / 255
+    solid = form.astype(float)
+    size = len(solid)
     # Thick in the middle of the patch, thinning to nothing past its edge.
+    patch = Image.fromarray((patch * 255).astype("uint8"))
     cloud = np.asarray(patch.filter(ImageFilter.GaussianBlur(size / 14)), float) / 255
     s = solid.shape
     # Fade before the sheet ends, or the speckle stops in a straight line.
@@ -110,10 +105,10 @@ def ink(name, shape, color, flecks, seed, size=760):
     light = np.zeros_like(strip)
     for f in range(FRAMES):
         speck = crumb + 0.14 * noise(s, 1.8, seed + 7) + 0.06 * noise(s, 1.8, seed + 300 + f)
-        bare = speck < 1.4 * dry**2.4
+        bare = speck < 0.7 * dry**2.4
         sponge = speck < 0.72 * cloud**1.5 * (0.25 + 0.75 * noise(s, size / 18, seed + 20))
         frame = slice(f * size, (f + 1) * size)
-        strip[:, frame] = np.maximum(warp(solid, seed + 400 + f * 100, size / 170) * ~bare, sponge)
+        strip[:, frame] = np.maximum(warp(solid, seed + 400 + f * 100, size / 420) * ~bare, sponge)
         chip = 0.8 * noise(s, 3.2, seed + 60) + 0.2 * noise(s, 2.4, seed + 600 + f)
         light[:, frame] = chip > 1 - 0.16 * cloud * noise(s, size / 12, seed + 61)
     alpha = np.maximum(strip, light)
@@ -222,5 +217,5 @@ if __name__ == "__main__":
     edge()
     button()
     prints()
-    ink("arch", ARCH, np.array([0, 0, 0]), (255, 255, 255), 11)
-    ink("drift", DRIFT, np.array([255, 255, 255]), (0, 0, 0), 23)
+    # Needs public/home, from scripts/painted-city.py.
+    ink("city", *skyline(760), np.array([0, 0, 0]), (255, 255, 255), 11)

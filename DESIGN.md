@@ -1,6 +1,6 @@
 ---
 name: Chelsea Commons
-description: White, black and colour photographs for a New York and San Francisco builders' community
+description: White, black, one blue and colour photographs for a New York and San Francisco builders' community
 colors:
   background: "#ffffff"
   foreground: "#000000"
@@ -59,6 +59,12 @@ The landing page sets the style and every other public page follows it: a white
 page, black type, and colour photographs of the community. Large, tight type and
 open space do the arranging. The photographs supply the colour.
 
+**The theme of home is one skyline, seen three times.** At the top it is painted
+in blue on white paper, with towers of photos standing in it, and scrolling brings
+the sunrise. On the events band it is printed in black ink. At the bottom it is
+the finished, sunny painting. The people are the skyline. Everything painted is a
+city at full scale. There are no loose painted objects, characters or doodles.
+
 **What makes it look like us**
 
 - White and black, with a few neutral greys. No cream, no tint. The one exception
@@ -77,8 +83,8 @@ section headings, stats, buttons and labels are all 400. Make hierarchy with
 size, space and grey, not with bold. Bold an author applies inside a post stays.
 
 **The subject is all of us together.** Never use one large photo as the focus of
-a page or a section. Show several photos at moderate, similar sizes: the ring on
-home, the drifting strip on Who we are, the grid under "Past events". If only
+a page or a section. Show several photos: the towers on home, which differ a lot
+in size and crop but never lead with one, the drifting strip on Who we are, the grid under "Past events". If only
 one photo is available, leave it out. Event galleries inside the event drawer
 are the exception, because somebody has asked to see that event.
 
@@ -99,7 +105,8 @@ values.
 - The second half of a large statement may drop to `text-neutral-500`. That grey
   is for large text only.
 - `#0652de` is printed ink: the band behind "Past events" on home, and the RSVP
-  button while it is touched. Nowhere else.
+  button while it is touched. The hero's city before sunrise is mixed around it.
+  Nowhere else.
 - `destructive` is for errors. No other saturated colour appears in the
   interface, apart from the painted footer.
 - `.dark` in the same file overrides all of this for the admin and sign-in.
@@ -131,7 +138,8 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
 - Page gutters are 16px on phones and 40px on desktop (`px-4 md:px-10`).
 - Sections have a lot of vertical space, and are separated by it, a hairline
   (`border-t border-border`) or the band.
-- Text aligns left. Only the home headline is centred, inside the ring.
+- Text aligns left. Only the home headline is centred, in the dip of
+  the skyline.
 - Nothing may scroll sideways at 320px.
 - No shadows on page content. They are for things that float, such as the drawer.
 
@@ -147,19 +155,25 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
   touched and fades back slowly. Hover and focus make the outline redraw itself for
   1.2 seconds; a press stamps it down and throws out a few small drops. Use it
   wherever a button says RSVP.
-- **Past events** (`src/components/PastEvents.tsx`): white-bordered prints on flat
-  blue paper, with two big abstract ink shapes torn off by the edges, one on a
-  phone. Text and links always sit on clear blue, never on the ink. Prefer close,
+- **Past events** (`src/components/PastEvents.tsx`): white-edged prints, hung
+  straight, on flat blue paper, with the hero's skyline in black ink behind them.
+  Text and links always sit on clear blue, never on the ink. Prefer close,
   candid, mid-moment photos over posed groups. `scripts/print-band.py` draws the
   paper, the ink and the crops.
 - **Other buttons:** black pills with white text. Text links are underlined.
-- **PhotoOrbit** (home): photos circle the headline and open into a filmstrip on
-  scroll. They are not clickable. It has a pause button.
-  The photos glide in on one curve and settle into a slow drift. The ring has
-  weight: moving the pointer pushes air at it. A slow move tilts it, a flick
-  spins and opens it, and after a sudden stop the photos swing past and settle,
-  the front ones most. A swipe or scroll does the same on a phone. Photos only
-  ever move outward or along the ring, so none can cover the headline.
+- **Opening** (`src/components/Opening.tsx`): the first public page of a visit
+  starts with the city going up in broad blue strokes. The sun crosses it, the
+  view climbs, and the city drops away as the page comes down. About two seconds.
+  Home keeps its city, and its towers go up instead. Scrolling, tapping or a key
+  hurries it. It never plays on `/rsvp`, `/unsubscribe`, `/brand` or the admin.
+- **Skyline** (`src/components/Skyline.tsx`): the hero. Photos are stacked into
+  towers with setbacks, square-cornered, in natural colour, and stand between the
+  painting's far buildings and its near rooftops. Every couple of seconds one
+  tower rises or sinks. Scrolling lights the city from the left. The photos are
+  not clickable. A hidden pause button appears on keyboard focus.
+  `scripts/painted-city.py` cuts the painting and the photos. The painting has no
+  people in it, was generated from text and the footer's art, and never from
+  photos of the group. Keep faces clear of the rooftops when moving a tower.
 - **PhotoStrip** (`src/components/PhotoStrip.tsx`): small, slightly tilted prints
   in a slow row. Used on Who we are and the 404 page.
 - **Logo row** (`src/components/LogoMarquee.tsx`, which holds the partner list):
@@ -190,11 +204,12 @@ Slow and continuous for photos and logos, brief for the interface. Everything
 stands still under `prefers-reduced-motion`.
 
 Movement tied to the page follows the scroll closely, has a top speed, and settles
-in under a second. It never takes over scrolling. The rows of prints use `glide`
-in `src/lib/glide.ts`.
+in under a second. The rows of prints use `glide` in `src/lib/glide.ts`. So does
+the mouse wheel (`src/lib/page-scroll.ts`): the page follows it with a little
+weight and a top speed. Touch, the keyboard and the scrollbar are left alone.
 
-Only the printed ink steps, at ten a second. Everything in the hero, scrolling,
-text and the answer to a touch stay smooth: stepped photos read as lag there.
+Only paint and printed ink step, at ten to twelve drawings a second. Photos,
+scrolling, text and the answer to a touch stay smooth: stepped photos read as lag.
 
 - **Ink:** four drawings in a loop. The ones on the band stop after 4.4 seconds.
 
@@ -202,6 +217,8 @@ text and the answer to a touch stay smooth: stepped photos read as lag there.
 
 - Don't use one large photo as a focus, or bold anything but the page headline.
 - Don't bring back cream, page grain, halftone photos or serif type on public pages.
+- Don't add whimsy: script lettering, hearts, doodles, animals, tilted scraps or
+  bouncy motion. Energy comes from scale, speed and real people.
 - Don't italicise "Chelsea Commons".
 - Don't name or show past residents. Describe them as groups of at least two
   people, with the stats.
