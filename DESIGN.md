@@ -162,11 +162,26 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
   strong photos are large, with a small, a medium and a small one between each
   pair. Each takes as much of the ring as it is wide, so the gaps stay even.
   Sizes and crops are in the list at the top of the file.
-  The photos glide in on one curve and settle into a slow drift. The ring has
-  weight: moving the pointer pushes air at it. A slow move tilts it, a flick
-  spins and opens it, and after a sudden stop the photos swing past and settle,
-  the front ones most. A swipe or scroll does the same on a phone. Photos only
-  ever move outward or along the ring, so none can cover the headline.
+  The photos glide in on one curve and settle into a slow drift. The ring
+  moves as one solid object: no photo ever moves or sways on its own, and nothing
+  springs back past where it rests. It ignores small and slow cursor movements,
+  so crossing it on the way to RSVP doesn't disturb it. A fast sweep turns, leans
+  and opens it a little, then fades out. A swipe or scroll is just as calm.
+  Four versions of this are being compared with `?feel=1` to `?feel=4`
+  (`src/components/feels.ts`); this describes the first.
+- **Opening** (`src/components/opening/`): just under 3 seconds, once per visit, on
+  whichever of Home, Who we are or Events somebody lands on. Eleven photos switch
+  in one small, fixed spot, fast at first and slower with every cut, like a wheel
+  coming to rest. The last one opens into the whole ring and the page is seen
+  through it. Cuts are hard, never fades, and
+  every photo is drawn before the first cut. Any scroll, tap or key skips it. It
+  never waits more than 1.1 seconds for photos: it uses the ones it has, or
+  goes straight to the page with fewer than five. So do reduced motion and no
+  JavaScript. Add `?intro` to the address to replay it.
+  The spot is 160 by 128 pixels on every screen, which keeps quick cuts under the
+  flashing-area limit for photosensitive people. Don't make it larger.
+  `cycle.ts` holds the photos and pace, and `ring.ts` the part that opens, so
+  another hero can take over from the last photo.
 - **PhotoStrip** (`src/components/PhotoStrip.tsx`): small, slightly tilted prints
   in a slow row. Used on Who we are.
 - **Painting** (`src/components/Painting.tsx`): one city seen from many places.

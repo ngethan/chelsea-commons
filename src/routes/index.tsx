@@ -39,7 +39,10 @@ function Headline() {
 function PhotoHero() {
 	return (
 		<>
-			<section className="relative grid place-items-center h-[var(--stable-vh,100svh)] min-h-[540px] overflow-clip">
+			<section
+				data-hero
+				className="relative grid place-items-center h-[var(--stable-vh,100svh)] min-h-[540px] overflow-clip"
+			>
 				<PhotoOrbit />
 				<Headline />
 				<span className="orbit-cue absolute bottom-4 left-4 md:bottom-8 md:left-10 text-[13px] md:text-sm leading-snug pointer-events-none">
