@@ -12,6 +12,8 @@ const config = defineConfig({
 		}),
 		tailwindcss(),
 		tanstackStart({
+			// Nothing links to /rebrand, so the crawl below has to be told of it.
+			pages: [{ path: "/" }, { path: "/rebrand" }],
 			prerender: {
 				enabled: true,
 				filter: ({ path }: { path: string }) =>

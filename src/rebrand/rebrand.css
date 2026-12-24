@@ -1,0 +1,324 @@
+/* Everything /rebrand needs beyond the site's styles.css. Only the /rebrand
+   layout links it, and styles.css doesn't scan this folder, so neither reaches
+   the other's pages. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tw-animate-css";
+
+@source "./";
+@source "../components/ui/sheet.tsx";
+@layer utilities {
+	@tailwind utilities source(none);
+}
+
+:root {
+	--background: #ffffff;
+	--foreground: #000000;
+	--popover: #ffffff;
+	--muted: #f3f3f3;
+	--muted-foreground: #555555;
+	--border: #dedede;
+	--ring: #767676;
+}
+
+@theme inline {
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-popover: var(--popover);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-border: var(--border);
+	--color-ring: var(--ring);
+}
+
+/* The root layout sets the site's cream inline. */
+html,
+body,
+#loading-screen {
+	background-color: var(--background) !important;
+}
+
+/* No paper grain here. */
+@layer base {
+	body::after {
+		content: none;
+	}
+}
+
+/* The opening has its own white cover. */
+[data-intro] #loading-screen {
+	display: none;
+}
+
+.orbit-cue {
+	opacity: var(--cue, 1);
+	visibility: var(--cue-visibility, visible);
+}
+
+/* Without scripts nothing arranges the ring, so it stands still in its shape. */
+@media (scripting: none) {
+	.orbit-print {
+		opacity: 1;
+		width: calc(var(--wide) * min(11.2vw, 19.5svh));
+		clip-path: var(--crop);
+		transform: translate(
+			calc(var(--x) * 44vw - var(--cx)),
+			calc(var(--y) * 28.7svh - var(--cy))
+		);
+	}
+	@media (width < 700px) {
+		.orbit-print {
+			width: calc(var(--wide) * min(35vw, 16.3svh));
+			transform: translate(
+				calc(var(--x) * 123vw - var(--cx)),
+				calc(var(--y) * 28.7svh - var(--cy))
+			);
+		}
+	}
+}
+
+/* White from first paint until an opening starts. If none has in 1.8s (PATIENCE
+   in pick.ts), the page shows itself. The opening paints underneath first, and
+   browsers skip what a fully opaque cover hides. */
+[data-intro]:not([data-playing]) body::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: calc(var(--z-splash) + 1);
+	background: #fff;
+	opacity: 0.999;
+	animation: opening-missed 0s 1.8s forwards;
+}
+@keyframes opening-missed {
+	to {
+		visibility: hidden;
+	}
+}
+
+/* React streams a long page into a hidden container that a script reveals.
+   Without scripts, show it. Sharing Tailwind's layer lets it beat [hidden]. */
+@layer base {
+	@media (scripting: none) {
+		[hidden][id^="S:"] {
+			display: block !important;
+		}
+	}
+}
+
+/* Morning mist, white with a little sky in it. The texture tiles, so one tile of travel loops. */
+.footer-fog {
+	position: absolute;
+	overflow: hidden;
+}
+.footer-fog::before {
+	content: "";
+	position: absolute;
+	inset: 0 -100% 0 0;
+	background: url(/footer/fog.webp) 0 0 / 50% 100%;
+	animation: footer-fog-drift 110s linear infinite;
+	animation-play-state: var(--fog, paused);
+}
+.footer-fog-far {
+	inset: 40% 0 38%;
+	opacity: 0.9;
+}
+.footer-fog-near {
+	inset: 52% 9% 20% 42%;
+	opacity: 0.7;
+	mask-image: linear-gradient(to right, transparent, black 45% 70%, transparent);
+}
+.footer-fog-near::before {
+	animation-duration: 75s;
+	animation-direction: reverse;
+}
+@media (width < 700px) {
+	.footer-fog-far {
+		inset: 13% 0 66%;
+	}
+	.footer-fog-near {
+		inset: 31% 12% 46% 32%;
+	}
+}
+@keyframes footer-fog-drift {
+	to {
+		transform: translate3d(-50%, 0, 0);
+	}
+}
+
+/* Flat blue ink on paper. Two strips of white eat into its ends like a roller's. */
+.printed {
+	background: #0652de url(/print/paper.webp) 0 0 / 320px;
+}
+.printed::before,
+.printed::after {
+	content: "";
+	position: absolute;
+	inset: -1px 0 auto;
+	height: 36px;
+	background: url(/print/edge.webp) 0 0 / 800px 36px repeat-x;
+}
+.printed::after {
+	inset: auto 0 -1px;
+	rotate: 180deg;
+}
+
+/* A strip of four drawings of one thing, stepped through on a steady beat. */
+@keyframes redraw {
+	to {
+		transform: translate3d(-100%, 0, 0);
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.ink.drawing .redraw {
+		animation: redraw 0.4s steps(4) 11;
+	}
+}
+
+/* The image waits for the canvas that paints it in. If that never comes, it shows. */
+.painting {
+	position: relative;
+}
+.painting img,
+.painting canvas {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+.painting canvas {
+	position: absolute;
+	inset: 0;
+	height: 100%;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+	.painting:not([data-painted=""]) img {
+		opacity: 0;
+	}
+	.painting:not([data-painted]) img {
+		animation: painting-late 0s 4s forwards;
+	}
+}
+@keyframes painting-late {
+	to {
+		opacity: 1;
+	}
+}
+
+/* Flat blue ink on paper. Two strips of white eat into its ends like a roller's. */
+.printed {
+	background: #0652de url(/print/paper.webp) 0 0 / 320px;
+}
+.printed::before,
+.printed::after {
+	content: "";
+	position: absolute;
+	inset: -1px 0 auto;
+	height: 36px;
+	background: url(/print/edge.webp) 0 0 / 800px 36px repeat-x;
+}
+.printed::after {
+	inset: auto 0 -1px;
+	rotate: 180deg;
+}
+
+/* A strip of four drawings of one thing, stepped through on a steady beat. */
+@keyframes redraw {
+	to {
+		transform: translate3d(-100%, 0, 0);
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.ink.drawing .redraw {
+		animation: redraw 0.4s steps(4) 11;
+	}
+}
+
+.rsvp {
+	position: relative;
+	display: inline-grid;
+	place-items: center;
+	height: 42px;
+	padding: 0 18px;
+	color: white;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-tap-highlight-color: transparent;
+	touch-action: manipulation;
+	/* Off is slow, on is instant, so a quick tap still leaves a mark. */
+	transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* Shorter than the link, which stays a comfortable size to tap. */
+.rsvp-ink {
+	position: absolute;
+	inset: 3px 0;
+	overflow: hidden;
+}
+.rsvp-ink .redraw {
+	display: block;
+	width: 400%;
+	height: 100%;
+	background: black;
+	/* Inlined, or the button is missing until the file arrives. */
+	mask: url(./rsvp-ink.webp?inline) 0 0 / 100% 100%;
+	transition: background-color 0.7s ease-out;
+}
+.rsvp-drops {
+	position: absolute;
+	inset: -50% -25%;
+	background: #0652de;
+	mask: url(/print/drops.webp) 0 0 / 100% 100%;
+	opacity: 0;
+	transform: scale(0.7);
+	transition: opacity 0.5s steps(4), transform 0.5s steps(4);
+	pointer-events: none;
+}
+.rsvp:focus-visible {
+	outline: 2px solid black;
+	outline-offset: 4px;
+	border-radius: 8px;
+}
+@media (hover: hover) {
+	.rsvp:hover .redraw {
+		background: #0652de;
+		transition-duration: 0s;
+	}
+}
+.rsvp:is(:focus-visible, [data-pressed]) .redraw {
+	background: #0652de;
+	transition-duration: 0s;
+}
+.rsvp[data-pressed] {
+	transform: scale(0.92);
+	transition-duration: 0.07s;
+}
+.rsvp[data-pressed] .rsvp-drops {
+	opacity: 1;
+	transform: none;
+	transition-duration: 0s, 0.2s;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.rsvp:is(:hover, :focus-visible, [data-pressed]) .redraw {
+		animation: redraw 0.4s steps(4) 3;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.rsvp,
+	.rsvp-drops {
+		transition: none;
+	}
+	.rsvp[data-pressed] .rsvp-drops {
+		opacity: 0;
+	}
+}
+@media (max-width: 375px) {
+	.rsvp {
+		padding-inline: 11px;
+	}
+}
+@media (min-width: 768px) {
+	.rsvp {
+		height: 52px;
+		padding: 0 28px;
+	}
+	.rsvp-ink {
+		inset-block: 4px;
+	}
+}

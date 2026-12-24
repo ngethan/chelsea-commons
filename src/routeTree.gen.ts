@@ -13,6 +13,7 @@ import { Route as WritingRouteImport } from './routes/writing'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as RsvpRouteImport } from './routes/rsvp'
+import { Route as RebrandRouteImport } from './routes/rebrand'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as Fall2026RouteImport } from './routes/fall2026'
 import { Route as EventsRouteImport } from './routes/events'
@@ -22,10 +23,13 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as WritingIndexRouteImport } from './routes/writing.index'
+import { Route as RebrandIndexRouteImport } from './routes/rebrand.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as WritingSlugRouteImport } from './routes/writing.$slug'
 import { Route as UnsubscribeTokenRouteImport } from './routes/unsubscribe.$token'
 import { Route as URefRouteImport } from './routes/u.$ref'
+import { Route as RebrandEventsRouteImport } from './routes/rebrand.events'
+import { Route as RebrandAboutRouteImport } from './routes/rebrand.about'
 import { Route as ApiUploadRouteImport } from './routes/api.upload'
 import { Route as AdminWritingRouteImport } from './routes/admin.writing'
 import { Route as AdminOrganizationsRouteImport } from './routes/admin.organizations'
@@ -69,6 +73,11 @@ const SignInRoute = SignInRouteImport.update({
 const RsvpRoute = RsvpRouteImport.update({
   id: '/rsvp',
   path: '/rsvp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RebrandRoute = RebrandRouteImport.update({
+  id: '/rebrand',
+  path: '/rebrand',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -116,6 +125,11 @@ const WritingIndexRoute = WritingIndexRouteImport.update({
   path: '/',
   getParentRoute: () => WritingRoute,
 } as any)
+const RebrandIndexRoute = RebrandIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => RebrandRoute,
+} as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -135,6 +149,16 @@ const URefRoute = URefRouteImport.update({
   id: '/u/$ref',
   path: '/u/$ref',
   getParentRoute: () => rootRouteImport,
+} as any)
+const RebrandEventsRoute = RebrandEventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => RebrandRoute,
+} as any)
+const RebrandAboutRoute = RebrandAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => RebrandRoute,
 } as any)
 const ApiUploadRoute = ApiUploadRouteImport.update({
   id: '/api/upload',
@@ -270,6 +294,7 @@ export interface FileRoutesByFullPath {
   '/events': typeof EventsRoute
   '/fall2026': typeof Fall2026Route
   '/privacy': typeof PrivacyRoute
+  '/rebrand': typeof RebrandRouteWithChildren
   '/rsvp': typeof RsvpRoute
   '/sign-in': typeof SignInRoute
   '/terms': typeof TermsRoute
@@ -281,10 +306,13 @@ export interface FileRoutesByFullPath {
   '/admin/organizations': typeof AdminOrganizationsRouteWithChildren
   '/admin/writing': typeof AdminWritingRouteWithChildren
   '/api/upload': typeof ApiUploadRoute
+  '/rebrand/about': typeof RebrandAboutRoute
+  '/rebrand/events': typeof RebrandEventsRoute
   '/u/$ref': typeof URefRoute
   '/unsubscribe/$token': typeof UnsubscribeTokenRoute
   '/writing/$slug': typeof WritingSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/rebrand/': typeof RebrandIndexRoute
   '/writing/': typeof WritingIndexRoute
   '/admin/campaigns/$id': typeof AdminCampaignsIdRoute
   '/admin/events/$id': typeof AdminEventsIdRoute
@@ -322,10 +350,13 @@ export interface FileRoutesByTo {
   '/admin/organizations': typeof AdminOrganizationsRouteWithChildren
   '/admin/writing': typeof AdminWritingRouteWithChildren
   '/api/upload': typeof ApiUploadRoute
+  '/rebrand/about': typeof RebrandAboutRoute
+  '/rebrand/events': typeof RebrandEventsRoute
   '/u/$ref': typeof URefRoute
   '/unsubscribe/$token': typeof UnsubscribeTokenRoute
   '/writing/$slug': typeof WritingSlugRoute
   '/admin': typeof AdminIndexRoute
+  '/rebrand': typeof RebrandIndexRoute
   '/writing': typeof WritingIndexRoute
   '/admin/campaigns/$id': typeof AdminCampaignsIdRoute
   '/admin/events/$id': typeof AdminEventsIdRoute
@@ -354,6 +385,7 @@ export interface FileRoutesById {
   '/events': typeof EventsRoute
   '/fall2026': typeof Fall2026Route
   '/privacy': typeof PrivacyRoute
+  '/rebrand': typeof RebrandRouteWithChildren
   '/rsvp': typeof RsvpRoute
   '/sign-in': typeof SignInRoute
   '/terms': typeof TermsRoute
@@ -365,10 +397,13 @@ export interface FileRoutesById {
   '/admin/organizations': typeof AdminOrganizationsRouteWithChildren
   '/admin/writing': typeof AdminWritingRouteWithChildren
   '/api/upload': typeof ApiUploadRoute
+  '/rebrand/about': typeof RebrandAboutRoute
+  '/rebrand/events': typeof RebrandEventsRoute
   '/u/$ref': typeof URefRoute
   '/unsubscribe/$token': typeof UnsubscribeTokenRoute
   '/writing/$slug': typeof WritingSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/rebrand/': typeof RebrandIndexRoute
   '/writing/': typeof WritingIndexRoute
   '/admin/campaigns/$id': typeof AdminCampaignsIdRoute
   '/admin/events/$id': typeof AdminEventsIdRoute
@@ -399,6 +434,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/fall2026'
     | '/privacy'
+    | '/rebrand'
     | '/rsvp'
     | '/sign-in'
     | '/terms'
@@ -410,10 +446,13 @@ export interface FileRouteTypes {
     | '/admin/organizations'
     | '/admin/writing'
     | '/api/upload'
+    | '/rebrand/about'
+    | '/rebrand/events'
     | '/u/$ref'
     | '/unsubscribe/$token'
     | '/writing/$slug'
     | '/admin/'
+    | '/rebrand/'
     | '/writing/'
     | '/admin/campaigns/$id'
     | '/admin/events/$id'
@@ -451,10 +490,13 @@ export interface FileRouteTypes {
     | '/admin/organizations'
     | '/admin/writing'
     | '/api/upload'
+    | '/rebrand/about'
+    | '/rebrand/events'
     | '/u/$ref'
     | '/unsubscribe/$token'
     | '/writing/$slug'
     | '/admin'
+    | '/rebrand'
     | '/writing'
     | '/admin/campaigns/$id'
     | '/admin/events/$id'
@@ -482,6 +524,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/fall2026'
     | '/privacy'
+    | '/rebrand'
     | '/rsvp'
     | '/sign-in'
     | '/terms'
@@ -493,10 +536,13 @@ export interface FileRouteTypes {
     | '/admin/organizations'
     | '/admin/writing'
     | '/api/upload'
+    | '/rebrand/about'
+    | '/rebrand/events'
     | '/u/$ref'
     | '/unsubscribe/$token'
     | '/writing/$slug'
     | '/admin/'
+    | '/rebrand/'
     | '/writing/'
     | '/admin/campaigns/$id'
     | '/admin/events/$id'
@@ -526,6 +572,7 @@ export interface RootRouteChildren {
   EventsRoute: typeof EventsRoute
   Fall2026Route: typeof Fall2026Route
   PrivacyRoute: typeof PrivacyRoute
+  RebrandRoute: typeof RebrandRouteWithChildren
   RsvpRoute: typeof RsvpRoute
   SignInRoute: typeof SignInRoute
   TermsRoute: typeof TermsRoute
@@ -571,6 +618,13 @@ declare module '@tanstack/react-router' {
       path: '/rsvp'
       fullPath: '/rsvp'
       preLoaderRoute: typeof RsvpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rebrand': {
+      id: '/rebrand'
+      path: '/rebrand'
+      fullPath: '/rebrand'
+      preLoaderRoute: typeof RebrandRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -636,6 +690,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WritingIndexRouteImport
       parentRoute: typeof WritingRoute
     }
+    '/rebrand/': {
+      id: '/rebrand/'
+      path: '/'
+      fullPath: '/rebrand/'
+      preLoaderRoute: typeof RebrandIndexRouteImport
+      parentRoute: typeof RebrandRoute
+    }
     '/admin/': {
       id: '/admin/'
       path: '/'
@@ -663,6 +724,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/u/$ref'
       preLoaderRoute: typeof URefRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/rebrand/events': {
+      id: '/rebrand/events'
+      path: '/events'
+      fullPath: '/rebrand/events'
+      preLoaderRoute: typeof RebrandEventsRouteImport
+      parentRoute: typeof RebrandRoute
+    }
+    '/rebrand/about': {
+      id: '/rebrand/about'
+      path: '/about'
+      fullPath: '/rebrand/about'
+      preLoaderRoute: typeof RebrandAboutRouteImport
+      parentRoute: typeof RebrandRoute
     }
     '/api/upload': {
       id: '/api/upload'
@@ -924,6 +999,21 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface RebrandRouteChildren {
+  RebrandAboutRoute: typeof RebrandAboutRoute
+  RebrandEventsRoute: typeof RebrandEventsRoute
+  RebrandIndexRoute: typeof RebrandIndexRoute
+}
+
+const RebrandRouteChildren: RebrandRouteChildren = {
+  RebrandAboutRoute: RebrandAboutRoute,
+  RebrandEventsRoute: RebrandEventsRoute,
+  RebrandIndexRoute: RebrandIndexRoute,
+}
+
+const RebrandRouteWithChildren =
+  RebrandRoute._addFileChildren(RebrandRouteChildren)
+
 interface WritingRouteChildren {
   WritingSlugRoute: typeof WritingSlugRoute
   WritingIndexRoute: typeof WritingIndexRoute
@@ -946,6 +1036,7 @@ const rootRouteChildren: RootRouteChildren = {
   EventsRoute: EventsRoute,
   Fall2026Route: Fall2026Route,
   PrivacyRoute: PrivacyRoute,
+  RebrandRoute: RebrandRouteWithChildren,
   RsvpRoute: RsvpRoute,
   SignInRoute: SignInRoute,
   TermsRoute: TermsRoute,
