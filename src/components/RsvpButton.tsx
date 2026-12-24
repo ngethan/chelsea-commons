@@ -39,10 +39,10 @@ export function RsvpButton({
 			onPointerCancel={release}
 			onPointerLeave={release}
 			// The keyboard sends no pointer events, only a click.
-			onClick={() => {
+			onClick={(event) => {
 				press();
 				release();
-				stamp();
+				stamp(event);
 			}}
 		>
 			<span aria-hidden="true" className="rsvp-drops" />

@@ -825,6 +825,11 @@ html[data-resizing] * {
 	transform: translate(-50%, -50%) rotate(-6deg);
 	animation: stamp 0.05s linear;
 }
+/* Blue ink is lost on the blue paper. */
+.stamp.white {
+	mix-blend-mode: normal;
+	filter: brightness(0) invert(1);
+}
 @keyframes stamp {
 	from {
 		opacity: 0.5;

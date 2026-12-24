@@ -80,7 +80,7 @@ size, space and grey, not with bold. Bold an author applies inside a post stays.
 
 **The subject is all of us together.** Never use one large photo as the focus of
 a page or a section. Show several photos at moderate sizes: the ring on home,
-where five are larger but none leads, the drifting strip on Who we are, the grid
+where sizes vary but none leads, the drifting strip on Who we are, the grid
 under "Past events". If only one photo is available, leave it out. Event
 galleries inside the event drawer are the exception, because somebody has asked
 to see that event.
@@ -101,8 +101,8 @@ values.
 
 - The second half of a large statement may drop to `text-neutral-500`. That grey
   is for large text only.
-- `#0652de` is printed ink: the band behind "Past events" on home, and the RSVP
-  button while it is touched. Nowhere else.
+- `#0652de` is printed ink: the band behind "Past events" on home, the RSVP
+  button while it is touched, and the stamp that answers it. Nowhere else.
 - `destructive` is for errors. No other saturated colour appears in the
   interface, apart from the paintings.
 - `.dark` in the same file overrides all of this for the admin and sign-in.
@@ -117,6 +117,9 @@ not come back to public pages.
 - **Page title** (`src/components/PageTitle.tsx`): 500, very large, line height
   .94, tracking -.045em. One per page. The Events page shows none: its title is
   there for screen readers only.
+- **Home headline** (`src/components/Headline.tsx`): 500, 64px on desktop and 46px
+  on phones, smaller on short screens, with one line under it. It stays small so
+  the photos lead. No effects on the words.
 - **Statement:** regular, `clamp(1.75rem, 3.6vw, 4.25rem)`, tracking -.03em, at
   most 27em wide. Says what the page is about in a sentence or two.
 - **Section heading:** regular, `text-4xl md:text-6xl`, tracking -.045em. On the
@@ -130,6 +133,14 @@ When a class overrides the size of `PageTitle`, set its line height again:
 Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
 
 ## 5. Layout
+
+Home runs: the ring with the headline, the larger community text, the painted
+city directly under it, the logos, then Past events.
+
+**One idea runs through the site:** Chelsea Commons is the events it has hosted,
+and the next one is yours. Photos and events run from the oldest to the latest,
+with small dates. Never show how many events there have been, or number the next
+one. Some were in the daytime, so don't call them all nights.
 
 - Page gutters are 16px on phones and 40px on desktop (`px-4 md:px-10`).
 - Sections have a lot of vertical space, and are separated by it, a hairline
@@ -149,8 +160,21 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
   word centred in it, level with the other links. It turns blue the instant it is
   touched and fades back slowly. Hover and focus make the outline redraw itself for
   1.2 seconds; a press stamps it down and throws out a few small drops. Use it
-  wherever a button says RSVP.
-- **Past events** (`src/components/PastEvents.tsx`): white-bordered prints on flat
+  wherever a button says RSVP. On the blue band it is white.
+- **Stamp** (`src/lib/stamp.ts`): RSVP and the interest form link answer with
+  "You're next" in blue ink across the page, white on the blue band. The form opens
+  in its own tab straight away, and the ink waits for the visitor to come back. The
+  link does the opening, so nothing here can hold it up. `scripts/stamp.py` draws it.
+- **Sound** (`src/lib/stamp-sound.ts`): one short, quiet knock, made in code. It
+  answers RSVP, the interest form link and opening an event. Never on load, scroll
+  or hover. The speaker in the nav, or in the phone menu, turns it off and is
+  remembered.
+- **Past events** (`src/components/PastEvents.tsx`): a handful of events in large
+  type, oldest first, each with its date, who it was with, and what and where it
+  was, using only what the Events page shows. Pointing at one with its own photo
+  brings the photo up. The last row is the visitor's (`NextRow.tsx`): it says
+  "Next", or the date once an event is upcoming, then "You" and RSVP. The Events
+  page opens with the same row when nothing is upcoming. White-bordered prints on flat
   blue paper, with two big abstract ink shapes torn off by the edges, one on a
   phone. Text and links always sit on clear blue, never on the ink. Prefer close,
   candid, mid-moment photos over posed groups. `scripts/print-band.py` draws the
@@ -158,10 +182,12 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
 - **Other buttons:** black pills with white text. Text links are underlined.
 - **PhotoOrbit** (home): photos circle the headline and open into a filmstrip on
   scroll. They are not clickable. It has a pause button.
-  Photos keep their natural color; the contrast comes from size and crop. Five
-  strong photos are large, with a small, a medium and a small one between each
-  pair. Each takes as much of the ring as it is wide, so the gaps stay even.
-  Sizes and crops are in the list at the top of the file.
+  Photos keep their natural color; the contrast comes from size and crop. There are
+  twelve, about one from each event, going round from the oldest to the latest,
+  which starts in front. Fewer photos can be larger and closer to the words. Sizes
+  and crops are in `heroPhotos.ts`. Those, the ring's width and height and the
+  spacing were worked out together so that no photo touches another or the words at
+  any point of the turn, so check a full turn after changing one.
   The photos glide in on one curve and settle into a slow drift. The ring
   moves as one solid object: no photo ever moves or sways on its own, and nothing
   springs back past where it rests. It ignores small and slow cursor movements,
@@ -176,21 +202,21 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
   tap or key skips it. It never waits more than 1.1 seconds for photos: it uses
   the ones it has, or goes straight to the page with fewer than five. So do
   reduced motion and no JavaScript. Add `?intro` to the address to replay it.
-  All the photos' outlines together cover 20,872 square pixels on every screen,
-  which keeps quick cuts under the flashing-area limit for photosensitive people
-  (21,824). A test checks it, so don't make them larger.
+  The photos run from the oldest event to the latest, each with its date. All their
+  outlines and dates together stay under the flashing-area limit for photosensitive
+  people (21,824 square pixels) on every screen. A test checks it, so don't make
+  them larger.
   `cycle.ts` holds the photos and pace, and `ring.ts` the part that opens, so
   another hero can take over from the last photo.
-- **PhotoStrip** (`src/components/PhotoStrip.tsx`): small, slightly tilted prints
-  in a slow row. Used on Who we are.
+- **PhotoStrip** (`src/components/PhotoStrip.tsx`): small prints in a
+  slow row, oldest event first, with dates. Used on Who we are.
 - **Painting** (`src/components/Painting.tsx`): one city seen from many places.
   Midtown over the rooftops on home, a street of walk-ups on Who we are, the
   harbor on Events, San Francisco on the 404 page. The sky is always bare white
   paper, so a painting has no top edge, and its lower edge breaks off in dry brush.
   White space follows, then the page's text in plain type.
-  Three places for the one on home are being compared with `?hero=b` and `?hero=c`.
-  In the third the words sit in the painting's sky, so its skyline is low where
-  they are and never comes near them.
+  On home the words sit in the painting's sky, so its skyline is low where they are
+  and never comes near them.
   One to a page at most, besides the footer. Paintings and photos never overlap.
   New York leads. No people, large water towers or real homes, and nothing that
   looks like a storybook. New ones match the light and brushwork of these.
@@ -208,7 +234,7 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
   comment in the code says how. No "10,000+" style counters.
 - **Event tiles:** the cover image, then the name, date and place. Two columns on
   phones, three on desktop. A section with no events is not shown at all, and
-  nothing says that it is empty.
+  nothing says that it is empty: the "Next" row takes its place.
 - **Footer** (`src/components/TwoCoastsFooter.tsx`): shared by every public page.
   Its sky starts pure white, so the footer always sits on white.
 - **Posts** (`src/styles/post-prose.css`): regular-weight headings. A private

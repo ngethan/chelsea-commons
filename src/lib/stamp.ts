@@ -96,7 +96,7 @@ async function seen(ms: number) {
 let ink: HTMLImageElement | undefined;
 
 /** The sound, and the ink across the page. It waits for you to come back. */
-export function stamp() {
+export function stamp({ currentTarget }: { currentTarget: Element }) {
 	knock();
 	ink?.remove();
 	const mark = new Image();
@@ -104,6 +104,7 @@ export function stamp() {
 	mark.src = INK;
 	mark.alt = "";
 	mark.className = "stamp";
+	if (currentTarget.closest(".on-blue")) mark.classList.add("white");
 	document.body.append(mark);
 	seen(STAY).then(() => {
 		mark.classList.add("dry");
