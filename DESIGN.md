@@ -161,7 +161,10 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
   logos in greyscale at one height and 70% opacity, full colour on hover. Use the
   company's official file without changing its shapes.
 - **Who the people were** (Who we are): one very large, regular-weight sentence
-  naming groups in the first cohort, above the stats on the same black band.
+  naming groups in the first cohort, then a smaller one naming schools and
+  companies, above the stats on the same black band. Three or four names each, all
+  from the cohort's own profiles, and never one person's school beside their
+  company.
 - **Stats:** three to five large, regular-weight numbers on the black band, each
   with a plain label. Every number must be countable from our own data, and a
   comment in the code says how. No "10,000+" style counters.
