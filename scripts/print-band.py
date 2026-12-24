@@ -60,29 +60,19 @@ def curve(points, steps=14):
     return [tuple(q) for q in out]
 
 
-# Each drawing is a list of (fill, points, smooth) on a 100 by 100 sheet.
-SPADE = [
-    (1, [(50, 6), (62, 24), (82, 42), (91, 58), (84, 73), (69, 76), (57, 68),
-         (43, 68), (31, 76), (16, 73), (9, 58), (18, 42), (38, 24)], True),
-    (1, [(46, 60), (54, 60), (56, 78), (66, 93), (34, 93), (44, 78)], False),
-]
-BOWTIE = [
-    (1, [(8, 24), (13, 21), (17, 25), (22, 22), (30, 28), (42, 40), (50, 43),
-         (58, 40), (70, 28), (78, 22), (83, 25), (88, 21), (92, 24), (94, 50),
-         (91, 77), (87, 80), (82, 76), (77, 79), (70, 72), (58, 60), (50, 57),
-         (42, 60), (30, 72), (22, 78), (17, 75), (13, 80), (8, 76), (5, 50)], True),
-    (0, [(40, 48), (60, 46.5), (60, 48), (40, 49.6)], False),
-    (0, [(41, 52.5), (59, 51), (59, 52.4), (41, 54)], False),
-]
-BOAT = [
-    (1, [(3, 60), (95, 54), (88, 74), (80, 79), (16, 80), (9, 74)], False),
-    (1, [(14, 44), (80, 41), (84, 56), (13, 60)], False),
-    (1, [(24, 30), (64, 28), (70, 43), (22, 45)], False),
-    (1, [(36, 12), (47, 11.5), (49, 30), (35, 31)], False),
-    *[(0, [(x, 47.5), (x + 5, 47.2), (x + 5, 52), (x, 52.4)], False)
-      for x in (20, 29, 38, 47, 56, 65)],
-    *[(0, [(x, 34), (x + 6, 33.7), (x + 6, 39), (x, 39.3)], False) for x in (29, 40, 51)],
-]
+# Points on a 100 by 100 sheet: a cut form, and the patch a dry sponge left round it.
+# Both run off the right of the sheet, where the page crops them.
+ARCH = (
+    [(22, 88), (15, 74), (17, 55), (27, 33), (45, 17), (68, 9), (90, 12), (112, 8),
+     (112, 47), (94, 44), (77, 40), (62, 46), (53, 59), (53, 73), (47, 86), (34, 92)],
+    [(32, 26), (60, 0), (112, -8), (112, 84), (86, 74), (74, 84), (60, 76), (54, 86), (26, 90), (9, 76), (14, 50)],
+)
+DRIFT = (
+    [(22, 60), (33, 46), (50, 47), (58, 34), (74, 27), (86, 36), (84, 52), (96, 60),
+     (112, 56), (112, 86), (92, 82), (78, 89), (62, 80), (44, 86), (27, 79)],
+    [(6, 66), (26, 40), (48, 30), (66, 12), (90, 10), (112, 30), (112, 98), (60, 98), (24, 92)],
+)
+
 
 def warp(mask, seed, reach):
     h, w = mask.shape
@@ -95,23 +85,44 @@ def warp(mask, seed, reach):
     return mask[y.round().astype(int).clip(0, h - 1), x.round().astype(int).clip(0, w - 1)]
 
 
-def ink(name, drawing, size, color, wear, seed):
+def filled(points, size):
     sheet = Image.new("L", (size, size))
     draw = ImageDraw.Draw(sheet)
-    for fill, points, smooth in drawing:
-        points = [(x * size / 100, y * size / 100) for x, y in points]
-        draw.polygon(curve(points) if smooth else points, fill=255 * fill)
-    mask = np.asarray(sheet, float) / 255
-    s = mask.shape
+    draw.polygon([(x * size / 100, y * size / 100) for x, y in curve(points)], fill=255)
+    return sheet
+
+
+def ink(name, shape, color, flecks, seed, size=760):
+    """A solid form that breaks up into speckle, with flecks of a second ink."""
+    form, patch = (filled(points, size) for points in shape)
+    solid = np.asarray(form, float) / 255
+    # Thick in the middle of the patch, thinning to nothing past its edge.
+    cloud = np.asarray(patch.filter(ImageFilter.GaussianBlur(size / 14)), float) / 255
+    s = solid.shape
+    # Fade before the sheet ends, or the speckle stops in a straight line.
+    y = np.arange(size)[:, None] / size
+    cloud = cloud * np.clip(np.minimum(y, 1 - y) / 0.12, 0, 1)
     # Where the block took less ink. This stays put, so the redraws read as one print.
-    dry = noise(s, size / 9, seed)
+    dry = 0.5 * noise(s, size / 6, seed) + 0.3 * noise(s, size / 22, seed + 1)
+    dry += 0.2 * noise(s, size / 50, seed + 2)
+    crumb = 0.5 * noise(s, 3.2, seed + 9) + 0.3 * noise(s, 11, seed + 10)
     strip = np.zeros((size, size * FRAMES))
+    light = np.zeros_like(strip)
     for f in range(FRAMES):
-        speck = 0.6 * noise(s, 2.2, seed + 7) + 0.4 * noise(s, 2.2, seed + 300 + f)
-        crumb = noise(s, 7, seed + 9)
-        bare = 0.5 * speck + 0.5 * crumb < wear * (0.15 + 1.5 * dry**2)
-        strip[:, f * size : (f + 1) * size] = warp(mask, seed + 400 + f * 100, size / 150) * ~bare
-    save_ink(name, strip, color, 0.7)
+        speck = crumb + 0.14 * noise(s, 1.8, seed + 7) + 0.06 * noise(s, 1.8, seed + 300 + f)
+        bare = speck < 1.4 * dry**2.4
+        sponge = speck < 0.72 * cloud**1.5 * (0.25 + 0.75 * noise(s, size / 18, seed + 20))
+        frame = slice(f * size, (f + 1) * size)
+        strip[:, frame] = np.maximum(warp(solid, seed + 400 + f * 100, size / 170) * ~bare, sponge)
+        chip = 0.8 * noise(s, 3.2, seed + 60) + 0.2 * noise(s, 2.4, seed + 600 + f)
+        light[:, frame] = chip > 1 - 0.16 * cloud * noise(s, size / 12, seed + 61)
+    alpha = np.maximum(strip, light)
+    # A gap between frames, or a sliver of one shows beside the next.
+    alpha[:, np.arange(size * FRAMES) % size >= size - 4] = 0
+    art = np.dstack([color + (np.array(flecks) - color) * light[..., None], alpha * 255])
+    Image.fromarray(art.astype("uint8")).filter(ImageFilter.GaussianBlur(0.6)).save(
+        OUT / f"{name}.webp", "WEBP", quality=40, alpha_quality=20, method=6
+    )
 
 
 def edge(width=1600, height=72):
@@ -212,6 +223,5 @@ if __name__ == "__main__":
     edge()
     button()
     prints()
-    ink("spade", SPADE, 640, (0, 0, 0), 0.42, 11)
-    ink("bowtie", BOWTIE, 640, (255, 255, 255), 0.4, 23)
-    ink("boat", BOAT, 720, (0, 0, 0), 0.36, 35)
+    ink("arch", ARCH, np.array([0, 0, 0]), (255, 255, 255), 11)
+    ink("drift", DRIFT, np.array([255, 255, 255]), (0, 0, 0), 23)

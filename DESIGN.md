@@ -143,9 +143,10 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
   and fades back slowly. Hover and focus make it redraw itself; a press stamps it
   down and throws out a few drops. Use it wherever a button says RSVP.
 - **Past events** (`src/components/PastEvents.tsx`): white-bordered prints on flat
-  blue paper, with ink drawings of things from our events. Prefer close, candid,
-  mid-moment photos over posed groups. `scripts/print-band.py` draws the paper,
-  the ink and the crops.
+  blue paper, with two big abstract ink shapes torn off by the edges, one on a
+  phone. Text and links always sit on clear blue, never on the ink. Prefer close,
+  candid, mid-moment photos over posed groups. `scripts/print-band.py` draws the
+  paper, the ink and the crops.
 - **Other buttons:** black pills with white text. Text links are underlined.
 - **PhotoOrbit** (home): photos circle the headline and open into a filmstrip on
   scroll. They are not clickable. It has a pause button.

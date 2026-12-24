@@ -122,9 +122,12 @@ function Ink({ name, className }: { name: string; className: string }) {
 				className,
 			)}
 		>
-			<div
-				className="redraw h-full w-[400%] bg-[length:100%_100%]"
-				style={{ backgroundImage: `url(/print/${name}.webp)` }}
+			<img
+				alt=""
+				loading="lazy"
+				decoding="async"
+				src={`/print/${name}.webp`}
+				className="redraw h-full w-[400%] max-w-none"
 			/>
 		</div>
 	);
@@ -134,20 +137,16 @@ export function PastEvents() {
 	return (
 		<section className="printed relative isolate overflow-clip pt-52 pb-44 text-white md:pt-60 md:pb-36">
 			<Ink
-				name="spade"
-				className="-left-[9%] top-[6%] w-[50%] -rotate-12 md:left-[1%] md:top-[5%] md:w-[27%]"
+				name="arch"
+				className="-right-[16%] top-[calc(200px-100vw)] w-[100vw] max-md:-scale-y-100 md:-right-[2%] md:-top-[3%] md:w-[46%]"
 			/>
 			<Ink
-				name="boat"
-				className="right-[2%] top-[1.5%] w-[47%] rotate-2 md:right-[13%] md:top-[5.5%] md:w-[24%]"
-			/>
-			<Ink
-				name="bowtie"
-				className="right-[4%] bottom-[2%] w-[44%] rotate-12 md:right-[9%] md:-bottom-[1%] md:w-[24%]"
+				name="drift"
+				className="hidden md:block md:-right-[6%] md:-bottom-[7%] md:w-[42%]"
 			/>
 			<Link
 				to="/events"
-				className="group relative mb-8 flex items-center justify-between px-4 no-underline md:mb-12 md:px-10"
+				className="group relative mb-8 flex w-fit items-baseline gap-5 px-4 no-underline md:mb-12 md:gap-8 md:px-10"
 			>
 				<h2 className="text-4xl tracking-[-.045em] md:text-6xl">Past events</h2>
 				<span className="inline-flex items-center gap-1 underline-offset-4 group-hover:underline">
