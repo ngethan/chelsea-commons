@@ -720,69 +720,123 @@ html[data-resizing] * {
 	}
 }
 
-.rsvp {
-	position: relative;
-	display: inline-grid;
-	place-items: center;
-	height: 42px;
-	padding: 0 18px;
-	color: white;
-	user-select: none;
-	-webkit-user-select: none;
-	-webkit-tap-highlight-color: transparent;
-	touch-action: manipulation;
-	/* Off is slow, on is instant, so a quick tap still leaves a mark. */
-	transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+/* The home page intro. Its words and pictures move ten times a second, on purpose:
+   every keyframe is a pose that is held, and nothing slides between two. */
+.intro-statement {
+	font-size: min(14.4vw, 7.5rem);
+	line-height: 0.98;
+	letter-spacing: -0.045em;
 }
-/* Shorter than the link, which stays a comfortable size to tap. */
-.rsvp-ink {
+.intro-picture {
 	position: absolute;
-	inset: 3px 0;
+	left: 0;
+	bottom: 0.13em;
+	width: var(--wide);
+	height: var(--tall, 0.76em);
 	overflow: hidden;
+	border-radius: 5px;
 }
-.rsvp-ink .redraw {
-	display: block;
-	width: 400%;
-	height: 100%;
-	background: black;
-	/* Inlined, or the button is missing until the file arrives. */
-	mask: url(./rsvp-ink.webp?inline) 0 0 / 100% 100%;
-	transition: background-color 0.7s ease-out;
+.intro-wide {
+	--wide: 1.1em;
 }
-.rsvp-drops {
+.intro-big {
+	--wide: 2.8em;
+	--tall: 1.87em;
+	padding-top: 1.07em;
+}
+.intro-piece:has(.intro-picture) {
+	padding-left: calc(var(--wide) + 0.17em);
+}
+.intro-place {
 	position: absolute;
-	inset: -50% -25%;
-	background: #0652de;
-	mask: url(/print/drops.webp) 0 0 / 100% 100%;
-	opacity: 0;
-	transform: scale(0.7);
-	transition: opacity 0.5s steps(4), transform 0.5s steps(4);
-	pointer-events: none;
+	bottom: 1.1em;
+	left: calc(100% + 0.6em);
+	font-size: 13px;
+	line-height: 1.2;
+	letter-spacing: 0;
+	color: var(--foreground);
 }
-.rsvp:focus-visible {
-	outline: 2px solid black;
-	outline-offset: 4px;
-	border-radius: 8px;
-}
-@media (hover: hover) {
-	.rsvp:hover .redraw {
-		background: #0652de;
-		transition-duration: 0s;
+@media (width >= 48rem) {
+	.intro-statement {
+		font-size: min(9.4vw, 12.5rem);
+		line-height: 0.96;
+	}
+	.intro-wide {
+		--wide: 2.05em;
+	}
+	.intro-place {
+		bottom: 1.5em;
+		font-size: 14px;
 	}
 }
-.rsvp:is(:focus-visible, [data-pressed]) .redraw {
-	background: #0652de;
-	transition-duration: 0s;
+@keyframes cut-in {
+	0% {
+		opacity: 1;
+		color: #0652de;
+		transform: translateX(1.1em);
+	}
+	25% {
+		color: #0652de;
+		transform: translateX(0.4em);
+	}
+	50% {
+		color: #0652de;
+		transform: translateX(0.1em);
+	}
+	75%,
+	100% {
+		opacity: 1;
+		transform: none;
+	}
 }
-.rsvp[data-pressed] {
-	transform: scale(0.92);
-	transition-duration: 0.07s;
+@keyframes make-room {
+	0% {
+		padding-left: 0;
+	}
+	25% {
+		padding-left: calc(var(--wide) * 0.4 + 0.17em);
+	}
+	50% {
+		padding-left: calc(var(--wide) * 0.8 + 0.17em);
+	}
 }
-.rsvp[data-pressed] .rsvp-drops {
-	opacity: 1;
-	transform: none;
-	transition-duration: 0s, 0.2s;
+@keyframes open-picture {
+	0% {
+		width: 0;
+	}
+	25% {
+		width: calc(var(--wide) * 0.4);
+	}
+	50% {
+		width: calc(var(--wide) * 0.8);
+	}
 }
+@media (prefers-reduced-motion: no-preference) {
+	.intro-line {
+		--wait: 0s;
+	}
+	.intro-piece:nth-of-type(2) {
+		--wait: 0.1s;
+	}
+	.intro-piece:nth-of-type(n + 3) {
+		--wait: 0.2s;
+	}
+	/* Gone until its turn, then the last pose keeps it there. */
+	.intro-line[data-cut] .intro-piece {
+		opacity: 0;
+	}
+	.intro-line[data-cut="in"] .intro-piece {
+		animation: cut-in 0.4s step-end var(--wait) forwards;
+	}
+	.intro-line[data-cut="in"] .intro-piece:has(.intro-picture) {
+		animation-name: cut-in, make-room;
+		animation-fill-mode: forwards, both;
+	}
+	.intro-line[data-cut="in"] .intro-picture {
+		animation: open-picture 0.4s step-end var(--wait) both;
+	}
+}
+
 @media (prefers-reduced-motion: no-preference) {
 	.rsvp:is(:hover, :focus-visible, [data-pressed]) .redraw {
 		animation: redraw 0.4s steps(4) 3;

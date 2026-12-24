@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { glide } from "../lib/glide";
+import { type Ends, useGlide } from "../hooks/use-glide";
 import { cn } from "../lib/utils";
 
 // File in public/print, description, width / height, tilt in degrees
@@ -18,70 +18,16 @@ const ROWS = [
 	],
 ] as const;
 
-/** Slides an overflowing row sideways, tied to its own trip up the screen. */
-function useGlide(direction: 1 | -1) {
-	const scroller = useRef<HTMLDivElement>(null);
-	useEffect(() => {
-		const root = scroller.current;
-		const row = root?.firstElementChild;
-		if (!root || !(row instanceof HTMLElement)) return;
-		const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-		let frame = 0;
-		let last = 0;
-		let x: number | null = null;
-		function draw(now: number) {
-			frame = 0;
-			if (!root || !(row instanceof HTMLElement)) return;
-			const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
-			last = now;
-			const box = root.getBoundingClientRect();
-			const range = Math.max(0, row.offsetWidth - box.width);
-			const trip = (innerHeight - box.top) / (innerHeight + box.height);
-			const along = Math.max(0, Math.min(1, trip));
-			const goal = reduced.matches
-				? 0
-				: -range * (direction === 1 ? along : 1 - along);
-			x ??= goal;
-			x = reduced.matches ? goal : glide(x, goal, dt);
-			row.style.transform = x ? `translate3d(${x}px,0,0)` : "";
-			if (x !== goal) request();
-			else last = 0;
-		}
-		function request() {
-			if (!frame) frame = requestAnimationFrame(draw);
-		}
-		const watching = new IntersectionObserver(([entry]) => {
-			if (entry.isIntersecting) {
-				window.addEventListener("scroll", request, { passive: true });
-				request();
-			} else {
-				window.removeEventListener("scroll", request);
-				// Off screen it can take its place at once.
-				x = null;
-			}
-		});
-		watching.observe(root);
-		const sizing = new ResizeObserver(request);
-		sizing.observe(root);
-		reduced.addEventListener("change", request);
-		return () => {
-			cancelAnimationFrame(frame);
-			watching.disconnect();
-			sizing.disconnect();
-			window.removeEventListener("scroll", request);
-			reduced.removeEventListener("change", request);
-		};
-	}, [direction]);
-	return scroller;
-}
+// An overflowing row runs from one end to the other, and back on the next row.
+const overflow = (box: HTMLElement, row: HTMLElement) =>
+	Math.min(0, box.clientWidth - row.offsetWidth);
+const leftward: Ends = (box, row) => [0, overflow(box, row)];
+const rightward: Ends = (box, row) => [overflow(box, row), 0];
 
-function Row({
-	photos,
-	direction,
-}: { photos: (typeof ROWS)[number]; direction: 1 | -1 }) {
+function Row({ photos, ends }: { photos: (typeof ROWS)[number]; ends: Ends }) {
 	return (
 		<div
-			ref={useGlide(direction)}
+			ref={useGlide<HTMLDivElement>(ends)}
 			className="relative overflow-x-auto overflow-y-clip [scrollbar-width:none]"
 		>
 			<div className="flex w-max min-w-full gap-3 px-4 py-3 md:gap-5 md:px-[9vw] md:py-4">
@@ -153,8 +99,8 @@ export function PastEvents() {
 					See all <ArrowUpRight size={18} />
 				</span>
 			</Link>
-			<Row photos={ROWS[0]} direction={1} />
-			<Row photos={ROWS[1]} direction={-1} />
+			<Row photos={ROWS[0]} ends={leftward} />
+			<Row photos={ROWS[1]} ends={rightward} />
 			<p className="relative mt-8 px-4 text-lg md:mt-10 md:px-10">
 				Want to host or sponsor an event with us?{" "}
 				<a

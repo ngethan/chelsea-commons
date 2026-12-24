@@ -2,21 +2,23 @@ import {
 	motion,
 	useAnimationFrame,
 	useMotionValue,
-	useScroll,
-	useSpring,
 	useTransform,
-	useVelocity,
 } from "motion/react";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 
+import { glide } from "@/lib/glide";
 import { cn } from "@/lib/utils";
+
+// How far the row moves for each pixel the page scrolls, and the most scrolling
+// it still has to catch up with after a jump down the page.
+const SHARE = 0.35;
+const LEAD = 300;
 
 interface ScrollVelocityRowProps extends React.HTMLAttributes<HTMLDivElement> {
 	children: React.ReactNode;
 	baseVelocity?: number;
 	direction?: 1 | -1;
-	lockDirection?: boolean;
 }
 
 const wrap = (min: number, max: number, v: number) => {
@@ -28,28 +30,15 @@ export function ScrollVelocityRow({
 	children,
 	baseVelocity = 5,
 	direction = 1,
-	lockDirection = false,
 	className,
 	...props
 }: ScrollVelocityRowProps) {
-	const { scrollY } = useScroll();
-	const scrollVelocity = useVelocity(scrollY);
-	const smoothVelocity = useSpring(scrollVelocity, {
-		damping: 50,
-		stiffness: 400,
-	});
-	const velocityFactor = useTransform(smoothVelocity, (v) => {
-		const sign = v < 0 ? -1 : 1;
-		const magnitude = Math.min(1.5, Math.abs(v) / 1000);
-		return sign * magnitude;
-	});
 	const containerRef = useRef<HTMLDivElement>(null);
 	const blockRef = useRef<HTMLDivElement>(null);
 	const [numCopies, setNumCopies] = useState(1);
 
 	const baseX = useMotionValue(0);
-	const baseDirectionRef = useRef<number>(direction >= 0 ? 1 : -1);
-	const currentDirectionRef = useRef<number>(direction >= 0 ? 1 : -1);
+	const followed = useRef(0);
 	const unitWidth = useMotionValue(0);
 
 	const isInViewRef = useRef(true);
@@ -111,23 +100,20 @@ export function ScrollVelocityRow({
 
 	useAnimationFrame((_, delta) => {
 		if (prefersReducedMotionRef.current) return;
-		if (!isInViewRef.current || !isPageVisibleRef.current) return;
-		const dt = delta / 1000;
-		const vf = velocityFactor.get();
-		const absVf = Math.abs(vf);
-		const speedMultiplier = 1 + absVf;
-
-		if (!lockDirection && absVf > 0.1) {
-			const scrollDirection = vf >= 0 ? 1 : -1;
-			currentDirectionRef.current = baseDirectionRef.current * scrollDirection;
+		if (!isInViewRef.current || !isPageVisibleRef.current) {
+			followed.current = scrollY;
+			return;
 		}
-
-		const bw = unitWidth.get() || 0;
-		if (bw <= 0) return;
-		const pixelsPerSecond = (bw * baseVelocity) / 100;
-		const moveBy =
-			currentDirectionRef.current * pixelsPerSecond * speedMultiplier * dt;
-		baseX.set(baseX.get() + moveBy);
+		const dt = delta / 1000;
+		const from = Math.max(
+			scrollY - LEAD,
+			Math.min(scrollY + LEAD, followed.current),
+		);
+		followed.current = glide(from, scrollY, dt);
+		// The row drifts on its own, and scrolling carries it along or back.
+		const drift = ((unitWidth.get() * baseVelocity) / 100) * dt;
+		const carried = (followed.current - from) * SHARE;
+		baseX.set(baseX.get() + direction * (drift + carried));
 	});
 
 	return (
