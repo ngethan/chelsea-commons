@@ -1,0 +1,152 @@
+import { ScrollVelocityRow } from "./scroll-based-velocity";
+
+type Logo = { name: string; logo: string; url: string };
+
+export const PARTNERS: Logo[] = [
+	{
+		name: "a16z",
+		logo: "/assets/partners/a16z-logo.webp",
+		url: "https://a16z.com",
+	},
+	{
+		name: "Accel",
+		logo: "/assets/partners/accel-logo.svg",
+		url: "https://accel.com",
+	},
+	{
+		name: "Amazon",
+		logo: "/assets/partners/amazon-logo.png",
+		url: "https://amazon.com",
+	},
+	{
+		name: "BoxGroup",
+		logo: "/assets/partners/boxgroup-logo.png",
+		url: "https://boxgroup.com",
+	},
+	{
+		name: "Cursor",
+		logo: "/assets/partners/cursor-logo.webp",
+		url: "https://cursor.com",
+	},
+	{
+		name: "Deel",
+		logo: "/assets/partners/deel-logo.svg",
+		url: "https://deel.com",
+	},
+	{
+		name: "Factory",
+		logo: "/assets/partners/factory-logo.svg",
+		url: "https://factory.ai",
+	},
+	{
+		name: "Harvey AI",
+		logo: "/assets/partners/harvey-logo.png",
+		url: "https://harvey.ai",
+	},
+	{
+		name: "First Round Capital",
+		logo: "/assets/partners/firstround-logo.webp",
+		url: "https://firstround.com",
+	},
+	{
+		name: "General Catalyst",
+		logo: "/assets/partners/generalcatalyst-logo.png",
+		url: "https://generalcatalyst.com",
+	},
+	{
+		name: "Google",
+		logo: "/assets/partners/google-logo.svg",
+		url: "https://google.com",
+	},
+	{
+		name: "M13",
+		logo: "/assets/partners/m13-logo.png",
+		url: "https://m13.co",
+	},
+	{
+		name: "Menlo Ventures",
+		logo: "/assets/partners/menloventures-logo.png",
+		url: "https://menlovc.com",
+	},
+	{
+		name: "Mercury",
+		logo: "/assets/partners/mercury-logo.webp",
+		url: "https://mercury.com",
+	},
+	{
+		name: "OpenAI",
+		logo: "/assets/partners/openai-logo.webp",
+		url: "https://openai.com",
+	},
+	{
+		name: "Ramp",
+		logo: "/assets/partners/ramp-logo.png",
+		url: "https://ramp.com",
+	},
+	{
+		name: "Rho",
+		logo: "/assets/partners/rho-logo.webp",
+		url: "https://rho.co",
+	},
+	{
+		name: "Stripe",
+		logo: "/assets/partners/stripe-logo.svg",
+		url: "https://stripe.com",
+	},
+];
+
+export function LogoMarquee({
+	label,
+	logos,
+	overlay = false,
+	fade = false,
+}: {
+	label: string;
+	logos: Logo[];
+	overlay?: boolean;
+	fade?: boolean;
+}) {
+	return (
+		<section
+			className={
+				overlay ? "py-6 md:py-8" : "border-t border-border py-12 md:py-16"
+			}
+		>
+			<p
+				className={`text-xs uppercase text-muted-foreground px-4 md:px-10 ${
+					overlay ? "mb-5" : "mb-8"
+				}`}
+			>
+				{label}
+			</p>
+			<ScrollVelocityRow
+				baseVelocity={3}
+				direction={-1}
+				lockDirection
+				className={
+					fade
+						? "[mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
+						: undefined
+				}
+			>
+				{logos.map((logo) => (
+					<a
+						key={logo.name}
+						href={logo.url}
+						target="_blank"
+						rel="noopener noreferrer"
+						className="group mx-6 md:mx-8 inline-flex items-center"
+					>
+						<img
+							src={logo.logo}
+							alt={logo.name}
+							loading="lazy"
+							decoding="async"
+							className="h-6 md:h-7 w-auto object-contain grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition duration-200"
+						/>
+					</a>
+				))}
+			</ScrollVelocityRow>
+		</section>
+	);
+}
