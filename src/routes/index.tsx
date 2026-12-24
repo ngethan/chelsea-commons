@@ -1,9 +1,12 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import Lenis from "lenis";
+import { useEffect, useRef } from "react";
+import { ContactSheet } from "../components/ContactSheet";
 import { LogoMarquee, PARTNERS } from "../components/LogoMarquee";
 import { Navbar } from "../components/Navbar";
 import { PastEvents } from "../components/PastEvents";
-import { PhotoOrbit } from "../components/PhotoOrbit";
 import { TwoCoastsFooter } from "../components/TwoCoastsFooter";
+import { wheelDelta } from "../lib/glide";
 import { buildSeoTags, homeDescription } from "../site-config";
 
 export const Route = createFileRoute("/")({
@@ -13,31 +16,40 @@ export const Route = createFileRoute("/")({
 			description: homeDescription,
 			path: "/",
 		}),
-		styles: [{ children: "#loading-screen{display:none}" }],
 	}),
 	component: App,
 });
 
 function App() {
+	const home = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		if (!home.current) return;
+		const scroll = new Lenis({
+			eventsTarget: home.current,
+			autoRaf: true,
+			lerp: 0.13,
+			wheelMultiplier: 0.85,
+			virtualScroll(input) {
+				if (
+					input.event.type !== "wheel" ||
+					Math.abs(input.deltaX) > Math.abs(input.deltaY)
+				)
+					return false;
+				input.deltaY = wheelDelta(
+					input.deltaY,
+					scroll.targetScroll - scroll.animatedScroll,
+					innerHeight,
+				);
+				return true;
+			},
+		});
+		return () => scroll.destroy();
+	}, []);
 	return (
-		<div className="relative">
+		<div ref={home} className="on-film relative">
 			<Navbar className="absolute top-0 inset-x-0 z-10" />
 			<main>
-				<section className="relative grid place-items-center h-[var(--stable-vh,100svh)] min-h-[540px] overflow-clip">
-					<PhotoOrbit />
-					<h1 className="relative pointer-events-none select-none font-medium text-center text-[min(17vw,8.5svh)] min-[700px]:text-[min(7.75vw,11.8svh)] tracking-[-.045em] leading-[.94]">
-						Ambition
-						<br />
-						loves<span className="hidden min-[700px]:inline"> </span>
-						<br className="min-[700px]:hidden" />
-						company
-					</h1>
-					<span className="orbit-cue absolute bottom-4 left-4 md:bottom-8 md:left-10 text-[13px] md:text-sm leading-snug pointer-events-none">
-						New York, NY
-						<br />
-						San Francisco, CA
-					</span>
-				</section>
+				<ContactSheet />
 				<section
 					id="community"
 					className="px-4 md:px-10 py-24 md:py-40 border-t border-border"
@@ -49,13 +61,13 @@ function App() {
 							We host dinners, mixers, and events.
 						</span>
 					</p>
-					<p className="mt-10 text-lg">
+					<p className="mt-10 text-base md:text-lg text-pretty">
 						Want to come to an event? Fill out our{" "}
 						<Link
 							to="/rsvp"
 							target="_blank"
 							rel="noopener noreferrer"
-							className="underline underline-offset-4"
+							className="whitespace-nowrap underline underline-offset-4"
 						>
 							interest form
 						</Link>

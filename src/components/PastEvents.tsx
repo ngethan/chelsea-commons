@@ -4,17 +4,17 @@ import { useEffect, useRef } from "react";
 import { glide } from "../lib/glide";
 import { cn } from "../lib/utils";
 
-// File in public/print, description, width / height, tilt in degrees
+// File in public/print, description, width / height
 const ROWS = [
 	[
-		["rooftop", "Laughing at the rooftop mixer", 1.237, -1.2],
-		["poker", "Poker night", 1, 0.8],
-		["flash", "Talking across the table at dinner", 1.199, -0.6],
+		["pitch", "Presenting at the Builders Cup", 1.173],
+		["stripe", "Friends at the Stripe dinner", 1.666],
+		["team", "Building together at the Builders Cup", 1.058],
 	],
 	[
-		["pasta", "Making pasta", 1.57, 0.7],
-		["talk", "Mid-story at dinner", 1.193, -1],
-		["sundaes", "Sundaes at the rooftop mixer", 1.006, 1.3],
+		["sidewalk", "An evening outside with Soxton", 1.284],
+		["friends", "Friends at the Menlo Ventures and Rho dinner", 1.287],
+		["sundaes", "Sundaes at the rooftop mixer", 1.006],
 	],
 ] as const;
 
@@ -85,15 +85,15 @@ function Row({
 			className="relative overflow-x-auto overflow-y-clip [scrollbar-width:none]"
 		>
 			<div className="flex w-max min-w-full gap-3 px-4 py-3 md:gap-5 md:px-[9vw] md:py-4">
-				{photos.map(([name, label, ratio, tilt]) => (
+				{photos.map(([name, label, ratio]) => (
 					<img
 						key={name}
 						loading="lazy"
 						decoding="async"
 						src={`/print/${name}.webp`}
 						alt={label}
-						style={{ aspectRatio: ratio, rotate: `${tilt}deg` }}
-						className="box-content h-[62vw] w-auto max-w-none shrink-0 border-[7px] border-white bg-white object-cover md:h-[min(27vw,54svh)] md:border-[10px]"
+						style={{ aspectRatio: ratio }}
+						className="shrink-0 h-[62vw] w-auto max-w-none object-cover md:h-[min(27vw,54svh)]"
 					/>
 				))}
 			</div>

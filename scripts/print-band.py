@@ -5,8 +5,8 @@
     python3 scripts/print-band.py
 
 Writes public/print: the blue paper tile, its rough edge, the ink shapes and
-the event prints. Each ink shape is a strip of four drawings of the same thing,
-which the page steps through. The exports carry no metadata.
+the event prints. Also writes the home contact sheet to public/roll. Each ink
+shape is a strip of four drawings. The exports carry no metadata.
 """
 from pathlib import Path
 
@@ -177,43 +177,60 @@ def save_ink(path, mask, color, soften):
     art.save(path, "WEBP", quality=70, alpha_quality=60, method=6)
 
 
-def rich(a):
-    """Deeper contrast and color for a photo that already has the film look."""
-    light = (a @ np.array([0.2126, 0.7152, 0.0722]))[..., None]
-    color = a - light
-    low, high = np.percentile(light, [0.3, 99.7])
-    deep = np.clip((light - low) / (high - low), 0, 1)
-    deep = 0.03 + 0.95 * (0.65 * deep + 0.35 * deep * deep * (3 - 2 * deep))
-    follow = (0.35 + 0.65 * deep / (light + 1e-3)).clip(0.7, 1.35)
-    return np.clip(deep + color * 1.22 * follow, 0, 1)
-
-
 # Name, source and crop, as shares of the photo: left, top, right, bottom.
 MIXER = "mu0akf9q-nyc-healthcare-builders-rooftop-mixer"
 TQ = "7z6dr7uw-tq-ventures-dinner"
+CUP = "nrletiv9-builders-cup-2026-a-hackathon-by-ramp"
 PRINTS = [
-    ("rooftop", f"{MIXER}/IMG_8176.webp", (0, 0.18, 1, 0.98)),
-    ("poker", "31s59mlz-pizza-poker-board-games-with-pareto/IMG_7949.webp", (0.12, 0.22, 1, 0.88)),
-    ("flash", f"{TQ}/B41C345C-79E7-4684-82E9-4ACA06AB73FD_1_201_a.webp", (0, 0.18, 1, 1)),
-    ("pasta", "jxxvlz64-firstmark-rho-pasta-making/01.webp", (0.04, 0, 0.92, 1)),
-    ("talk", f"{TQ}/33220059-9881-4EA8-B53C-0ED5FAB7F9AB_1_201_a.webp", (0.1, 0.25, 1, 1)),
+    ("pitch", f"{CUP}/IMG_8200.webp", (0, 0.08, 1, 0.9)),
+    ("stripe", "pm7ju8nh-stripe-dinner/01.webp", (0, 0.06, 1, 0.96)),
+    ("team", f"{CUP}/IMG_8197.webp", (0, 0.17, 0.9, 0.99)),
+    ("sidewalk", "ir6ssuak-soxton-ai-dinner/IMG_6778.webp", (0.12, 0.11, 0.91, 0.93)),
+    ("friends", "dsysfoju-chelsea-commons-dinner-hosted-by-chelsea-commons-x-menlo-ventures-x-rho/IMG_0088.webp", (0.08, 0.1, 0.91, 0.96)),
     ("sundaes", f"{MIXER}/IMG_8178.webp", (0, 0.05, 1, 1)),
 ]
 
 
-def prints(height=840):
-    for name, source, (left, top, right, bottom) in PRINTS:
-        photo = Image.open(EVENTS / source).convert("RGB")
-        w, h = photo.size
-        photo = photo.crop((int(left * w), int(top * h), int(right * w), int(bottom * h)))
-        if photo.height > height:
-            size = (round(photo.width * height / photo.height), height)
-            photo = photo.resize(size, Image.Resampling.LANCZOS)
-        a = rich(np.asarray(photo, float) / 255)
-        Image.fromarray((a * 255).round().astype("uint8")).save(
-            OUT / f"{name}.webp", "WEBP", quality=80, method=6
-        )
-        print(name, photo.size)
+ROLL = [
+    (f"{TQ}/B41C345C-79E7-4684-82E9-4ACA06AB73FD_1_201_a.webp", (0.03, 0.55, 0.51, 0.99)),
+    (f"{MIXER}/IMG_8176.webp", (0.08, 0.135, 0.948, 0.79)),
+    (f"{MIXER}/IMG_8179.webp", (0.14, 0.39, 0.78, 0.94)),
+    (f"{TQ}/13CC9011-23CC-46C0-8319-DAD1F23C4BD9_1_201_a.webp", (0, 0.42, 1, 1)),
+    (f"{TQ}/33220059-9881-4EA8-B53C-0ED5FAB7F9AB_1_201_a.webp", (0, 0.34, 1, 0.97)),
+    ("31s59mlz-pizza-poker-board-games-with-pareto/IMG_7949.webp", (0.09, 0.13, 0.97, 0.8)),
+    (f"{TQ}/EF1E4F10-9AA4-4F28-B882-6EB9E6DE9948_1_201_a.webp", (0, 0.1, 0.85, 0.95)),
+    ("zxcggiex-slow-ventures-soxton/01.webp", (0.16, 0.06, 0.69, 0.76)),
+    ("jxxvlz64-firstmark-rho-pasta-making/01.webp", (0.29, 0.37, 0.9, 1)),
+    (f"{TQ}/76688FE3-BA8D-485E-A258-5924C1B9A161_1_201_a.webp", (0, 0.27, 1, 1)),
+    (f"{CUP}/IMG_8202.webp", (0.06, 0.6, 0.82, 0.995)),
+    ("9fiw8f43-boat-party/01.webp", (0, 0.12, 1, 0.96)),
+]
+
+
+def prints():
+    roll = Path("public/roll")
+    roll.mkdir(exist_ok=True)
+    assert {source for _, source, _ in PRINTS}.isdisjoint(source for source, _ in ROLL)
+    for folder, entries, size, quality in [
+        (OUT, PRINTS, (1600, 840), 85),
+        (roll, [(str(i), *shot) for i, shot in enumerate(ROLL, 1)], (670, 540), 87),
+    ]:
+        for name, source, crop in entries:
+            photo = Image.open(EVENTS / source).convert("RGB")
+            photo = photo.crop([round(f * v) for f, v in zip(crop, photo.size * 2)])
+            photo.thumbnail(size, Image.Resampling.LANCZOS)
+            # A small lift offsets compression without changing the colour balance.
+            rgb = np.asarray(photo, dtype="float32")
+            lifted = rgb + 0.08 * rgb * (1 - rgb / 255)
+            target = folder / f"{name}.webp"
+            Image.fromarray(lifted.round().astype("uint8")).save(target, quality=quality)
+            with Image.open(target) as export:
+                assert not export.getexif() and not export.info.get("xmp")
+                # Check small areas so brighter skies cannot hide darker faces.
+                grid = (photo.width // 16, photo.height // 16)
+                before = photo.convert("L").resize(grid, Image.Resampling.BOX)
+                after = export.convert("L").resize(grid, Image.Resampling.BOX)
+                assert np.all(np.asarray(after) >= np.asarray(before)), target
 
 
 if __name__ == "__main__":

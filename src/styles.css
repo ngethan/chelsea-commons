@@ -2,6 +2,7 @@
 
 @import "./styles/font-faces.css";
 @import "./styles/post-prose.css";
+@import "./components/contact-sheet.css";
 @import "@fontsource-variable/playfair-display";
 @import "tw-animate-css";
 
@@ -634,11 +635,6 @@ html[data-resizing] * {
 		color: var(--muted-foreground);
 		background: none;
 	}
-}
-
-.orbit-cue {
-	opacity: var(--cue, 1);
-	visibility: var(--cue-visibility, visible);
 }
 
 /* React streams a long page into a hidden container that a script reveals.
