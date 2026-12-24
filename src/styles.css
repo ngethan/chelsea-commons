@@ -636,9 +636,87 @@ html[data-resizing] * {
 	}
 }
 
-.orbit-cue {
-	opacity: var(--cue, 1);
-	visibility: var(--cue-visibility, visible);
+/* The home page's skyline. --unit is one pixel on a 1440 by 900 screen. The city
+   is wider than any window, so a wide one sees more of it. */
+.skyline {
+	--tall: max(var(--stable-vh, 100svh), 340px);
+	--below: 60px;
+	--unit: max(min(100vw / 1440, (var(--tall) - 160px) / 716), 100vw / 2600);
+	--middle: 720;
+	--roams: 0;
+	position: relative;
+	height: var(--tall);
+	overflow: clip;
+	touch-action: pan-y pinch-zoom;
+	user-select: none;
+	-webkit-user-select: none;
+}
+.skyline-building {
+	position: absolute;
+	max-width: none;
+	pointer-events: none;
+	will-change: transform;
+}
+/* Low blocks leave a gap in the middle of the city. The headline stands in it. */
+.skyline-headline {
+	position: absolute;
+	inset-inline: 0;
+	bottom: calc(var(--below) + 296 * var(--unit));
+	font-size: calc(112 * var(--unit));
+}
+.skyline-word {
+	display: inline-block;
+}
+.skyline-break {
+	display: none;
+}
+@media (width < 700px) or (max-aspect-ratio: 11 / 10) {
+	.skyline {
+		--tall: max(var(--stable-vh, 100svh), 540px);
+		--below: 48px;
+		--type: min(17vw, var(--tall) * 0.085);
+		--top: clamp(84px, var(--tall) * 0.135, 132px);
+		--unit: calc((var(--tall) - var(--below) - var(--top) - 2.82 * var(--type) - 44px) / 716);
+		--middle: 336;
+		--roams: 1;
+	}
+	.skyline-headline {
+		top: var(--top);
+		bottom: auto;
+		font-size: var(--type);
+	}
+	.skyline-break {
+		display: inline;
+	}
+}
+/* Nothing stands until the script raises it. If that never comes, show the city. */
+.skyline-building[data-spare] {
+	visibility: hidden;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+	.skyline-building {
+		visibility: hidden;
+	}
+	.skyline-word {
+		opacity: 0;
+	}
+	.skyline-street {
+		animation: skyline-draw 0.6s cubic-bezier(0.7, 0, 0.1, 1) backwards;
+	}
+	.skyline:not([data-live]) :is(.skyline-building:not([data-spare]), .skyline-word) {
+		animation: skyline-stand 0s 5s forwards;
+	}
+}
+@keyframes skyline-draw {
+	from {
+		transform: scaleX(0);
+	}
+}
+@keyframes skyline-stand {
+	to {
+		visibility: visible;
+		opacity: 1;
+	}
 }
 
 /* React streams a long page into a hidden container that a script reveals.
@@ -706,6 +784,21 @@ html[data-resizing] * {
 .printed::after {
 	inset: auto 0 -1px;
 	rotate: 180deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.prints img {
+		transition: translate 1.1s cubic-bezier(0.3, 0, 0.04, 1);
+	}
+	.prints img:nth-child(2) {
+		transition-delay: 0.1s;
+	}
+	.prints img:nth-child(3) {
+		transition-delay: 0.2s;
+	}
+	.prints.waiting img {
+		translate: 0 115%;
+	}
 }
 
 /* A strip of four drawings of one thing, stepped through on a steady beat. */

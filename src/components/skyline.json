@@ -1,0 +1,435 @@
+{
+	"bleed": 36,
+	"photos": {
+		"dinner": {
+			"src": "events/7z6dr7uw-tq-ventures-dinner/13",
+			"label": "Dinner by candlelight",
+			"left": 0.655,
+			"w": 252,
+			"h": 716
+		},
+		"rooftop": {
+			"src": "events/mu0akf9q-nyc-healthcare-builders-rooftop-mixer/IMG_8177",
+			"label": "Rooftop mixer",
+			"left": 0.365,
+			"w": 402,
+			"h": 640
+		},
+		"six": {
+			"src": "events/7z6dr7uw-tq-ventures-dinner/4D",
+			"label": "Friends at dinner",
+			"left": 0.0,
+			"w": 328,
+			"h": 300
+		},
+		"stripe": {
+			"src": "events/pm7ju8nh-stripe-dinner/01",
+			"label": "Stripe dinner",
+			"left": 0.17,
+			"w": 190,
+			"h": 160
+		},
+		"m13": {
+			"src": "events/p1tqv9u2-m13-x-chelsea-commons-young-builders-dinner/",
+			"label": "Dinner with M13",
+			"left": 0.5,
+			"w": 160,
+			"h": 330
+		},
+		"menlo": {
+			"src": "events/dsysfoju-chelsea-commons-dinner-hosted-by-chelsea-commons-x-menlo-ventures-x-rho/IMG_0082",
+			"label": "Dinner by the wine shelves",
+			"left": 0.3,
+			"w": 160,
+			"h": 200
+		},
+		"m13-left": {
+			"src": "events/p1tqv9u2-m13-x-chelsea-commons-young-builders-dinner/",
+			"label": "Dinner with M13",
+			"left": 0.17,
+			"w": 72,
+			"h": 300
+		},
+		"dinner-left": {
+			"src": "events/7z6dr7uw-tq-ventures-dinner/13",
+			"label": "Dinner by candlelight",
+			"left": 0.2,
+			"w": 90,
+			"h": 420
+		},
+		"menlo-right": {
+			"src": "events/dsysfoju-chelsea-commons-dinner-hosted-by-chelsea-commons-x-menlo-ventures-x-rho/IMG_0082",
+			"label": "Dinner by the wine shelves",
+			"left": 0.585,
+			"w": 82,
+			"h": 240
+		},
+		"laughing": {
+			"src": "events/mu0akf9q-nyc-healthcare-builders-rooftop-mixer/IMG_8176",
+			"label": "Laughing at the rooftop mixer",
+			"left": 0.35,
+			"w": 164,
+			"h": 236
+		},
+		"social": {
+			"src": "letter/rooftop-social",
+			"label": "Rooftop social",
+			"left": 0.045,
+			"w": 164,
+			"h": 190
+		},
+		"liberty": {
+			"src": "letter/yacht-party",
+			"label": "By the Statue of Liberty",
+			"left": 0.29,
+			"w": 178,
+			"h": 262
+		},
+		"cup": {
+			"src": "events/nrletiv9-builders-cup-2026-a-hackathon-by-ramp/IMG_8196",
+			"label": "Builders Cup team",
+			"left": 0.12,
+			"w": 178,
+			"h": 230
+		},
+		"boat": {
+			"src": "events/9fiw8f43-boat-party/01",
+			"label": "Boat party",
+			"left": 0.03,
+			"w": 180,
+			"h": 150
+		},
+		"build": {
+			"src": "letter/ramp-hackathon",
+			"label": "Builders Cup",
+			"left": 0.14,
+			"w": 180,
+			"h": 131
+		},
+		"harvey": {
+			"src": "letter/harvey-office",
+			"label": "Pizza and board games at Harvey",
+			"left": 0.37,
+			"w": 110,
+			"h": 116
+		},
+		"stripe-left": {
+			"src": "events/pm7ju8nh-stripe-dinner/01",
+			"label": "Stripe dinner",
+			"left": 0.22,
+			"w": 110,
+			"h": 200
+		},
+		"flash": {
+			"src": "events/7z6dr7uw-tq-ventures-dinner/B4",
+			"label": "Talking across the table",
+			"left": 0.62,
+			"w": 80,
+			"h": 212
+		},
+		"boat-right": {
+			"src": "events/9fiw8f43-boat-party/01",
+			"label": "Boat party",
+			"left": 0.71,
+			"w": 80,
+			"h": 150
+		},
+		"lerer": {
+			"src": "events/tdxwxj1w-lerer-hippeau-dinner/",
+			"label": "Dinner with Lerer Hippeau",
+			"left": 0.14,
+			"w": 134,
+			"h": 260
+		},
+		"levy": {
+			"src": "events/8i0goieb-chelsea-commons-x-cory-levy-private-dinner/",
+			"label": "Dinner with Cory Levy",
+			"left": 0.35,
+			"w": 120,
+			"h": 300
+		},
+		"yacht": {
+			"src": "letter/yacht-party",
+			"label": "By the Statue of Liberty",
+			"left": 0.575,
+			"w": 140,
+			"h": 200
+		},
+		"lamps": {
+			"src": "events/7z6dr7uw-tq-ventures-dinner/76",
+			"label": "Friends at dinner",
+			"left": 0.6,
+			"w": 130,
+			"h": 300
+		},
+		"build-wide": {
+			"src": "letter/ramp-hackathon",
+			"label": "Builders Cup",
+			"left": 0.14,
+			"w": 210,
+			"h": 150
+		},
+		"lerer-wide": {
+			"src": "events/tdxwxj1w-lerer-hippeau-dinner/",
+			"label": "Dinner with Lerer Hippeau",
+			"left": 0.08,
+			"w": 188,
+			"h": 188
+		}
+	},
+	"lots": [
+		{
+			"x": -590,
+			"buildings": [
+				{
+					"photo": "six",
+					"at": 0,
+					"tiers": [[0, 328, 300]]
+				}
+			],
+			"w": 328
+		},
+		{
+			"x": -258,
+			"buildings": [
+				{
+					"photo": "stripe",
+					"at": 0,
+					"tiers": [[0, 190, 160]]
+				}
+			],
+			"w": 190
+		},
+		{
+			"x": -64,
+			"buildings": [
+				{
+					"photo": "m13",
+					"at": 0,
+					"tiers": [[0, 160, 286], [52, 160, 330]]
+				},
+				{
+					"photo": "menlo",
+					"at": 0,
+					"tiers": [[0, 160, 200]]
+				}
+			],
+			"w": 160
+		},
+		{
+			"x": 100,
+			"buildings": [
+				{
+					"photo": "dinner",
+					"at": 0,
+					"tiers": [[0, 72, 470]]
+				},
+				{
+					"photo": "m13-left",
+					"at": 0,
+					"tiers": [[0, 72, 300]]
+				}
+			],
+			"w": 72
+		},
+		{
+			"x": 176,
+			"buildings": [
+				{
+					"photo": "dinner",
+					"at": 76,
+					"tiers": [
+						[0, 90, 486],
+						[7, 83, 578],
+						[16, 74, 638],
+						[27, 63, 680],
+						[41, 49, 716]
+					]
+				},
+				{
+					"photo": "dinner-left",
+					"at": 0,
+					"tiers": [[0, 90, 360], [12, 78, 396], [28, 62, 420]]
+				}
+			],
+			"w": 90
+		},
+		{
+			"x": 270,
+			"buildings": [
+				{
+					"photo": "dinner",
+					"at": 170,
+					"tiers": [[0, 82, 536]]
+				},
+				{
+					"photo": "menlo-right",
+					"at": 0,
+					"tiers": [[0, 82, 240]]
+				}
+			],
+			"w": 82
+		},
+		{
+			"x": 356,
+			"buildings": [
+				{
+					"photo": "laughing",
+					"at": 0,
+					"tiers": [[0, 164, 236]]
+				},
+				{
+					"photo": "social",
+					"at": 0,
+					"tiers": [[0, 164, 190]]
+				}
+			],
+			"w": 164
+		},
+		{
+			"x": 524,
+			"buildings": [
+				{
+					"photo": "liberty",
+					"at": 0,
+					"tiers": [[0, 178, 196], [54, 130, 228], [74, 112, 262]]
+				},
+				{
+					"photo": "cup",
+					"at": 0,
+					"tiers": [[0, 178, 190], [0, 120, 230]]
+				}
+			],
+			"w": 178
+		},
+		{
+			"x": 706,
+			"buildings": [
+				{
+					"photo": "boat",
+					"at": 0,
+					"tiers": [[0, 180, 150]]
+				},
+				{
+					"photo": "build",
+					"at": 0,
+					"tiers": [[0, 180, 131]]
+				}
+			],
+			"w": 180
+		},
+		{
+			"x": 890,
+			"buildings": [
+				{
+					"photo": "harvey",
+					"at": 0,
+					"tiers": [[0, 110, 116]]
+				},
+				{
+					"photo": "stripe-left",
+					"at": 0,
+					"tiers": [[0, 110, 200]]
+				}
+			],
+			"w": 110
+		},
+		{
+			"x": 1004,
+			"buildings": [
+				{
+					"photo": "flash",
+					"at": 0,
+					"tiers": [[0, 80, 212]]
+				},
+				{
+					"photo": "boat-right",
+					"at": 0,
+					"tiers": [[0, 80, 150]]
+				}
+			],
+			"w": 80
+		},
+		{
+			"x": 1088,
+			"buildings": [
+				{
+					"photo": "rooftop",
+					"at": 0,
+					"tiers": [[0, 134, 500]]
+				},
+				{
+					"photo": "lerer",
+					"at": 0,
+					"tiers": [[0, 134, 260]]
+				}
+			],
+			"w": 134
+		},
+		{
+			"x": 1226,
+			"buildings": [
+				{
+					"photo": "rooftop",
+					"at": 138,
+					"tiers": [[0, 120, 574], [46, 120, 640]]
+				},
+				{
+					"photo": "levy",
+					"at": 0,
+					"tiers": [[0, 120, 262], [20, 100, 300]]
+				}
+			],
+			"w": 120
+		},
+		{
+			"x": 1350,
+			"buildings": [
+				{
+					"photo": "rooftop",
+					"at": 262,
+					"tiers": [[0, 140, 400]]
+				},
+				{
+					"photo": "yacht",
+					"at": 0,
+					"tiers": [[0, 140, 200]]
+				}
+			],
+			"w": 140
+		},
+		{
+			"x": 1494,
+			"buildings": [
+				{
+					"photo": "lamps",
+					"at": 0,
+					"tiers": [[0, 130, 300]]
+				}
+			],
+			"w": 130
+		},
+		{
+			"x": 1628,
+			"buildings": [
+				{
+					"photo": "build-wide",
+					"at": 0,
+					"tiers": [[0, 210, 150]]
+				}
+			],
+			"w": 210
+		},
+		{
+			"x": 1842,
+			"buildings": [
+				{
+					"photo": "lerer-wide",
+					"at": 0,
+					"tiers": [[0, 188, 188]]
+				}
+			],
+			"w": 188
+		}
+	]
+}

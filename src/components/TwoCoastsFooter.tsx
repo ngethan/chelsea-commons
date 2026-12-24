@@ -117,12 +117,12 @@ function Scene({
 			if (started && moving) seconds += dt;
 			root.style.setProperty("--fog", moving ? "running" : "paused");
 
-			// The bridge lifts out of the fog while the near rooftops settle.
+			// The painted city comes up as the photographed one did, the bridge from furthest down.
 			const lag = 1 - rise;
 			if (bridge.current)
-				bridge.current.style.transform = `translate3d(0,${lag * box.height * 0.2}px,0)`;
+				bridge.current.style.transform = `translate3d(0,${lag * box.height * 0.3}px,0)`;
 			if (front.current)
-				front.current.style.transform = `translate3d(0,${lag * box.height * 0.07}px,0)`;
+				front.current.style.transform = `translate3d(0,${lag * box.height * 0.16}px,0)`;
 
 			// Scrolling pushes the sky's paint along its strokes; it glides to rest, then barely drifts.
 			const travel = (innerHeight - box.top) / box.height;
