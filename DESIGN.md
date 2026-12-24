@@ -112,10 +112,12 @@ fragments. Playfair Display is only for the admin shell and sign-in, and must
 not come back to public pages.
 
 - **Page title** (`src/components/PageTitle.tsx`): 500, very large, line height
-  .94, tracking -.045em. One per page.
+  .94, tracking -.045em. One per page. The Events page shows none: its title is
+  there for screen readers only.
 - **Statement:** regular, `clamp(1.75rem, 3.6vw, 4.25rem)`, tracking -.03em, at
   most 27em wide. Says what the page is about in a sentence or two.
-- **Section heading:** regular, `text-4xl md:text-6xl`, tracking -.045em.
+- **Section heading:** regular, `text-4xl md:text-6xl`, tracking -.045em. On the
+  Events page, where they lead, `text-5xl md:text-7xl`.
 - **Body:** regular, 16 to 18px. Keep long text to about 65 to 75 characters.
 
 Tighten tracking as type gets larger. Use sentence case. The small label above

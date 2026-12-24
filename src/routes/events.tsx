@@ -4,7 +4,6 @@ import { Dialog } from "radix-ui";
 import { type RefObject, useRef, useState } from "react";
 import { LogoMarquee, PARTNERS } from "../components/LogoMarquee";
 import { Navbar } from "../components/Navbar";
-import { PageTitle } from "../components/PageTitle";
 import { RsvpButton } from "../components/RsvpButton";
 import { TwoCoastsFooter } from "../components/TwoCoastsFooter";
 import { Sheet, SheetClose, SheetOverlay } from "../components/ui/sheet";
@@ -27,8 +26,8 @@ export const Route = createFileRoute("/events")({
 	component: Events,
 });
 
-// Sachin's blurb. Write it between the quotes and it appears under the
-// "Events" title. While it is empty, nothing shows.
+// Sachin's blurb. Write it between the quotes and it appears at the top of the
+// page. While it is empty, nothing shows.
 const EVENTS_BLURB: string = "";
 
 function formatLongDate(dateStr: string): string {
@@ -98,8 +97,8 @@ function Section({
 	if (events.length === 0) return null;
 
 	return (
-		<section className="border-t border-border px-4 md:px-10 pt-10 md:pt-16 pb-20 md:pb-32">
-			<h2 className="mb-8 md:mb-12 text-4xl md:text-6xl tracking-[-.045em]">
+		<section className="border-border px-4 md:px-10 pt-14 md:pt-28 pb-20 md:pb-32 [section+&]:border-t [section+&]:pt-10 md:[section+&]:pt-16">
+			<h2 className="mb-8 md:mb-12 text-5xl md:text-7xl tracking-[-.045em]">
 				{title}
 			</h2>
 			<div className="grid grid-cols-2 items-start lg:grid-cols-3 gap-x-3 md:gap-x-5 gap-y-10 md:gap-y-16">
@@ -274,14 +273,12 @@ function Events() {
 		<div className="relative">
 			<Navbar />
 			<main>
-				<div className="px-4 md:px-10 pt-14 md:pt-28 pb-12 md:pb-20">
-					<PageTitle>Events</PageTitle>
-					{EVENTS_BLURB && (
-						<p className="mt-8 md:mt-12 max-w-[30em] text-xl md:text-3xl leading-[1.2] tracking-[-.02em] text-pretty">
-							{EVENTS_BLURB}
-						</p>
-					)}
-				</div>
+				<h1 className="sr-only">Events</h1>
+				{EVENTS_BLURB && (
+					<p className="px-4 md:px-10 pt-14 md:pt-28 max-w-[30em] text-xl md:text-3xl leading-[1.2] tracking-[-.02em] text-pretty">
+						{EVENTS_BLURB}
+					</p>
+				)}
 				<Section title="Upcoming events" events={upcoming} onSelect={select} />
 				<Section title="Past events" events={past} onSelect={select} />
 			</main>
