@@ -78,9 +78,10 @@ size, space and grey, not with bold. Bold an author applies inside a post stays.
 
 **The subject is all of us together.** Never use one large photo as the focus of
 a page or a section. Show several photos at moderate sizes: the ring on home,
-where five are larger but none leads, the drifting strip on Who we are, the grid under "Past events". If only
-one photo is available, leave it out. Event galleries inside the event drawer
-are the exception, because somebody has asked to see that event.
+where five are larger but none leads, the drifting strip on Who we are, the grid
+under "Past events". If only one photo is available, leave it out. Event
+galleries inside the event drawer are the exception, because somebody has asked
+to see that event.
 
 ## 3. Colour
 
