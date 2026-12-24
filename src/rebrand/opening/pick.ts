@@ -1,7 +1,7 @@
 import { CYCLE } from "./cycle";
 
 /** After this long the page shows itself instead, see rebrand.css. */
-export const PATIENCE = 1800;
+export const PATIENCE = 2600;
 
 /**
  * Decides before first paint whether the opening plays: once per visit, on the
