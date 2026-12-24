@@ -152,9 +152,11 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
 - **Other buttons:** black pills with white text. Text links are underlined.
 - **PhotoOrbit** (home): photos circle the headline and open into a filmstrip on
   scroll. They are not clickable. It has a pause button.
-  Its opening is a flipbook that turns into film: prints snap into a ring around
-  the headline on a steady beat of ten a second, then the ring lets go into the
-  smooth orbit. It plays in full once a day and shorter after that.
+  The photos glide in on one curve and settle into a slow drift. The ring has
+  weight: moving the pointer pushes air at it. A slow move tilts it, a flick
+  spins and opens it, and after a sudden stop the photos swing past and settle,
+  the front ones most. A swipe or scroll does the same on a phone. Photos only
+  ever move outward or along the ring, so none can cover the headline.
 - **PhotoStrip** (`src/components/PhotoStrip.tsx`): small, slightly tilted prints
   in a slow row. Used on Who we are and the 404 page.
 - **Logo row** (`src/components/LogoMarquee.tsx`, which holds the partner list):
@@ -188,12 +190,9 @@ Movement tied to the page follows the scroll closely, has a top speed, and settl
 in under a second. It never takes over scrolling. The rows of prints use `glide`
 in `src/lib/glide.ts`.
 
-Only the home page's opening and the printed ink step, both at ten a second, so
-the page has one beat. Scrolling, text and the answer to a touch stay smooth.
+Only the printed ink steps, at ten a second. Everything in the hero, scrolling,
+text and the answer to a touch stay smooth: stepped photos read as lag there.
 
-- **Opening:** hold every step for the same time, change size by a lot rather than
-  a little, and keep something beside it moving smoothly, or it reads as lag. Add
-  prints, never swap them: no spot may flash more than three times a second.
 - **Ink:** four drawings in a loop. The ones on the band stop after 4.4 seconds.
 
 ## 8. Don't
