@@ -160,11 +160,13 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
   strong photos are large, with a small, a medium and a small one between each
   pair. Each takes as much of the ring as it is wide, so the gaps stay even.
   Sizes and crops are in the list at the top of the file.
-  The photos glide in on one curve and settle into a slow drift. The ring has
-  weight: moving the pointer pushes air at it. A slow move tilts it, a flick
-  spins and opens it, and after a sudden stop the photos swing past and settle,
-  the front ones most. A swipe or scroll does the same on a phone. Photos only
-  ever move outward or along the ring, so none can cover the headline.
+  The photos glide in on one curve and settle into a slow drift. The ring
+  moves as one solid object: no photo ever moves or sways on its own, and nothing
+  springs back past where it rests. It ignores small and slow cursor movements,
+  so crossing it on the way to RSVP doesn't disturb it. A fast sweep turns, leans
+  and opens it a little, then fades out. A swipe or scroll is just as calm.
+  Four versions of this are being compared with `?feel=1` to `?feel=4`
+  (`src/components/feels.ts`); this describes the first.
 - **PhotoStrip** (`src/components/PhotoStrip.tsx`): small, slightly tilted prints
   in a slow row. Used on Who we are and the 404 page.
 - **Logo row** (`src/components/LogoMarquee.tsx`, which holds the partner list):
