@@ -1,35 +1,11 @@
 import { Pause, Play } from "lucide-react";
 import { cubicBezier } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { fill, photos } from "./heroPhotos";
 import { show } from "./opening/show";
 
-// WebP id, description, width in the ring, and the part of the photo shown
-// there (left, top, right and bottom, as shares). Five strong photos are large,
-// with a small, a medium and a small one between each pair.
-const photos = [
-	[10, "Boat party", 1.25, [0, 0.08, 1, 0.92]],
-	[7, "Talking across the table", 0.48, [0.3, 0.35, 1, 0.85]],
-	[27, "Pizza and board games at Harvey", 0.75, [0, 0.27, 1, 0.92]],
-	[11, "Dinner by the wine shelves", 0.4, [0, 0.3, 0.5, 1]],
-	[15, "Friends on the rooftop", 1.2, [0.05, 0.2, 1, 0.78]],
-	[14, "Making pasta", 0.42, [0.6, 0.08, 1, 0.72]],
-	[9, "Dinner with Cory Levy", 0.9, [0.04, 0.2, 0.96, 0.66]],
-	[34, "By the Statue of Liberty", 0.36, [0.3, 0, 0.78, 0.92]],
-	[32, "Builders Cup", 1.05, [0.13, 0, 0.93, 0.92]],
-	[2, "Dinner by candlelight", 0.38, [0, 0.55, 0.5, 1]],
-	[28, "Stripe dinner", 0.8, [0, 0.1, 1, 0.95]],
-	[16, "Rooftop mixer", 0.62, [0, 0.38, 1, 0.72]],
-	[1, "Poker night", 0.98, [0.1, 0.07, 1, 0.61]],
-	[13, "Sidewalk dinner", 0.42, [0.22, 0.28, 0.95, 0.95]],
-	[5, "Friends at dinner", 0.8, [0, 0.46, 1, 0.86]],
-	[26, "Dinner with M13", 0.5, [0.05, 0.4, 1, 0.95]],
-	[33, "Rooftop social", 1.25, [0.04, 0.12, 0.96, 0.85]],
-	[29, "Dinner with Lerer Hippeau", 0.55, [0, 0.28, 1, 0.75]],
-	[19, "Builders Cup team", 0.6, [0.1, 0.3, 0.9, 0.9]],
-] as const;
 const count = photos.length;
 const step = (2 * Math.PI) / count;
-const widths = photos.map(([, , wide]) => wide);
 
 // Each print takes as much of the ring as it is wide, so the gaps are even.
 const GAP = 0.19;
@@ -147,10 +123,10 @@ export function PhotoOrbit() {
 			const { shot } = show;
 			const t = shot ? show.clock(now) : 0;
 			if (shot && !staged) {
-				// The page's opening brings the photos in, so they are already here.
+				// The opening brings the photos in, so there is no arrival after it.
 				ready = true;
 				arrived = ARRIVAL;
-				for (const swing of swings) swing.shown = swing.loaded ? 1 : 0;
+				for (const swing of swings) swing.shown = 0;
 			} else if (staged && !shot && show.skipped)
 				for (const swing of swings) swing.shown = 0;
 			staged = !!shot;
@@ -198,13 +174,13 @@ export function PhotoOrbit() {
 			const rise = height * 0.287;
 			// Leaning up draws the ring in toward the headline, so lean less.
 			const lift = Math.max(y, y * 0.4);
-			const angles = places.map((place) => place + phase);
-			const ring = { width, height, phone, radius, rise, size, angles, widths };
 			for (const [i, card] of cards.entries()) {
-				const held = shot?.(i, t, ring);
+				const held = shot?.(i, t);
 				const free = held?.free ?? 1;
 				const spread = held?.spread ?? 1;
 				const swing = swings[i];
+				// Still behind the opening's photo, so it needn't fade in.
+				if (free === 0 && swing.loaded) swing.shown = 1;
 				const slide = swing.along.at * (1 - flat);
 				const place = places[i] * (1 - flat) + i * step * flat;
 				const target =
@@ -237,46 +213,43 @@ export function PhotoOrbit() {
 				const stripX = (Math.atan2(side, depth) / step) * stripStep;
 				const mix = flat * Math.max(0, 1 - 2 * far);
 				const box = held?.box;
-				const px =
-					(dx * (1 - mix) + stripX * mix) * free + (box?.x ?? 0) * (1 - free);
-				const py =
-					(dy * (1 - mix) + height * 0.31 * mix) * free +
-					(box?.y ?? 0) * (1 - free);
+				const px = (dx * (1 - mix) + stripX * mix) * free;
+				const py = (dy * (1 - mix) + height * 0.31 * mix) * free;
 				const hidden =
 					Math.abs(px) > width / 2 + stripStep || flat * far >= 1 / 6;
 				if (card.hidden !== hidden) card.hidden = hidden;
 				if (hidden) continue;
 				const { w, h, inset, strip, ringScale } = prints[i];
 				let growth = (1 - flat) * (1 - 0.39 * side ** 2) * ringScale + flat;
-				growth *= held?.grow ?? 1;
 				// Recrop only as the prints grow, so the visible edges glide together.
 				const crop = flat / growth;
 				let edges = inset.map((v, n) => v + (strip[n] - v) * crop);
+				let corner = 5 / ringScale + (5 - 5 / ringScale) * flat;
 				if (box && free < 1) {
-					// Fill the box around the same middle, then glide every edge home.
-					const fill = Math.max(box.w / w, box.h / h);
-					const [bw, bh] = [box.w / fill, box.h / fill];
-					const slot = (from: number, to: number, long: number, all: number) =>
-						Math.max(0, Math.min(all - long, (from + all - to - long) / 2));
-					const left = slot(inset[0], inset[2], bw, w);
-					const top = slot(inset[1], inset[3], bh, h);
-					const shut = (bh * (1 - (held?.open ?? 1))) / 2;
-					const boxed = [left, top + shut, w - left - bw, h - top - bh + shut];
+					// Fill the box with the same crop, then glide every edge home.
+					const { scale, left, top } = fill(photos[i][3], { w, h }, box);
+					const boxed = [
+						left,
+						top,
+						w - left - box.w / scale,
+						h - top - box.h / scale,
+					];
 					// It shrinks a little ahead of its move, so they don't tangle.
 					const sized = free ** 0.6;
-					const grown = fill * (1 - sized) + growth * sized;
+					const grown = scale * (1 - sized) + growth * sized;
 					edges = edges.map(
 						(v, n) =>
-							(boxed[n] * fill * (1 - sized) + v * growth * sized) / grown,
+							(boxed[n] * scale * (1 - sized) + v * growth * sized) / grown,
 					);
+					corner = (5 * (1 - sized) + corner * growth * sized) / grown;
 					growth = grown;
 				}
 				const [left, top, right, bottom] = edges;
-				const corner = 5 / ringScale + (5 - 5 / ringScale) * flat;
 				images[i].style.clipPath =
-					`inset(${top}px ${right}px ${bottom}px ${left}px round ${corner * free}px)`;
+					`inset(${top}px ${right}px ${bottom}px ${left}px round ${corner}px)`;
 				const middle = `${(left + w - right) / 2}px`;
 				const center = `${(top + h - bottom) / 2}px`;
+				card.style.zIndex = held?.first ? "1" : "";
 				card.style.transformOrigin = `${middle} ${center}`;
 				card.style.transform = `translate(-${middle},-${center}) translate3d(${px * distance}px,${py * distance}px,${z * 1000}px) rotateY(${(side * 16 + x * 12 + tilt.x.at * 11) * (1 - flat) * free}deg) rotateX(${(y * -10 - depth * 8 - tilt.y.at * 9) * (1 - flat) * free}deg) rotateZ(${(jitter * 3.5 + side * 2 + slide * 14) * (1 - flat) * free}deg) scale(${growth})`;
 				card.style.opacity = String(

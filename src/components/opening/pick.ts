@@ -1,27 +1,33 @@
-/** Which opening plays when the address doesn't ask for one. */
-const DEFAULT = 4;
+import { CYCLE } from "./cycle";
+
 /** After this long the page shows itself instead, see styles.css. */
 export const PATIENCE = 1800;
 
 /**
- * Chooses the opening before first paint, once per visit, on public pages.
+ * Decides before first paint whether the opening plays: once per visit, on
+ * public pages. Adding ?intro to the address always plays it, for checking.
  * Inlined as text by the root route, so it can't use anything outside it.
  */
-export function pickOpening(fallback: number) {
+export function pickOpening(photos: readonly number[]) {
 	const root = document.documentElement;
 	const page = /^\/(about|events)?\/?$/.test(location.pathname);
 	if (!page || location.hash || scrollY > 0) return;
 	if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-	const asked = new URLSearchParams(location.search).get("intro") ?? "";
-	const known = /^[1-4]$/.test(asked);
-	try {
-		if (!known && sessionStorage.getItem("cc-intro")) return;
-	} catch {
-		// Without storage "once" can't be kept, so it would play on every page.
-		if (!known) return;
-	}
-	root.dataset.intro = known ? asked : String(fallback);
+	if (!new URLSearchParams(location.search).has("intro"))
+		try {
+			if (sessionStorage.getItem("cc-intro")) return;
+		} catch {
+			// Without storage "once" can't be kept, so it would play on every page.
+			return;
+		}
+	root.dataset.intro = "";
 	root.dataset.introAt = String(performance.now());
+	// Start on these now, so they are here by the time the page can move them.
+	for (const id of photos)
+		Object.assign(new Image(), {
+			fetchPriority: "high",
+			src: `/orbit/${id}.webp`,
+		});
 }
 
-export const pickOpeningScript = `(${pickOpening})(${DEFAULT});`;
+export const pickOpeningScript = `(${pickOpening})(${JSON.stringify(CYCLE)});`;

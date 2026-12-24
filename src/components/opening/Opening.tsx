@@ -1,61 +1,59 @@
 import { useEffect, useRef, useState } from "react";
-import { Headline } from "../Headline";
 import { PhotoOrbit } from "../PhotoOrbit";
-import { OPENINGS, type Stage } from "./openings";
+import { SPOT, loadCycle, startCycle } from "./cycle";
 import { PATIENCE } from "./pick";
+import { openRing } from "./ring";
 import { show } from "./show";
 
 const SKIPS = ["scroll", "wheel", "pointerdown", "keydown"] as const;
-/** The longest an opening waits for its photos before the page goes without. */
+/** The longest it waits for photos, from first paint. Then it uses what it has. */
 const PHOTOS = 1100;
+const FEWEST = 5;
 
 /** The first thing a visitor sees, on whichever public page they land. */
 export function Opening() {
-	const [chosen, setChosen] = useState(0);
+	const [playing, setPlaying] = useState(false);
 	const [home, setHome] = useState(false);
 	const stage = useRef<HTMLDivElement>(null);
 	useEffect(() => {
 		setHome(location.pathname === "/");
-		setChosen(Number(document.documentElement.dataset.intro ?? 0));
+		setPlaying(document.documentElement.dataset.intro !== undefined);
 	}, []);
 	useEffect(() => {
-		if (!chosen || !stage.current) return;
-		return play(chosen, stage.current, () => setChosen(0));
-	}, [chosen]);
-	if (!chosen) return null;
+		if (!playing || !stage.current) return;
+		return play(stage.current, () => setPlaying(false));
+	}, [playing]);
+	if (!playing) return null;
 	return (
 		<div
 			ref={stage}
 			aria-hidden="true"
 			inert
-			className="fixed top-0 inset-x-0 h-[var(--stable-vh,100svh)] z-(--z-splash) pointer-events-none"
+			className="fixed top-0 inset-x-0 h-[var(--stable-vh,100svh)] min-h-[540px] z-(--z-splash) pointer-events-none"
 		>
-			{chosen === 2 && (
-				<div
-					data-ink
-					className="invisible absolute inset-0 grid place-items-center min-h-[540px] bg-[#0652de] bg-[url(/print/paper.webp)] bg-size-[320px] text-white"
-				>
-					<Headline as="div" />
-				</div>
-			)}
 			{/* Home has its own ring, and the opening moves that one. */}
-			{chosen > 2 && !home && <PhotoOrbit />}
+			{!home && <PhotoOrbit />}
+			<canvas
+				style={{ width: SPOT.w, height: SPOT.h }}
+				className="invisible absolute top-1/2 left-1/2 -translate-1/2 rounded-[5px]"
+			/>
 		</div>
 	);
 }
 
-function play(chosen: number, stage: HTMLElement, done: () => void) {
+function play(stage: HTMLElement, done: () => void) {
 	const root = document.documentElement;
 	const main = document.querySelector("main");
+	const canvas = stage.querySelector("canvas");
 	const began = Number(root.dataset.introAt);
 	const touched = new Map<HTMLElement, Set<string>>();
-	const set: Stage["set"] = (el, styles) => {
+	function set(el: Element | null | undefined, styles: Record<string, string>) {
 		if (!(el instanceof HTMLElement)) return;
 		const names = touched.get(el) ?? new Set();
 		touched.set(el, names);
 		for (const name of Object.keys(styles)) names.add(name);
 		Object.assign(el.style, styles);
-	};
+	}
 	let frame = 0;
 	let over = false;
 	/** Hands the page back exactly as it was. */
@@ -66,7 +64,6 @@ function play(chosen: number, stage: HTMLElement, done: () => void) {
 		for (const name of SKIPS) window.removeEventListener(name, skip);
 		for (const [el, names] of touched)
 			for (const name of names) Object.assign(el.style, { [name]: "" });
-		document.querySelector("header .rsvp")?.removeAttribute("data-pressed");
 		show.shot = null;
 		delete root.dataset.intro;
 		delete root.dataset.playing;
@@ -74,49 +71,40 @@ function play(chosen: number, stage: HTMLElement, done: () => void) {
 	}
 	/** React can mount twice, so only a started opening is used up by leaving. */
 	function leave() {
-		if (show.shot || "playing" in root.dataset) end();
+		if (show.shot) end();
 		over = true;
 	}
 	function skip() {
 		show.skipped = true;
 		end();
 	}
-	const photos = Array.from(
-		document.querySelectorAll<HTMLImageElement>("[data-ring] img"),
-	);
-	let ready = 0;
-	const loading = photos.map((photo) =>
-		photo.decode().then(
-			() => {
-				ready++;
-			},
-			() => {},
-		),
-	);
+	const loading = loadCycle();
 	const enough = new Promise((resolve) =>
 		setTimeout(resolve, began + PHOTOS - performance.now()),
 	);
 	Promise.all([
 		document.fonts.ready,
-		// The first two are type and ink, and can start without them.
-		chosen > 2 && Promise.race([Promise.all(loading), enough]),
+		Promise.race([loading.done, enough]),
 	]).then(() => {
 		if (over) return;
 		const late = performance.now() - began > PATIENCE;
-		const bare = chosen > 2 && ready < photos.length * 0.8;
-		if (!main || late || bare || scrollY > 1) return skip();
+		const ready = loading.ready();
+		if (!main || !canvas || late || ready.length < FEWEST || scrollY > 1)
+			return skip();
+		const cycle = startCycle(canvas, ready);
 		const hero = main.querySelector<HTMLElement>("[data-hero]");
-		const opening = OPENINGS[chosen - 1]({
+		const opening = openRing({
 			hero,
 			header: document.querySelector("header"),
 			main,
-			ink: stage.querySelector("[data-ink]"),
 			width: root.clientWidth,
 			height: hero?.clientHeight ?? stage.clientHeight,
+			from: { id: cycle.last, box: SPOT },
 			set,
 		});
 		Object.assign(show, {
-			shot: opening.shot ?? null,
+			// Until its turn, the ring waits under the cycle as the last photo.
+			shot: (i: number, t: number) => opening.shot(i, t - cycle.length),
 			skipped: false,
 			time: 0,
 			last: 0,
@@ -126,13 +114,17 @@ function play(chosen: number, stage: HTMLElement, done: () => void) {
 		} catch {}
 		for (const name of SKIPS)
 			window.addEventListener(name, skip, { passive: true });
-		opening.frame(0);
+		function draw(t: number) {
+			cycle.draw(t);
+			opening.frame(t - cycle.length);
+		}
+		draw(0);
 		root.dataset.playing = "";
-		frame = requestAnimationFrame(function draw(now) {
+		frame = requestAnimationFrame(function next(now) {
 			const t = show.clock(now);
-			if (t >= opening.length) return end();
-			opening.frame(t);
-			frame = requestAnimationFrame(draw);
+			if (t >= cycle.length + opening.length) return end();
+			draw(t);
+			frame = requestAnimationFrame(next);
 		});
 	});
 	return leave;

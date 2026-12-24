@@ -180,7 +180,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 						__html: `
 							(function() {
 								// The home page never waits: its photos arrive around the headline.
-								if (location.pathname === '/' || document.documentElement.dataset.intro) return;
+								if (location.pathname === '/' || 'intro' in document.documentElement.dataset) return;
 								var loadingScreen = document.createElement('div');
 								loadingScreen.id = 'loading-screen';
 								loadingScreen.style.cssText = 'position:fixed;inset:0;background-color:${ground};z-index:var(--z-splash,80);transition:opacity 0.3s ease-out;pointer-events:none;';

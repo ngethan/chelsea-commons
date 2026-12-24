@@ -165,14 +165,18 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
   spins and opens it, and after a sudden stop the photos swing past and settle,
   the front ones most. A swipe or scroll does the same on a phone. Photos only
   ever move outward or along the ring, so none can cover the headline.
-- **Opening** (`src/components/opening/`): about two seconds, once per visit, on
-  whichever of Home, Who we are or Events somebody lands on. It covers the whole
-  page and ends as the page itself, with no fade. Four are being compared:
-  the headline pulls back, one pull of blue ink, one photo becomes everyone, and
-  a wall of people that parts like doors. Any scroll, tap or key skips it. It
-  never waits more than 1.1 seconds for photos, and reduced motion or no
-  JavaScript goes straight to the page. Keep it sharp: speed, scale and exact
-  stops, never bounce, doodles or a loading bar.
+- **Opening** (`src/components/opening/`): about 2.6 seconds, once per visit, on
+  whichever of Home, Who we are or Events somebody lands on. Eleven photos switch
+  in one small, fixed spot, faster and faster, then the last one opens into the
+  whole ring and the page is seen through it. Cuts are hard, never fades, and
+  every photo is drawn before the first cut. Any scroll, tap or key skips it. It
+  never waits more than 1.1 seconds for photos: it uses the ones it has, or
+  goes straight to the page with fewer than five. So do reduced motion and no
+  JavaScript. Add `?intro` to the address to replay it.
+  The spot is 160 by 128 pixels on every screen, which keeps quick cuts under the
+  flashing-area limit for photosensitive people. Don't make it larger.
+  `cycle.ts` holds the photos and pace, and `ring.ts` the part that opens, so
+  another hero can take over from the last photo.
 - **PhotoStrip** (`src/components/PhotoStrip.tsx`): small, slightly tilted prints
   in a slow row. Used on Who we are and the 404 page.
 - **Logo row** (`src/components/LogoMarquee.tsx`, which holds the partner list):

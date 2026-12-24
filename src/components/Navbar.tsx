@@ -3,7 +3,6 @@ import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { Dialog } from "radix-ui";
 import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { RsvpButton } from "./RsvpButton";
-import { Compare } from "./opening/Compare";
 import { Opening } from "./opening/Opening";
 
 declare module "@tanstack/react-router" {
@@ -161,7 +160,6 @@ export function Navbar({ className }: { className?: string }) {
 			</header>
 			{/* Here rather than in the root, so it starts once the page is live. */}
 			<Opening />
-			<Compare />
 		</>
 	);
 }
