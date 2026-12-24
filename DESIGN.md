@@ -137,6 +137,9 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
 - **Buttons:** black pills with white text. Text links are underlined.
 - **PhotoOrbit** (home): photos circle the headline and open into a filmstrip on
   scroll. They are not clickable. It has a pause button.
+  Its opening is a flipbook that turns into film: prints snap into a ring around
+  the headline on a steady beat of ten a second, then the ring lets go into the
+  smooth orbit. It plays in full once a day and shorter after that.
 - **PhotoStrip** (`src/components/PhotoStrip.tsx`): small, slightly tilted prints
   in a slow row. Used on Who we are and the 404 page.
 - **Logo row** (`src/components/LogoMarquee.tsx`, which holds the partner list):
@@ -162,6 +165,11 @@ and nav.
 
 Slow and continuous for photos and logos, brief for the interface. Everything
 stands still under `prefers-reduced-motion`.
+
+Stepped motion belongs to the home page's opening only. Hold every step for the
+same time, change size by a lot rather than a little, and keep something beside
+it moving smoothly, or it reads as lag. Add prints, never swap them: no spot may
+flash more than three times a second.
 
 ## 8. Don't
 
