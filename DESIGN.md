@@ -160,7 +160,8 @@ one. Some were in the daytime, so don't call them all nights.
   word centred in it, level with the other links. It turns blue the instant it is
   touched and fades back slowly. Hover and focus make the outline redraw itself for
   1.2 seconds; a press stamps it down and throws out a few small drops. Use it
-  wherever a button says RSVP. On the blue band it is white.
+  wherever a button says RSVP. On the blue band it turns
+  white instead of blue.
 - **Stamp** (`src/lib/stamp.ts`): RSVP and the interest form link answer with
   "You're next" in blue ink across the page, white on the blue band. The form opens
   in its own tab straight away, and the ink waits for the visitor to come back. The

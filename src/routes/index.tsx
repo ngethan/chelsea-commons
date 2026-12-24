@@ -49,7 +49,7 @@ function App() {
 					className="relative z-1 px-4 md:px-10 pt-20 pb-10 md:pt-24 md:pb-14 lg:pb-0"
 				>
 					<p className="max-w-[27em] lg:max-w-[18em] text-[clamp(2rem,4vw,5rem)] leading-[1.07] tracking-[-.03em] text-pretty">
-						{BORN} <span className="text-neutral-500 lg:block">{HOST}</span>
+						{BORN} <span className="block text-neutral-500">{HOST}</span>
 					</p>
 					<p className="mt-10 text-lg">
 						Want to come to an event? Fill out our{" "}
