@@ -8,6 +8,10 @@ test("a big jump travels at 900 pixels a second, not faster", () => {
 	expect(glide(0, 5000, FRAME)).toBeCloseTo(15);
 });
 
+test("a faster limit lets the page keep up with the wheel", () => {
+	expect(glide(0, 5000, FRAME, 2200)).toBeCloseTo(2200 / 60);
+});
+
 test("a small move settles within half a second without passing its goal", () => {
 	let x = 0;
 	for (let i = 0; i < 30; i++) {

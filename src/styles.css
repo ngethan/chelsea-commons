@@ -737,7 +737,7 @@ html[data-resizing] * {
 	border-radius: 5px;
 }
 .intro-wide {
-	--wide: 1.1em;
+	--wide: 2.05em;
 }
 .intro-big {
 	--wide: 2.8em;
@@ -758,11 +758,8 @@ html[data-resizing] * {
 }
 @media (width >= 48rem) {
 	.intro-statement {
-		font-size: min(9.4vw, 12.5rem);
+		font-size: min(9.4vw, 15rem);
 		line-height: 0.96;
-	}
-	.intro-wide {
-		--wide: 2.05em;
 	}
 	.intro-place {
 		bottom: 1.5em;
@@ -837,6 +834,69 @@ html[data-resizing] * {
 	}
 }
 
+.rsvp {
+	position: relative;
+	display: inline-grid;
+	place-items: center;
+	height: 42px;
+	padding: 0 18px;
+	color: white;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-tap-highlight-color: transparent;
+	touch-action: manipulation;
+	/* Off is slow, on is instant, so a quick tap still leaves a mark. */
+	transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* Shorter than the link, which stays a comfortable size to tap. */
+.rsvp-ink {
+	position: absolute;
+	inset: 3px 0;
+	overflow: hidden;
+}
+.rsvp-ink .redraw {
+	display: block;
+	width: 400%;
+	height: 100%;
+	background: black;
+	/* Inlined, or the button is missing until the file arrives. */
+	mask: url(./rsvp-ink.webp?inline) 0 0 / 100% 100%;
+	transition: background-color 0.7s ease-out;
+}
+.rsvp-drops {
+	position: absolute;
+	inset: -50% -25%;
+	background: #0652de;
+	mask: url(/print/drops.webp) 0 0 / 100% 100%;
+	opacity: 0;
+	transform: scale(0.7);
+	transition: opacity 0.5s steps(4), transform 0.5s steps(4);
+	pointer-events: none;
+}
+.rsvp:focus-visible {
+	outline: 2px solid black;
+	outline-offset: 4px;
+	border-radius: 8px;
+}
+@media (hover: hover) {
+	.rsvp:hover .redraw {
+		background: #0652de;
+		transition-duration: 0s;
+	}
+}
+.rsvp:is(:focus-visible, [data-pressed]) .redraw {
+	background: #0652de;
+	transition-duration: 0s;
+}
+.rsvp[data-pressed] {
+	transform: scale(0.92);
+	transition-duration: 0.07s;
+}
+.rsvp[data-pressed] .rsvp-drops {
+	opacity: 1;
+	transform: none;
+	transition-duration: 0s, 0.2s;
+}
 @media (prefers-reduced-motion: no-preference) {
 	.rsvp:is(:hover, :focus-visible, [data-pressed]) .redraw {
 		animation: redraw 0.4s steps(4) 3;

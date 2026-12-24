@@ -11,7 +11,7 @@ const PICTURES = {
 const SLOTS = Object.keys(PICTURES);
 // One picture changes for each of these many pixels scrolled, but never sooner
 // than this many milliseconds after the last one.
-const TURN_EVERY = 150;
+const TURN_EVERY = 220;
 const TURN_REST = 300;
 
 /** Counts up while the section is on screen and the page scrolls. */
@@ -50,11 +50,12 @@ function useTurns() {
 	return [section, turns] as const;
 }
 
-const drift =
-	(share: number): Ends =>
-	(box) => [box.clientWidth * share, -box.clientWidth * share];
-const leftward = drift(0.035);
-const rightward = drift(-0.035);
+// Shares of the section's width, small enough to keep every line inside it.
+const leftward: Ends = (box) => [
+	box.clientWidth * 0.05,
+	box.clientWidth * -0.01,
+];
+const rightward: Ends = (box) => [0, box.clientWidth * 0.06];
 
 /** One line of the statement. It cuts in word by word as it comes into view. */
 function Line({
@@ -79,7 +80,7 @@ function Line({
 		return () => watching.disconnect();
 	}, [line]);
 	return (
-		<span ref={line} className={cn("intro-line block", right && "[--from:-1]")}>
+		<span ref={line} className="intro-line block">
 			<span className={cn("block w-fit whitespace-nowrap", className)}>
 				{children}
 			</span>
@@ -131,9 +132,7 @@ function Piece({
 			)}
 			{children}
 			{place && (
-				<span
-					className={cn("intro-place", picture === "wide" && "max-md:hidden")}
-				>
+				<span className="intro-place">
 					{place[0]}
 					<br />
 					{place[1]}
@@ -174,8 +173,13 @@ export function Intro() {
 					<Piece>and</Piece> <Piece>founders</Piece>
 				</Line>{" "}
 				<Line className="md:ml-[1.7em]">
-					<Piece>in</Piece> <Piece>New</Piece>{" "}
-					<Piece picture="wide" turns={turns} place={["New York,", "USA"]}>
+					<Piece>in</Piece> <Piece>New</Piece> {br}
+					<Piece
+						picture="wide"
+						turns={turns}
+						place={["New York,", "USA"]}
+						className="max-md:ml-[.4em]"
+					>
 						York
 					</Piece>
 				</Line>{" "}

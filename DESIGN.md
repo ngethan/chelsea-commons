@@ -78,7 +78,8 @@ size, space and grey, not with bold. Bold an author applies inside a post stays.
 
 **The subject is all of us together.** Never use one large photo as the focus of
 a page or a section. Show several photos at moderate, similar sizes: the ring on
-home, the drifting strip on Who we are, the grid under "Past events". If only
+home, the drifting strip on Who we are, the prints under "Past events". Photos keep
+their natural color, and contrast comes from size and crop. If only
 one photo is available, leave it out. Event galleries inside the event drawer
 are the exception, because somebody has asked to see that event.
 
@@ -98,8 +99,9 @@ values.
 
 - The second half of a large statement may drop to `text-neutral-500`. That grey
   is for large text only.
-- `#0652de` is printed ink: the band behind "Past events" on home, and the RSVP
-  button while it is touched. Nowhere else.
+- `#0652de` is printed ink: the band behind "Past events" on home, the RSVP
+  button while it is touched, and "young, ambitious" in the home intro, whose
+  other words are blue only while they arrive. Nowhere else.
 - `destructive` is for errors. No other saturated colour appears in the
   interface, apart from the painted footer.
 - `.dark` in the same file overrides all of this for the admin and sign-in.
@@ -116,6 +118,9 @@ not come back to public pages.
   there for screen readers only.
 - **Statement:** regular, `clamp(1.75rem, 3.6vw, 4.25rem)`, tracking -.03em, at
   most 27em wide. Says what the page is about in a sentence or two.
+- **Home intro** (`src/components/Intro.tsx`): the same kind of sentence at up to
+  9.4vw (14.4vw on phones), in staggered lines. Small place labels sit beside the
+  city names.
 - **Section heading:** regular, `text-4xl md:text-6xl`, tracking -.045em. On the
   Events page, where they lead, `text-5xl md:text-7xl`.
 - **Body:** regular, 16 to 18px. Keep long text to about 65 to 75 characters.
@@ -160,6 +165,10 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
   spins and opens it, and after a sudden stop the photos swing past and settle,
   the front ones most. A swipe or scroll does the same on a phone. Photos only
   ever move outward or along the ring, so none can cover the headline.
+- **Home intro** (`src/components/Intro.tsx`): two photos open between its words,
+  one a letterbox no taller than the type and one much larger. They show real
+  people or New York, cropped tight, with straight edges. No objects, tilts or
+  jokes. `scripts/intro-photos.py` cuts them and only makes their whites neutral.
 - **PhotoStrip** (`src/components/PhotoStrip.tsx`): small, slightly tilted prints
   in a slow row. Used on Who we are and the 404 page.
 - **Logo row** (`src/components/LogoMarquee.tsx`, which holds the partner list):
@@ -189,13 +198,27 @@ and nav.
 Slow and continuous for photos and logos, brief for the interface. Everything
 stands still under `prefers-reduced-motion`.
 
-Movement tied to the page follows the scroll closely, has a top speed, and settles
-in under a second. It never takes over scrolling. The rows of prints use `glide`
-in `src/lib/glide.ts`.
+**One scroll feel on home.** Everything tied to the page uses `glide` in
+`src/lib/glide.ts`: it follows closely (0.11 seconds), has a top speed and never
+passes its goal. We measured this on unveil.fr, where one eased number moves the
+whole screen.
 
-Only the printed ink steps, at ten a second. Everything in the hero, scrolling,
-text and the answer to a touch stay smooth: stepped photos read as lag there.
+- With a mouse or trackpad, `usePageGlide` moves the page itself that way. Slow
+  scrolling is one to one. The page tops out at 2,200 pixels a second and stops
+  within half a second of the hand. It changes the real scroll position and only
+  answers the wheel, so keys, links, find in page and the scroll bar are native.
+- Phones and reduced motion keep native scrolling.
+- The intro's lines, the logos and the rows of prints also travel sideways with
+  the page, and back when it goes back.
 
+**Steps are for type and ink.** Ten a second, each one a held pose, with nothing
+sliding in between. The ring, the prints and the answer to a touch stay smooth:
+stepped photos read as lag there.
+
+- **Intro words:** each cuts in from the right in four positions, blue until the
+  last. Straight along the line: no turning, scaling or bouncing.
+- **Intro photos:** open in the same four steps, then cut to the next photo as the
+  page scrolls, and hold when it stops.
 - **Ink:** four drawings in a loop. The ones on the band stop after 4.4 seconds.
 
 ## 8. Don't
