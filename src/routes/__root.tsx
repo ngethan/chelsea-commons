@@ -172,7 +172,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 					dangerouslySetInnerHTML={{
 						__html: `
 							(function() {
-								// The home page never waits: its photos arrive around the headline.
+								// The home page never waits: its own opening starts with the first paint.
 								if (location.pathname === '/') return;
 								var loadingScreen = document.createElement('div');
 								loadingScreen.id = 'loading-screen';

@@ -636,9 +636,46 @@ html[data-resizing] * {
 	}
 }
 
-.orbit-cue {
-	opacity: var(--cue, 1);
-	visibility: var(--cue-visibility, visible);
+/* The opening: "Ambition" waits alone, then the rest of the line arrives with the crowd. */
+.opening-lead,
+.opening-left,
+.opening-right {
+	display: inline-block;
+}
+[data-opening="alone"] {
+	.opening-lead {
+		transform: translateY(var(--opening-drop, 47%));
+	}
+	.opening-left {
+		transform: translateX(-100vw);
+	}
+	.opening-right {
+		transform: translateX(100vw);
+	}
+}
+@media (width < 700px) {
+	.opening-lead {
+		--opening-drop: 94%;
+	}
+}
+[data-opening="crowd"],
+[data-opening="hurry"] {
+	.opening-lead,
+	.opening-left,
+	.opening-right {
+		transition: transform 1.5s cubic-bezier(0.3, 0, 0.05, 1);
+	}
+}
+/* Out of the way before they get there. */
+[data-opening="crowd"] .opening-lead {
+	transition-duration: 1s;
+}
+[data-opening="hurry"] {
+	.opening-lead,
+	.opening-left,
+	.opening-right {
+		transition-duration: 0.3s;
+	}
 }
 
 /* React streams a long page into a hidden container that a script reveals.
@@ -706,6 +743,26 @@ html[data-resizing] * {
 .printed::after {
 	inset: auto 0 -1px;
 	rotate: 180deg;
+}
+
+/* The button takes more room when it is wanted, and the links beside it make way. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+	nav > a {
+		transition: translate 0.7s cubic-bezier(0.2, 0.7, 0.1, 1);
+	}
+	nav:has(> .rsvp:hover) > a:not(.rsvp) {
+		translate: -20px 0;
+	}
+	nav > .rsvp > * {
+		transition: left 0.7s cubic-bezier(0.2, 0.7, 0.1, 1), translate 0.7s
+			cubic-bezier(0.2, 0.7, 0.1, 1);
+	}
+	nav > .rsvp:hover .rsvp-ink {
+		left: -20px;
+	}
+	nav > .rsvp:hover > :last-child {
+		translate: -10px 0;
+	}
 }
 
 /* A strip of four drawings of one thing, stepped through on a steady beat. */

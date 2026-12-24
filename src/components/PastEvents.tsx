@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { useJostle } from "../hooks/use-jostle";
 import { glide } from "../lib/glide";
 import { cn } from "../lib/utils";
 
@@ -79,12 +80,14 @@ function Row({
 	photos,
 	direction,
 }: { photos: (typeof ROWS)[number]; direction: 1 | -1 }) {
+	const scroller = useGlide(direction);
+	useJostle(scroller, { items: "img", room: 28 });
 	return (
 		<div
-			ref={useGlide(direction)}
+			ref={scroller}
 			className="relative overflow-x-auto overflow-y-clip [scrollbar-width:none]"
 		>
-			<div className="flex w-max min-w-full gap-3 px-4 py-3 md:gap-5 md:px-[9vw] md:py-4">
+			<div className="relative flex w-max min-w-full gap-3 px-4 py-3 md:gap-5 md:px-[9vw] md:py-4">
 				{photos.map(([name, label, ratio, tilt]) => (
 					<img
 						key={name}
