@@ -13,6 +13,12 @@ export function pickOpening(photos: readonly number[]) {
 	const page = /^\/rebrand(\/(about|events))?\/?$/.test(location.pathname);
 	if (!page || location.hash || scrollY > 0) return;
 	if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+	// The router reloads once when a page's script fails to load. Starting over
+	// then would hold the page white well past PATIENCE.
+	const [visit] = performance.getEntriesByType(
+		"navigation",
+	) as PerformanceNavigationTiming[];
+	if (visit?.type === "reload") return;
 	try {
 		if (sessionStorage.getItem("cc-intro")) return;
 	} catch {
