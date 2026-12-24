@@ -1,4 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { FeelSwitch } from "../components/FeelSwitch";
 import { LogoMarquee, PARTNERS } from "../components/LogoMarquee";
 import { Navbar } from "../components/Navbar";
 import { Painting } from "../components/Painting";
@@ -41,6 +42,7 @@ function PhotoHero() {
 		<>
 			<section className="relative grid place-items-center h-[var(--stable-vh,100svh)] min-h-[540px] overflow-clip">
 				<PhotoOrbit />
+				<FeelSwitch />
 				<Headline />
 				<span className="orbit-cue absolute bottom-4 left-4 md:bottom-8 md:left-10 text-[13px] md:text-sm leading-snug pointer-events-none">
 					New York, NY
