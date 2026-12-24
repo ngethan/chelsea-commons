@@ -77,8 +77,8 @@ section headings, stats, buttons and labels are all 400. Make hierarchy with
 size, space and grey, not with bold. Bold an author applies inside a post stays.
 
 **The subject is all of us together.** Never use one large photo as the focus of
-a page or a section. Show several photos at moderate, similar sizes: the ring on
-home, the drifting strip on Who we are, the grid under "Past events". If only
+a page or a section. Show several photos at moderate sizes: the ring on home,
+where five are larger but none leads, the drifting strip on Who we are, the grid under "Past events". If only
 one photo is available, leave it out. Event galleries inside the event drawer
 are the exception, because somebody has asked to see that event.
 
@@ -155,6 +155,10 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
 - **Other buttons:** black pills with white text. Text links are underlined.
 - **PhotoOrbit** (home): photos circle the headline and open into a filmstrip on
   scroll. They are not clickable. It has a pause button.
+  Photos keep their natural color; the contrast comes from size and crop. Five
+  strong photos are large, with a small, a medium and a small one between each
+  pair. Each takes as much of the ring as it is wide, so the gaps stay even.
+  Sizes and crops are in the list at the top of the file.
   The photos glide in on one curve and settle into a slow drift. The ring has
   weight: moving the pointer pushes air at it. A slow move tilts it, a flick
   spins and opens it, and after a sudden stop the photos swing past and settle,

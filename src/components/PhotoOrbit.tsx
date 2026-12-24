@@ -2,30 +2,42 @@ import { Pause, Play } from "lucide-react";
 import { cubicBezier } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
-// WebP id, description, can lead the foreground
+// WebP id, description, width in the ring, and the part of the photo shown
+// there (left, top, right and bottom, as shares). Five strong photos are large,
+// with a small, a medium and a small one between each pair.
 const photos = [
-	[10, "Boat party", true],
-	[15, "Friends on the rooftop", false],
-	[14, "Making pasta", true],
-	[1, "Poker night", false],
-	[34, "By the Statue of Liberty", true],
-	[5, "Friends at dinner", false],
-	[11, "Dinner by the wine shelves", true],
-	[16, "Rooftop mixer", false],
-	[7, "Talking across the table", false],
-	[27, "Pizza and board games at Harvey", true],
-	[26, "Dinner with M13", false],
-	[32, "Builders Cup", true],
-	[2, "Dinner by candlelight", false],
-	[9, "Dinner with Cory Levy", false],
-	[13, "Sidewalk dinner", true],
-	[19, "Builders Cup team", false],
-	[33, "Rooftop social", false],
-	[28, "Stripe dinner", true],
-	[29, "Dinner with Lerer Hippeau", false],
+	[10, "Boat party", 1.25, [0, 0.08, 1, 0.92]],
+	[7, "Talking across the table", 0.48, [0.3, 0.35, 1, 0.85]],
+	[27, "Pizza and board games at Harvey", 0.75, [0, 0.27, 1, 0.92]],
+	[11, "Dinner by the wine shelves", 0.4, [0, 0.3, 0.5, 1]],
+	[15, "Friends on the rooftop", 1.2, [0.05, 0.2, 1, 0.78]],
+	[14, "Making pasta", 0.42, [0.6, 0.08, 1, 0.72]],
+	[9, "Dinner with Cory Levy", 0.9, [0.04, 0.2, 0.96, 0.66]],
+	[34, "By the Statue of Liberty", 0.36, [0.3, 0, 0.78, 0.92]],
+	[32, "Builders Cup", 1.05, [0.13, 0, 0.93, 0.92]],
+	[2, "Dinner by candlelight", 0.38, [0, 0.55, 0.5, 1]],
+	[28, "Stripe dinner", 0.8, [0, 0.1, 1, 0.95]],
+	[16, "Rooftop mixer", 0.62, [0, 0.38, 1, 0.72]],
+	[1, "Poker night", 0.98, [0.1, 0.07, 1, 0.61]],
+	[13, "Sidewalk dinner", 0.42, [0.22, 0.28, 0.95, 0.95]],
+	[5, "Friends at dinner", 0.8, [0, 0.46, 1, 0.86]],
+	[26, "Dinner with M13", 0.5, [0.05, 0.4, 1, 0.95]],
+	[33, "Rooftop social", 1.25, [0.04, 0.12, 0.96, 0.85]],
+	[29, "Dinner with Lerer Hippeau", 0.55, [0, 0.28, 1, 0.75]],
+	[19, "Builders Cup team", 0.6, [0.1, 0.3, 0.9, 0.9]],
 ] as const;
 const count = photos.length;
 const step = (2 * Math.PI) / count;
+
+// Each print takes as much of the ring as it is wide, so the gaps are even.
+const GAP = 0.19;
+const around = photos.reduce((sum, [, , wide]) => sum + wide + GAP, 0);
+let taken = -photos[0][2] / 2;
+const places = photos.map(([, , wide]) => {
+	const middle = taken + wide / 2;
+	taken += wide + GAP;
+	return (middle / around) * 2 * Math.PI;
+});
 
 // The prints arrive from a slightly wider ring, a little way back along it.
 const ARRIVAL = 2.4;
@@ -70,7 +82,8 @@ export function PhotoOrbit() {
 		if (!scene.current) return;
 		const root = scene.current;
 		redraw.current = requestDraw;
-		const cards = Array.from(root.querySelectorAll("img"));
+		const cards = Array.from(root.querySelectorAll("div"));
+		const images = Array.from(root.querySelectorAll("img"));
 		const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 		let width = 0;
 		let height = 0;
@@ -107,8 +120,11 @@ export function PhotoOrbit() {
 		let stripStep = 0;
 		let flat = 0;
 		const prints: {
-			cropX: number;
-			cropY: number;
+			w: number;
+			h: number;
+			/** Left, top, right and bottom insets, in the ring and in the strip. */
+			ring: number[];
+			strip: number[];
 			ringScale: number;
 		}[] = [];
 		let x = 0;
@@ -166,17 +182,18 @@ export function PhotoOrbit() {
 			const away = (1 - settle(Math.min(1, arrived / ARRIVAL))) * (1 - flat);
 			const wide = Math.max(0, opened.at) * (1 - flat);
 			const rotation = phase + flat * 0.28 - 0.9 * away;
-			const rise = height * 0.28;
+			const rise = height * 0.287;
 			// Leaning up draws the ring in toward the headline, so lean less.
 			const lift = Math.max(y, y * 0.4);
 			for (const [i, card] of cards.entries()) {
 				const swing = swings[i];
 				const slide = swing.along.at * (1 - flat);
-				const target = i * step + rotation + (slide * size) / radius;
+				const place = places[i] * (1 - flat) + i * step * flat;
+				const target = place + rotation + (slide * size) / radius;
 				// Increase spacing on the tight turns without disturbing the strip.
 				const angle = phone
 					? target
-					: target - 0.055 * Math.sin(2 * target) * (1 - flat);
+					: target - 0.08 * Math.sin(2 * target) * (1 - flat);
 				const side = Math.sin(angle);
 				const depth = Math.cos(angle);
 				const far = Math.max(0, -depth);
@@ -205,14 +222,18 @@ export function PhotoOrbit() {
 					Math.abs(px) > width / 2 + stripStep || flat * far >= 1 / 6;
 				if (card.hidden !== hidden) card.hidden = hidden;
 				if (hidden) continue;
-				const { ringScale, cropX, cropY } = prints[i];
+				const { w, h, ring, strip, ringScale } = prints[i];
 				const growth = (1 - flat) * (1 - 0.39 * side ** 2) * ringScale + flat;
-				// Crop only as the prints grow, so the visible edges glide together.
+				// Recrop only as the prints grow, so the visible edges glide together.
 				const crop = flat / growth;
-				card.style.clipPath = flat
-					? `inset(${cropY * crop}px ${cropX * crop}px round 5px)`
-					: "";
-				card.style.transform = `translate(-50%,-50%) translate3d(${px * distance}px,${py * distance}px,${z * 1000}px) rotateY(${(side * 16 + x * 12 + tilt.x.at * 11) * (1 - flat)}deg) rotateX(${(y * -10 - depth * 8 - tilt.y.at * 9) * (1 - flat)}deg) rotateZ(${(jitter * 3.5 + side * 2 + slide * 14) * (1 - flat)}deg) scale(${growth})`;
+				const [l, t, r, b] = ring.map((v, n) => v + (strip[n] - v) * crop);
+				const corner = 5 / ringScale + (5 - 5 / ringScale) * flat;
+				images[i].style.clipPath =
+					`inset(${t}px ${r}px ${b}px ${l}px round ${corner}px)`;
+				const middle = `${(l + w - r) / 2}px`;
+				const center = `${(t + h - b) / 2}px`;
+				card.style.transformOrigin = `${middle} ${center}`;
+				card.style.transform = `translate(-${middle},-${center}) translate3d(${px * distance}px,${py * distance}px,${z * 1000}px) rotateY(${(side * 16 + x * 12 + tilt.x.at * 11) * (1 - flat)}deg) rotateX(${(y * -10 - depth * 8 - tilt.y.at * 9) * (1 - flat)}deg) rotateZ(${(jitter * 3.5 + side * 2 + slide * 14) * (1 - flat)}deg) scale(${growth})`;
 				card.style.opacity = String(
 					(1 - far * 0.4) *
 						(frozen ? 1 : swing.shown) *
@@ -250,7 +271,7 @@ export function PhotoOrbit() {
 			pull(tilt.y, wy, dt, 6, 0.6);
 			pull(opened, force ** 1.5, dt, 9, 0.7);
 			for (const [i, swing] of swings.entries()) {
-				const angle = i * step + phase;
+				const angle = places[i] + phase;
 				const side = Math.sin(angle);
 				const depth = Math.cos(angle);
 				// The front swings furthest, and no two prints quite together.
@@ -282,13 +303,20 @@ export function PhotoOrbit() {
 			const stripWidth = stripHeight * (phone ? 0.92 : 1.2);
 			stripStep = stripWidth + (phone ? 8 : 18);
 			for (const [i, card] of cards.entries()) {
-				const aspect = card.naturalWidth / card.naturalHeight || 1;
+				const image = images[i];
+				const aspect = image.naturalWidth / image.naturalHeight || 1;
 				const w = Math.max(stripWidth, stripHeight * aspect);
+				const h = w / aspect;
 				card.style.width = `${w}px`;
+				const [, , wide, [l, t, r, b]] = photos[i];
+				const cropX = (w - stripWidth) / 2;
+				const cropY = (h - stripHeight) / 2;
 				prints[i] = {
-					cropX: (w - stripWidth) / 2,
-					cropY: (w / aspect - stripHeight) / 2,
-					ringScale: (size * (photos[i][2] ? 1 : 0.64)) / w,
+					w,
+					h,
+					ring: [l * w, t * h, (1 - r) * w, (1 - b) * h],
+					strip: [cropX, cropY, cropX, cropY],
+					ringScale: (size * wide) / (w * (r - l)),
 				};
 			}
 			requestDraw();
@@ -348,8 +376,8 @@ export function PhotoOrbit() {
 			requestDraw();
 		}
 		// Arrive together. Any print slower than this fades in where it belongs.
-		const loaded = cards.map((card, i) =>
-			card.decode().then(
+		const loaded = images.map((image, i) =>
+			image.decode().then(
 				() => {
 					swings[i].loaded = true;
 				},
@@ -418,16 +446,20 @@ export function PhotoOrbit() {
 				className="absolute inset-0 cursor-grab active:cursor-grabbing touch-pan-y touch-pinch-zoom select-none perspective-[1000px] isolate"
 			>
 				{photos.map(([id, label]) => (
-					<img
+					<div
 						key={id}
-						draggable={false}
-						className="absolute top-1/2 left-1/2 max-w-none rounded-[5px] pointer-events-none opacity-0"
-						src={`/orbit/${id}.webp`}
-						alt={label}
-						onError={(e) => {
-							e.currentTarget.style.display = "none";
-						}}
-					/>
+						className="absolute top-1/2 left-1/2 pointer-events-none opacity-0"
+					>
+						<img
+							draggable={false}
+							className="w-full max-w-none"
+							src={`/orbit/${id}.webp`}
+							alt={label}
+							onError={(e) => {
+								e.currentTarget.style.display = "none";
+							}}
+						/>
+					</div>
 				))}
 			</div>
 		</>
