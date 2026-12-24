@@ -59,7 +59,7 @@ function App() {
 							rel="noopener noreferrer"
 							onPointerDown={readyStamp}
 							onClick={stamp}
-							className="whitespace-nowrap underline underline-offset-4"
+							className="relative whitespace-nowrap underline underline-offset-4"
 						>
 							interest form
 						</Link>

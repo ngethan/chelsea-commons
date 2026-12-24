@@ -772,7 +772,9 @@ html[data-resizing] * {
 	color: #0652de;
 	outline-color: white;
 }
-.on-blue .rsvp:is(:focus-visible, [data-pressed]) .redraw,
+.on-blue
+	.rsvp:is(:focus-visible, [data-pressed], :has(> .stamp:not(.dry)))
+	.redraw,
 .on-blue .rsvp-drops {
 	background: white;
 }
@@ -812,38 +814,39 @@ html[data-resizing] * {
 	}
 }
 
-/* Real ink darkens what it covers, so the words underneath stay readable. */
+/* RSVP's own block of ink, with other words in it: it never leaves the button. */
 .stamp {
-	position: fixed;
-	z-index: calc(var(--z-splash) + 1);
-	top: 50%;
-	left: 50%;
-	width: min(84vw, 96svh, 1000px);
-	max-width: none;
+	position: absolute;
+	inset: 3px 0;
+	display: grid;
+	place-items: center;
+	/* Two lines on the narrowest button. */
+	padding-inline: 6px;
+	background: #0652de;
+	color: white;
+	font-size: 12.5px;
+	line-height: 1;
+	letter-spacing: -0.03em;
+	text-align: center;
+	white-space: normal;
 	pointer-events: none;
-	mix-blend-mode: multiply;
-	transform: translate(-50%, -50%) rotate(-6deg);
-	animation: stamp 0.05s linear;
 }
-/* Blue ink is lost on the blue paper. */
-.stamp.white {
-	mix-blend-mode: normal;
-	filter: brightness(0) invert(1);
+.on-blue .stamp {
+	background: white;
+	color: #0652de;
 }
-@keyframes stamp {
-	from {
-		opacity: 0.5;
-		transform: translate(-50%, -50%) rotate(-6deg) scale(1.16);
-	}
+/* After a text link there is no button, so it stands beside the words. */
+:not(.rsvp) > .stamp {
+	inset: 50% auto auto calc(100% + 18px);
+	width: 69px;
+	height: 36px;
+	padding: 0;
+	translate: 0 -50%;
 }
 .stamp.dry {
+	/* Quick, or its words and the button's show at once. */
 	opacity: 0;
-	transition: opacity 0.7s ease-in;
-}
-@media (prefers-reduced-motion: reduce) {
-	.stamp {
-		animation: none;
-	}
+	transition: opacity 0.12s;
 }
 
 .rsvp {
@@ -871,9 +874,17 @@ html[data-resizing] * {
 	width: 400%;
 	height: 100%;
 	background: black;
-	/* Inlined, or the button is missing until the file arrives. */
-	mask: url(./rsvp-ink.webp?inline) 0 0 / 100% 100%;
+	mask-size: 100% 100%;
 	transition: background-color 0.7s ease-out;
+}
+/* Inlined, or the button is missing until the file arrives. */
+.rsvp-ink .redraw,
+.stamp {
+	mask-image: url(./rsvp-ink.webp?inline);
+}
+/* The first of its four drawings. */
+.stamp {
+	mask-size: 400% 100%;
 }
 .rsvp-drops {
 	position: absolute;
@@ -896,7 +907,7 @@ html[data-resizing] * {
 		transition-duration: 0s;
 	}
 }
-.rsvp:is(:focus-visible, [data-pressed]) .redraw {
+.rsvp:is(:focus-visible, [data-pressed], :has(> .stamp:not(.dry))) .redraw {
 	background: #0652de;
 	transition-duration: 0s;
 }
@@ -933,7 +944,11 @@ html[data-resizing] * {
 		height: 52px;
 		padding: 0 28px;
 	}
-	.rsvp-ink {
+	.rsvp-ink,
+	.rsvp > .stamp {
 		inset-block: 4px;
+	}
+	.rsvp > .stamp {
+		font-size: 15px;
 	}
 }

@@ -2,15 +2,14 @@ import { useSyncExternalStore } from "react";
 import { stampSound } from "./stamp-sound";
 
 /**
- * The stamp behind RSVP: a sound, and the words "You're next" in ink. The link
- * itself opens the form. Nothing here can hold it up or stop it: the calls
+ * The stamp behind RSVP: a sound, and "You're next" in ink on the button. The
+ * link itself opens the form. Nothing here can hold it up or stop it: the calls
  * never throw, never wait and never touch the click.
  */
 const MUTED = "cc-muted";
 /** How long the ink stays once somebody can see it, and takes to go. */
 const STAY = 1300;
-const DRY = 700;
-const INK = "/print/stamp.webp";
+const DRY = 120;
 
 let muted: boolean | undefined;
 const listeners = new Set<() => void>();
@@ -50,10 +49,9 @@ export function useMuted() {
 
 let speaker: { context: AudioContext; sound: AudioBuffer } | undefined;
 
-/** Gets sound and ink ready as a finger comes down, so the click has no wait. */
+/** Gets the sound ready as a finger comes down, so the click has no wait. */
 export function readyStamp() {
 	try {
-		new Image().src = INK;
 		if (speaker || isMuted()) return;
 		const context = new AudioContext();
 		const samples = stampSound(context.sampleRate);
@@ -93,19 +91,21 @@ async function seen(ms: number) {
 	} while (document.hidden);
 }
 
-let ink: HTMLImageElement | undefined;
+let ink: HTMLElement | undefined;
 
-/** The sound, and the ink across the page. It waits for you to come back. */
+/**
+ * The sound, and one small stamp on the button, or right after a text link. It
+ * waits for you to come back.
+ */
 export function stamp({ currentTarget }: { currentTarget: Element }) {
 	knock();
 	ink?.remove();
-	const mark = new Image();
+	const mark = document.createElement("span");
 	ink = mark;
-	mark.src = INK;
-	mark.alt = "";
 	mark.className = "stamp";
-	if (currentTarget.closest(".on-blue")) mark.classList.add("white");
-	document.body.append(mark);
+	mark.ariaHidden = "true";
+	mark.textContent = "You\u2019re next";
+	currentTarget.append(mark);
 	seen(STAY).then(() => {
 		mark.classList.add("dry");
 		setTimeout(() => mark.remove(), DRY);

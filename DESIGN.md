@@ -162,10 +162,12 @@ one. Some were in the daytime, so don't call them all nights.
   1.2 seconds; a press stamps it down and throws out a few small drops. Use it
   wherever a button says RSVP. On the blue band it turns
   white instead of blue.
-- **Stamp** (`src/lib/stamp.ts`): RSVP and the interest form link answer with
-  "You're next" in blue ink across the page, white on the blue band. The form opens
-  in its own tab straight away, and the ink waits for the visitor to come back. The
-  link does the opening, so nothing here can hold it up. `scripts/stamp.py` draws it.
+- **Stamp** (`src/lib/stamp.ts`): RSVP answers a press by reading "You're next" in
+  its own block of ink for a moment, blue, or white on the blue band. After the
+  interest form link the same small block stands beside the words. It never covers
+  a photo or other text. The form opens in its own tab straight away, and the ink
+  waits for the visitor to come back. The link does the opening, so nothing here can
+  hold it up.
 - **Sound** (`src/lib/stamp-sound.ts`): one short, quiet knock, made in code. It
   answers RSVP, the interest form link and opening an event. Never on load, scroll
   or hover. The speaker in the nav, or in the phone menu, turns it off and is

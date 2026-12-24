@@ -5,7 +5,7 @@ import { cn } from "../lib/utils";
 // Long enough to see, however quick the tap.
 const HOLD = 180;
 
-/** A rough block of ink: it redraws itself on hover and stamps the page on press. */
+/** A rough block of ink: it redraws itself on hover and stamps itself on press. */
 export function RsvpButton({
 	href = "/rsvp",
 	className,
