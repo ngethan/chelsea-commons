@@ -636,9 +636,148 @@ html[data-resizing] * {
 	}
 }
 
-.orbit-cue {
-	opacity: var(--cue, 1);
-	visibility: var(--cue-visibility, visible);
+/* The opening. The bar stays put. The delay is a way out if the script that
+   plays it never arrives. */
+.opening {
+	display: none;
+	position: fixed;
+	inset: var(--bar) 0 0;
+	overflow: hidden;
+	z-index: var(--z-splash);
+	background: white;
+	pointer-events: none;
+	transform: translate3d(0, calc(var(--climb, 0) * 100svh), 0);
+	animation: opening-give-up 0s 5s forwards;
+}
+@keyframes opening-give-up {
+	to {
+		visibility: hidden;
+	}
+}
+html[data-opening] .opening {
+	display: block;
+}
+.opening canvas {
+	position: absolute;
+	bottom: -1.5svh;
+	left: 50%;
+	translate: -50%;
+	width: max(100%, 80svh / 0.4242);
+	aspect-ratio: 1 / 0.4242;
+}
+/* The page is above the city, and comes down as the view climbs to it. */
+html[data-opening="up"] main:not(:has(.skyline)) {
+	transform: translate3d(0, calc((var(--climb, 1) - 1) * 100svh), 0);
+}
+:root {
+	--bar: 66px;
+}
+@media (width >= 48rem) {
+	:root {
+		--bar: 104px;
+	}
+}
+
+/* The home page's skyline: the painted city, with towers of photos standing
+   between its far buildings and its near rooftops. */
+.skyline {
+	--rise: 84svh;
+	--ratio: 0.4242;
+	position: relative;
+	overflow: clip;
+	padding-top: 23svh;
+}
+.city {
+	position: relative;
+	left: 50%;
+	translate: -50%;
+	width: max(100%, var(--rise) / var(--ratio));
+	aspect-ratio: 1 / var(--ratio);
+	container-type: size;
+}
+.city canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+.skyline-title {
+	position: absolute;
+	inset-inline: 0;
+	top: 20svh;
+}
+.skyline-title h1 {
+	font-size: min(7.75vw, 11.8svh);
+}
+/* Ends behind the near rooftops, above the painting's loose lower edge. */
+.towers {
+	position: absolute;
+	inset: 0;
+	clip-path: inset(-100% 0 15%);
+}
+.tower {
+	position: absolute;
+	top: calc(var(--top) * 1%);
+	left: calc((var(--x) - var(--w) / 2) * 1%);
+	width: calc(var(--w) * 1%);
+	transition: transform 1.2s cubic-bezier(0.7, 0, 0.12, 1);
+	will-change: transform;
+}
+.tower[data-sunk] {
+	transform: translate3d(0, calc(var(--sinks) * 1cqh), 0);
+}
+.tower > div {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	transition: transform 0.9s cubic-bezier(0.16, 0.9, 0.2, 1) var(--late);
+}
+.tower img {
+	height: auto;
+	max-width: none;
+	border-bottom: 2px solid white;
+}
+.tower-tall {
+	display: none;
+}
+@media (width < 700px), (max-aspect-ratio: 1) {
+	.opening canvas {
+		width: max(100%, 62svh / 1.2818);
+		aspect-ratio: 1 / 1.2818;
+	}
+	.skyline {
+		--rise: 66svh;
+		--ratio: 1.2818;
+		padding-top: max(40svh, 278px);
+	}
+	.skyline-title {
+		top: max(11svh, 82px);
+	}
+	.skyline-title h1 {
+		font-size: min(17vw, 8.5svh);
+	}
+	.tower-wide {
+		display: none;
+	}
+	.tower-tall {
+		display: block;
+	}
+}
+@media (width >= 700px) and (max-aspect-ratio: 1) {
+	.skyline-title h1 {
+		font-size: min(12vw, 10svh);
+	}
+}
+html[data-opening="shut"] .tower > div {
+	transform: translate3d(0, 90cqh, 0);
+	transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+	.tower,
+	.tower > div {
+		transition: none;
+	}
 }
 
 /* React streams a long page into a hidden container that a script reveals.

@@ -22,3 +22,8 @@ test("lands exactly on its goal and stays there", () => {
 	expect(glide(100, 100, FRAME)).toBe(100);
 	expect(glide(12, 80, 0)).toBe(12);
 });
+
+test("never moves faster than the top speed it is given", () => {
+	expect(glide(0, 5000, 0.01, 2000)).toBe(20);
+	expect(glide(5000, 0, 0.01, 2000)).toBe(4980);
+});
