@@ -4,8 +4,13 @@ const TOP_SPEED = 900;
 const SETTLE = 0.11;
 
 /** Moves `x` toward `goal` for one frame: close behind, never fast, never past it. */
-export function glide(x: number, goal: number, seconds: number) {
-	const most = TOP_SPEED * seconds;
+export function glide(
+	x: number,
+	goal: number,
+	seconds: number,
+	topSpeed = TOP_SPEED,
+) {
+	const most = topSpeed * seconds;
 	const move = (goal - x) * (1 - Math.exp(-seconds / SETTLE));
 	const next = x + Math.max(-most, Math.min(most, move));
 	return Math.abs(goal - next) < 0.1 ? goal : next;

@@ -41,6 +41,16 @@ def paper(size=640):
     )
 
 
+def tooth(size=256):
+    """How paper takes ink, for the hero's press: rough edges in red, flecks in green."""
+    s = (size, size)
+    rough = 0.65 * noise(s, 5, 31) + 0.35 * noise(s, 1.6, 32)
+    fleck = 0.7 * noise(s, 1, 33) + 0.3 * noise(s, 14, 34)
+    tile = np.dstack([rough, fleck, np.zeros(s)])
+    tile = (tile / tile.max((0, 1)).clip(1e-6) * 255).astype("uint8")
+    Image.fromarray(tile).save(OUT / "tooth.webp", "WEBP", quality=70, method=6)
+
+
 def curve(points, steps=14):
     p = np.array(points, float)
     n = len(p)
@@ -219,6 +229,7 @@ def prints(height=840):
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     paper()
+    tooth()
     edge()
     button()
     prints()

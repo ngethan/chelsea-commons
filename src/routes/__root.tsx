@@ -173,7 +173,22 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 						__html: `
 							(function() {
 								// The home page never waits: its photos arrive around the headline.
-								if (location.pathname === '/') return;
+								if (location.pathname === '/') {
+									// Hides the headline before it paints, so the opening can print it. The
+									// timer brings it back if the opening never runs.
+									try {
+										if (!sessionStorage.opened && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+											document.documentElement.dataset.opening = 'ink';
+											['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function(type) {
+												addEventListener(type, function() { document.documentElement.dataset.hurry = ''; }, { once: true, passive: true });
+											});
+											setTimeout(function() {
+												if (document.documentElement.dataset.opening === 'ink') delete document.documentElement.dataset.opening;
+											}, 6000);
+										}
+									} catch (e) {}
+									return;
+								}
 								var loadingScreen = document.createElement('div');
 								loadingScreen.id = 'loading-screen';
 								loadingScreen.style.cssText = 'position:fixed;inset:0;background-color:${ground};z-index:var(--z-splash,80);transition:opacity 0.3s ease-out;pointer-events:none;';

@@ -177,6 +177,9 @@ main.admin-main a:not(.no-underline):not(.link-static):hover {
 }
 
 :root {
+	/* The four inks. The hero's press repeats them in src/components/press.ts. */
+	--ink-blue: #0652de;
+	--ink-red: #ec3e26;
 	--background: #ffffff;
 	--foreground: #000000;
 	--card: #ffffff;
@@ -339,6 +342,7 @@ main.admin-main a:not(.no-underline):not(.link-static):hover {
 }
 
 @theme inline {
+	--color-ink-blue: var(--ink-blue);
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
 	--color-card: var(--card);
@@ -641,6 +645,72 @@ html[data-resizing] * {
 	visibility: var(--cue-visibility, visible);
 }
 
+/* The headline is printed too: red and blue slide into register under the black,
+   and slip out of it when the ring is pushed. */
+.headline-plate {
+	position: absolute;
+	inset: 0;
+	color: var(--ink);
+	mix-blend-mode: multiply;
+	transform: translate3d(var(--slip, 0), 0, 0);
+}
+.headline-red {
+	--ink: var(--ink-red);
+	--slip: var(--slip-red);
+	--from: 0.3em;
+}
+.headline-blue {
+	--ink: var(--ink-blue);
+	--slip: var(--slip-blue);
+	--from: -0.22em;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.headline-plate {
+		animation: register 1.3s cubic-bezier(0.07, 0.73, 0.25, 0.96) backwards;
+	}
+}
+/* The first visit's opening prints the headline on the canvas instead. */
+html[data-opening] h1,
+html[data-opening="ink"] :is(header, .orbit-cue) {
+	opacity: 0;
+}
+/* Large type comes into register as it is reached, ten frames a second like all
+   the drawn ink. Photos never step. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+	.registers {
+		text-shadow: -0.16em 0 var(--ink-blue), 0.13em 0 var(--ink-red);
+	}
+	.registers.reached {
+		text-shadow: none;
+		animation: type-register 0.6s steps(1);
+	}
+}
+@keyframes type-register {
+	0% {
+		text-shadow: -0.16em 0 var(--ink-blue), 0.13em 0 var(--ink-red);
+	}
+	17% {
+		text-shadow: -0.16em 0 var(--ink-blue), 0.07em 0 var(--ink-red);
+	}
+	33% {
+		text-shadow: -0.09em 0 var(--ink-blue), 0.07em 0 var(--ink-red);
+	}
+	50% {
+		text-shadow: -0.09em 0 var(--ink-blue), 0.03em 0 var(--ink-red);
+	}
+	67% {
+		text-shadow: -0.04em 0 var(--ink-blue), 0.03em 0 var(--ink-red);
+	}
+	83% {
+		text-shadow: -0.02em 0 var(--ink-blue), 0em 0 var(--ink-red);
+	}
+}
+@keyframes register {
+	from {
+		transform: translate(var(--from));
+	}
+}
+
 /* React streams a long page into a hidden container that a script reveals.
    Without scripts, show it. Sharing Tailwind's layer lets it beat [hidden]. */
 @layer base {
@@ -702,6 +772,8 @@ html[data-resizing] * {
 	inset: -1px 0 auto;
 	height: 36px;
 	background: url(/print/edge.webp) 0 0 / 800px 36px repeat-x;
+	/* Over the ink forms, or they end in a straight line. */
+	z-index: 1;
 }
 .printed::after {
 	inset: auto 0 -1px;

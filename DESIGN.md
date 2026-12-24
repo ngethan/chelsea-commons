@@ -61,8 +61,11 @@ open space do the arranging. The photographs supply the colour.
 
 **What makes it look like us**
 
-- White and black, with a few neutral greys. No cream, no tint. The one exception
-  is the printed blue band on home.
+- Every piece is printed by hand, like a serious poster: bold, exact, industrial.
+  Red and blue plates print first, then black. No doodles, script or scrapbook
+  touches.
+- White and black, with a few neutral greys. No cream, no tint. The exceptions are
+  the printed blue band and small amounts of red and blue ink on home.
 - One typeface, Neue Montreal, almost always at regular weight.
 - Photographs in groups, never one big picture.
 - "Chelsea Commons" as plain, upright, regular-weight text. There is no logo mark.
@@ -77,8 +80,9 @@ section headings, stats, buttons and labels are all 400. Make hierarchy with
 size, space and grey, not with bold. Bold an author applies inside a post stays.
 
 **The subject is all of us together.** Never use one large photo as the focus of
-a page or a section. Show several photos at moderate, similar sizes: the ring on
-home, the drifting strip on Who we are, the grid under "Past events". If only
+a page or a section. Show several photos at once: the ring on home, which
+mixes big and small, the drifting strip on Who we are, the grid under "Past
+events". If only
 one photo is available, leave it out. Event galleries inside the event drawer
 are the exception, because somebody has asked to see that event.
 
@@ -96,10 +100,12 @@ values.
 | `muted-foreground` | `#555555` | Supporting text |
 | `ring` | `#767676` | Focus rings |
 
-- The second half of a large statement may drop to `text-neutral-500`. That grey
-  is for large text only.
-- `#0652de` is printed ink: the band behind "Past events" on home, and the RSVP
-  button while it is touched. Nowhere else.
+- The second half of a large statement may drop to `text-neutral-500`, or to
+  `text-ink-blue` on home. Both are for large text only.
+- `--ink-blue` (`#0652de`) and `--ink-red` (`#ec3e26`) are printed ink. Blue is the
+  band behind "Past events" on home and the RSVP button while it is touched. Both
+  print the home headline, and a few blocks in the photo ring. White still wins:
+  at rest, only one block of each colour shows. Photos are never tinted.
 - `destructive` is for errors. No other saturated colour appears in the
   interface, apart from the painted footer.
 - `.dark` in the same file overrides all of this for the admin and sign-in.
@@ -153,8 +159,16 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
   candid, mid-moment photos over posed groups. `scripts/print-band.py` draws the
   paper, the ink and the crops.
 - **Other buttons:** black pills with white text. Text links are underlined.
-- **PhotoOrbit** (home): photos circle the headline and open into a filmstrip on
-  scroll. They are not clickable. It has a pause button.
+- **PhotoOrbit** (home, drawn by `src/components/press.ts`): photos circle the
+  headline and open into a filmstrip on scroll. They are not clickable. It has a
+  pause button. Photos keep their natural colour and are trimmed square. The
+  contrast is in size and crop, set in the `items` table, with three solid blocks
+  of ink among them. No two may overlap at rest.
+- **Opening** (home, first visit): red, blue and black plates of the headline are
+  pulled so close that they are only shapes. Then the page backs away in one move
+  and they land in register as the headline, with the photos around it. It takes
+  about two seconds, waits at most 0.8 more for photos, plays once a visit, and
+  any scroll, tap or key hurries it. Plates stay square to the page: no tilt.
   The photos glide in on one curve and settle into a slow drift. The ring has
   weight: moving the pointer pushes air at it. A slow move tilts it, a flick
   spins and opens it, and after a sudden stop the photos swing past and settle,
@@ -191,10 +205,13 @@ stands still under `prefers-reduced-motion`.
 
 Movement tied to the page follows the scroll closely, has a top speed, and settles
 in under a second. It never takes over scrolling. The rows of prints use `glide`
-in `src/lib/glide.ts`.
+in `src/lib/glide.ts`. On home the mouse wheel does too (`src/lib/calm-scroll.ts`):
+at most 2.4 screens a second. Touch, keys and the scrollbar stay the browser's own.
 
-Only the printed ink steps, at ten a second. Everything in the hero, scrolling,
-text and the answer to a touch stay smooth: stepped photos read as lag there.
+Only the printed ink steps, at ten or twelve a second: the plates of the opening,
+and the statement on home as it comes into register. Photos, scrolling and the
+answer to a touch stay smooth: stepped photos read as lag. A push on the ring also
+knocks the headline's red and blue out of register, and they settle back.
 
 - **Ink:** four drawings in a loop. The ones on the band stop after 4.4 seconds.
 
