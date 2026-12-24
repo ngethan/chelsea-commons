@@ -760,7 +760,8 @@ html[data-resizing] * {
 	width: 400%;
 	height: 100%;
 	background: black;
-	mask: url(/print/bubble.webp) 0 0 / 100% 100%;
+	/* Inlined, or the button is missing until the file arrives. */
+	mask: url(./rsvp-bubble.webp?inline) 0 0 / 100% 100%;
 	transition: background-color 0.7s ease-out;
 }
 .rsvp-drops {

@@ -133,7 +133,7 @@ def edge(width=1600, height=72):
     depth = y - line
     speck = 0.6 * noise(s, 1.6, 6) + 0.4 * noise(s, 5, 8)
     white = (depth < 0) | (speck < 0.5 * np.exp(-np.maximum(depth, 0) / 9))
-    save_ink("edge", white, (255, 255, 255), 0.6)
+    save_ink(OUT / "edge.webp", white, (255, 255, 255), 0.6)
 
 
 BUBBLE = [(16, 9), (34, 4), (56, 6), (78, 3), (91, 14), (97, 36), (96, 58), (88, 77),
@@ -154,7 +154,7 @@ def button(width=440, height=196):
         speck = 0.7 * noise(mask.shape, 1.8, 70) + 0.3 * noise(mask.shape, 1.8, 71 + f)
         bare = speck < rim * 0.7 * noise(mask.shape, 26, 80)
         strip[:, f * width : (f + 1) * width] = warp(mask, 500 + f * 100, 5) * ~bare
-    save_ink("bubble", strip, (0, 0, 0), 0.8)
+    save_ink(Path("src/rsvp-bubble.webp"), strip, (0, 0, 0), 0.8)
 
     rng = np.random.default_rng(12)
     drops = Image.new("L", (width * 3 // 2, height * 2))
@@ -166,16 +166,16 @@ def button(width=440, height=196):
         x = drops.width / 2 * (1 + far * np.cos(angle))
         y = drops.height / 2 * (1 + far * np.sin(angle) * 0.92)
         draw.ellipse((x - r * 1.3, y - r, x + r * 1.3, y + r), fill=255)
-    save_ink("drops", warp(np.asarray(drops, float) / 255, 90, 7), (0, 0, 0), 0.8)
+    save_ink(OUT / "drops.webp", warp(np.asarray(drops, float) / 255, 90, 7), (0, 0, 0), 0.8)
 
 
-def save_ink(name, mask, color, soften):
+def save_ink(path, mask, color, soften):
     alpha = Image.fromarray((mask * 255).astype("uint8")).filter(
         ImageFilter.GaussianBlur(soften)
     )
     art = Image.new("RGBA", alpha.size, color + (0,))
     art.putalpha(alpha)
-    art.save(OUT / f"{name}.webp", "WEBP", quality=70, alpha_quality=60, method=6)
+    art.save(path, "WEBP", quality=70, alpha_quality=60, method=6)
 
 
 def rich(a):
