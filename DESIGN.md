@@ -272,3 +272,6 @@ as lag.
 - Don't use startup-landing or hacker-house looks: gradients, feature grids,
   neon on dark, monospace as decoration.
 - Don't publish a photo with its location data. Strip the metadata first.
+- Don't add a film look or contrast to a photo that is already film. The rooftop
+  mixer, TQ Ventures and Builders Cup photos are instant-film scans and are only
+  resized and cropped. Phone photos get one light pass of `scripts/film-look.py`.
