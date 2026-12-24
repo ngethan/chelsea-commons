@@ -12,11 +12,21 @@ import {
 	type CCEvent,
 	getDisplayEvents,
 	isUpcoming,
-	useToday,
+	shortDate,
+	splitEvents,
+	todayInNewYork,
+	useNewYorkToday,
 } from "../lib/lumaEvents";
+import { knock } from "../lib/stamp";
 import { buildSeoTags } from "../site-config";
 
 export const Route = createFileRoute("/events")({
+	// Rendered on request, not at build time, so "upcoming" is right in the page
+	// itself and not only once scripts run. An hour is as stale as it gets.
+	loader: () => ({ today: todayInNewYork() }),
+	headers: () => ({
+		"cache-control": "public, max-age=0, s-maxage=3600",
+	}),
 	head: () =>
 		buildSeoTags({
 			title: "Events - Chelsea Commons",
@@ -38,12 +48,6 @@ function formatLongDate(dateStr: string): string {
 		month: "long",
 		day: "numeric",
 	});
-}
-
-function formatShortDate(dateStr: string): string {
-	const [y, m, day] = dateStr.split("-").map(Number);
-	const d = new Date(y, m - 1, day);
-	return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 function EventTile({
@@ -77,7 +81,7 @@ function EventTile({
 				{event.title}
 			</p>
 			<p className="mt-1.5 text-sm md:text-base leading-snug text-muted-foreground">
-				{formatShortDate(event.date)}, {event.time}
+				{shortDate(event.date)}, {event.time}
 				<br />
 				{event.location}
 			</p>
@@ -89,10 +93,13 @@ function Section({
 	title,
 	events,
 	onSelect,
+	rsvp = false,
 }: {
 	title: string;
 	events: CCEvent[];
 	onSelect: (e: CCEvent, tile: HTMLElement) => void;
+	/** Puts each event's RSVP under it. */
+	rsvp?: boolean;
 }) {
 	if (events.length === 0) return null;
 
@@ -103,11 +110,15 @@ function Section({
 			</h2>
 			<div className="grid grid-cols-2 items-start lg:grid-cols-3 gap-x-3 md:gap-x-5 gap-y-10 md:gap-y-16">
 				{events.map((event) => (
-					<EventTile
-						key={event.id}
-						event={event}
-						onClick={(tile) => onSelect(event, tile)}
-					/>
+					<div key={event.id}>
+						<EventTile
+							event={event}
+							onClick={(tile) => onSelect(event, tile)}
+						/>
+						{rsvp && event.rsvpUrl && (
+							<RsvpButton href={event.rsvpUrl} className="mt-3" />
+						)}
+					</div>
 				))}
 			</div>
 		</section>
@@ -254,16 +265,10 @@ function Events() {
 	const [selectedEvent, setSelectedEvent] = useState<CCEvent | null>(null);
 	const [open, setOpen] = useState(false);
 	const opener = useRef<HTMLElement | null>(null);
-	const today = useToday();
-	const allEvents = getDisplayEvents();
-
-	const upcoming = allEvents
-		.filter((e) => isUpcoming(e, today))
-		.sort((a, b) => a.date.localeCompare(b.date));
-	const past = allEvents
-		.filter((e) => !isUpcoming(e, today))
-		.sort((a, b) => b.date.localeCompare(a.date));
+	const today = useNewYorkToday(Route.useLoaderData().today);
+	const { upcoming, past } = splitEvents(getDisplayEvents(), today);
 	const select = (event: CCEvent, tile: HTMLElement) => {
+		knock();
 		opener.current = tile;
 		setSelectedEvent(event);
 		setOpen(true);
@@ -280,7 +285,12 @@ function Events() {
 						{EVENTS_BLURB}
 					</p>
 				)}
-				<Section title="Upcoming events" events={upcoming} onSelect={select} />
+				<Section
+					title="Upcoming events"
+					events={upcoming}
+					onSelect={select}
+					rsvp
+				/>
 				<Section title="Past events" events={past} onSelect={select} />
 			</main>
 

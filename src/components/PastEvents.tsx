@@ -1,99 +1,60 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { glide } from "../lib/glide";
+import { getDisplayEvents, shortDate, splitEvents } from "../lib/lumaEvents";
 import { cn } from "../lib/utils";
+import { RsvpButton } from "./RsvpButton";
 
-// File in public/print, description, width / height, tilt in degrees
-const ROWS = [
-	[
-		["rooftop", "Laughing at the rooftop mixer", 1.237, -1.2],
-		["poker", "Poker night", 1, 0.8],
-		["flash", "Talking across the table at dinner", 1.199, -0.6],
-	],
-	[
-		["pasta", "Making pasta", 1.57, 0.7],
-		["talk", "Mid-story at dinner", 1.193, -1],
-		["sundaes", "Sundaes at the rooftop mixer", 1.006, 1.3],
-	],
+/**
+ * The latest events, shown most recent first. Luma id, who it was with, and what
+ * and where it was. All of it is on the Events page. An event that leaves the
+ * calendar drops out.
+ */
+const PICKED = new Map<string, readonly [string, string]>([
+	["rlr9vjel", ["BoxGroup", "Omakase dinner, New York"]],
+	["1g5qhv6y", ["Google for Startups", "Founder panel, Atlanta"]],
+	["8whv00js", ["a16z", "Students interested in startups, Stanford"]],
+	["pibqw6aa", ["Accel", "Students interested in startups, Berkeley"]],
+]);
+
+/**
+ * File in public/print, and what it shows. The first is the large one. To swap one,
+ * change its line here: each is cropped to its place, whatever its shape. Unless a
+ * photo is from an event in the list, don't let its description suggest it is.
+ */
+const PHOTOS = [
+	["flash", "People talking across a table"],
+	["poker", "A card game on a green table"],
+	["pasta", "Friends making pasta together"],
 ] as const;
 
-/** Slides an overflowing row sideways, tied to its own trip up the screen. */
-function useGlide(direction: 1 | -1) {
-	const scroller = useRef<HTMLDivElement>(null);
-	useEffect(() => {
-		const root = scroller.current;
-		const row = root?.firstElementChild;
-		if (!root || !(row instanceof HTMLElement)) return;
-		const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-		let frame = 0;
-		let last = 0;
-		let x: number | null = null;
-		function draw(now: number) {
-			frame = 0;
-			if (!root || !(row instanceof HTMLElement)) return;
-			const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
-			last = now;
-			const box = root.getBoundingClientRect();
-			const range = Math.max(0, row.offsetWidth - box.width);
-			const trip = (innerHeight - box.top) / (innerHeight + box.height);
-			const along = Math.max(0, Math.min(1, trip));
-			const goal = reduced.matches
-				? 0
-				: -range * (direction === 1 ? along : 1 - along);
-			x ??= goal;
-			x = reduced.matches ? goal : glide(x, goal, dt);
-			row.style.transform = x ? `translate3d(${x}px,0,0)` : "";
-			if (x !== goal) request();
-			else last = 0;
-		}
-		function request() {
-			if (!frame) frame = requestAnimationFrame(draw);
-		}
-		const watching = new IntersectionObserver(([entry]) => {
-			if (entry.isIntersecting) {
-				window.addEventListener("scroll", request, { passive: true });
-				request();
-			} else {
-				window.removeEventListener("scroll", request);
-				// Off screen it can take its place at once.
-				x = null;
-			}
-		});
-		watching.observe(root);
-		const sizing = new ResizeObserver(request);
-		sizing.observe(root);
-		reduced.addEventListener("change", request);
-		return () => {
-			cancelAnimationFrame(frame);
-			watching.disconnect();
-			sizing.disconnect();
-			window.removeEventListener("scroll", request);
-			reduced.removeEventListener("change", request);
-		};
-	}, [direction]);
-	return scroller;
-}
+// Width / height and tilt in degrees of each photo's place
+const PLACES = [
+	[1.42, -0.6],
+	[1.12, 0.8],
+	[1.216, -0.7],
+] as const;
 
-function Row({
-	photos,
-	direction,
-}: { photos: (typeof ROWS)[number]; direction: 1 | -1 }) {
+/** At most this many still to come. "See all" has the rest. */
+const SOON = 3;
+
+/** Three photos beside the list. On a phone they are one row under it, to swipe. */
+function Photos() {
 	return (
-		<div
-			ref={useGlide(direction)}
-			className="relative overflow-x-auto overflow-y-clip [scrollbar-width:none]"
-		>
-			<div className="flex w-max min-w-full gap-3 px-4 py-3 md:gap-5 md:px-[9vw] md:py-4">
-				{photos.map(([name, label, ratio, tilt]) => (
+		<div className="relative mt-[30px] overflow-x-auto overflow-y-clip [scrollbar-width:none] md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 md:mr-10 md:self-end md:overflow-visible">
+			<div className="flex w-max min-w-full gap-3 px-4 py-3 md:grid md:w-auto md:grid-cols-[1.12fr_1.216fr] md:gap-4 md:p-0 lg:gap-5">
+				{PHOTOS.map(([name, label], place) => (
 					<img
 						key={name}
 						loading="lazy"
 						decoding="async"
 						src={`/print/${name}.webp`}
 						alt={label}
-						style={{ aspectRatio: ratio, rotate: `${tilt}deg` }}
-						className="box-content h-[62vw] w-auto max-w-none shrink-0 border-[7px] border-white bg-white object-cover md:h-[min(27vw,54svh)] md:border-[10px]"
+						style={{
+							aspectRatio: PLACES[place][0],
+							rotate: `${PLACES[place][1]}deg`,
+						}}
+						className="h-[54vw] w-auto max-w-none shrink-0 border-[7px] border-white bg-white object-cover md:h-auto md:w-full md:first:col-span-2 lg:border-[10px]"
 					/>
 				))}
 			</div>
@@ -133,29 +94,119 @@ function Ink({ name, className }: { name: string; className: string }) {
 	);
 }
 
-export function PastEvents() {
+function Heading({ children, all }: { children: string; all: boolean }) {
+	const title = (
+		<h2 className="text-4xl tracking-[-.045em] lg:text-6xl">{children}</h2>
+	);
+	if (!all) return <div className="mb-8 lg:mb-12">{title}</div>;
 	return (
-		<section className="printed relative isolate overflow-clip pt-52 pb-44 text-white md:pt-60 md:pb-36">
+		<Link
+			to="/events"
+			className="group mb-8 flex w-fit items-baseline gap-5 no-underline lg:mb-12 lg:gap-8"
+		>
+			{title}
+			<span className="inline-flex items-center gap-1 underline-offset-4 group-hover:underline">
+				See all <ArrowUpRight size={18} />
+			</span>
+		</Link>
+	);
+}
+
+/** One event in a list: the day, the name, and what it is. */
+function EventRow({
+	day,
+	name,
+	children,
+	href,
+	className,
+}: {
+	day: string;
+	name: string;
+	children: React.ReactNode;
+	/** Where to RSVP. These are full titles, so they are set a little smaller. */
+	href?: string;
+	className?: string;
+}) {
+	return (
+		<li
+			className={cn(
+				"grid grid-cols-[4.25rem_1fr] items-baseline gap-x-2 border-t border-current/35 pt-3 pb-4 lg:grid-cols-[5.5rem_1fr] lg:pt-4 lg:pb-5 xl:grid-cols-[8.5rem_1fr]",
+				className,
+			)}
+		>
+			<span className="text-base tracking-[-.02em] lg:text-xl">{day}</span>
+			<div>
+				<p
+					className={cn(
+						href
+							? "text-2xl lg:text-[clamp(1.75rem,2.5vw,3rem)]"
+							: "text-[1.75rem] lg:text-[clamp(2.25rem,3.5vw,4rem)]",
+						// After the size, which would reset the line height.
+						"leading-[1.05] tracking-[-.04em] text-pretty",
+					)}
+				>
+					{name}
+				</p>
+				<div className="mt-1.5 flex items-center justify-between gap-3">
+					<p className="text-base leading-snug lg:text-lg">{children}</p>
+					{href && <RsvpButton href={href} className="-my-2 shrink-0" />}
+				</div>
+			</div>
+		</li>
+	);
+}
+
+/** The latest events beside a few photos, led by any still to come. */
+export function PastEvents({ today }: { today: string }) {
+	const { upcoming, past } = splitEvents(getDisplayEvents(), today);
+	const picked = past.flatMap(({ id, date }) => {
+		const [name, what] = PICKED.get(id) ?? [];
+		return name ? [{ id, date, name, what }] : [];
+	});
+	return (
+		<section className="printed relative isolate overflow-clip pt-[150px] pb-[100px] text-white md:grid md:grid-cols-[46vw_calc(min(40vw,45rem)+2.5rem)] md:justify-between md:pt-26 md:pb-[110px]">
 			<Ink
 				name="arch"
-				className="-right-[16%] top-[calc(200px-100vw)] w-[100vw] max-md:-scale-y-100 md:-right-[2%] md:-top-[3%] md:w-[46%]"
+				className="-right-[16%] top-[calc(140px-100vw)] w-[100vw] -scale-y-100 md:hidden"
 			/>
-			<Ink
-				name="drift"
-				className="hidden md:block md:-right-[6%] md:-bottom-[7%] md:w-[42%]"
-			/>
-			<Link
-				to="/events"
-				className="group relative mb-8 flex w-fit items-baseline gap-5 px-4 no-underline md:mb-12 md:gap-8 md:px-10"
-			>
-				<h2 className="text-4xl tracking-[-.045em] md:text-6xl">Past events</h2>
-				<span className="inline-flex items-center gap-1 underline-offset-4 group-hover:underline">
-					See all <ArrowUpRight size={18} />
-				</span>
-			</Link>
-			<Row photos={ROWS[0]} direction={1} />
-			<Row photos={ROWS[1]} direction={-1} />
-			<p className="relative mt-8 px-4 text-lg md:mt-10 md:px-10">
+			<div className="relative px-4 md:pt-[86px] md:pr-0 md:pl-10">
+				{upcoming.length > 0 && (
+					<div className="on-blue mb-12 lg:mb-16">
+						<Heading all={upcoming.length > SOON}>Upcoming events</Heading>
+						<ol className="border-b border-current/35">
+							{upcoming
+								.slice(0, SOON)
+								.map(({ id, date, time, title, location, rsvpUrl }) => (
+									<EventRow
+										key={id}
+										day={shortDate(date)}
+										name={title}
+										href={rsvpUrl}
+									>
+										{time}, {location}
+									</EventRow>
+								))}
+						</ol>
+					</div>
+				)}
+				<Heading all>Past events</Heading>
+				<ol className="border-b border-current/35">
+					{picked
+						.slice(0, upcoming.length ? 2 : 4)
+						.map(({ id, date, name, what }) => (
+							<EventRow
+								key={id}
+								day={shortDate(date)}
+								name={name}
+								className="max-md:nth-4:hidden"
+							>
+								{what}
+							</EventRow>
+						))}
+				</ol>
+			</div>
+			<Photos />
+			<p className="relative mt-8 px-4 text-lg md:mt-10 md:pr-0 md:pl-10">
 				Want to host or sponsor an event with us?{" "}
 				<a
 					href="mailto:hey@chelseacommons.co"

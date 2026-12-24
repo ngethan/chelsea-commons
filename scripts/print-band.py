@@ -4,14 +4,15 @@
     python3 -m pip install pillow numpy
     python3 scripts/print-band.py
 
-Writes public/print: the blue paper tile, its rough edge, the ink shapes and
-the event prints. Each ink shape is a strip of four drawings of the same thing,
+Writes public/print: the blue paper tile, its rough edge, the ink shape and
+the event prints. The ink shape is a strip of four drawings of the same thing,
 which the page steps through. The exports carry no metadata.
 """
+import io
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageCms, ImageDraw, ImageFilter
 
 OUT = Path("public/print")
 EVENTS = Path("public/assets/events")
@@ -66,11 +67,6 @@ ARCH = (
     [(22, 88), (15, 74), (17, 55), (27, 33), (45, 17), (68, 9), (90, 12), (112, 8),
      (112, 47), (94, 44), (77, 40), (62, 46), (53, 59), (53, 73), (47, 86), (34, 92)],
     [(32, 26), (60, 0), (112, -8), (112, 84), (86, 74), (74, 84), (60, 76), (54, 86), (26, 90), (9, 76), (14, 50)],
-)
-DRIFT = (
-    [(22, 60), (33, 46), (50, 47), (58, 34), (74, 27), (86, 36), (84, 52), (96, 60),
-     (112, 56), (112, 86), (92, 82), (78, 89), (62, 80), (44, 86), (27, 79)],
-    [(6, 66), (26, 40), (48, 30), (66, 12), (90, 10), (112, 30), (112, 98), (60, 98), (24, 92)],
 )
 
 
@@ -177,42 +173,32 @@ def save_ink(path, mask, color, soften):
     art.save(path, "WEBP", quality=70, alpha_quality=60, method=6)
 
 
-def rich(a):
-    """Deeper contrast and color for a photo that already has the film look."""
-    light = (a @ np.array([0.2126, 0.7152, 0.0722]))[..., None]
-    color = a - light
-    low, high = np.percentile(light, [0.3, 99.7])
-    deep = np.clip((light - low) / (high - low), 0, 1)
-    deep = 0.03 + 0.95 * (0.65 * deep + 0.35 * deep * deep * (3 - 2 * deep))
-    follow = (0.35 + 0.65 * deep / (light + 1e-3)).clip(0.7, 1.35)
-    return np.clip(deep + color * 1.22 * follow, 0, 1)
-
-
+# These already are film scans or have the film look, so they are only cropped.
 # Name, source and crop, as shares of the photo: left, top, right, bottom.
-MIXER = "mu0akf9q-nyc-healthcare-builders-rooftop-mixer"
-TQ = "7z6dr7uw-tq-ventures-dinner"
 PRINTS = [
-    ("rooftop", f"{MIXER}/IMG_8176.webp", (0, 0.18, 1, 0.98)),
     ("poker", "31s59mlz-pizza-poker-board-games-with-pareto/IMG_7949.webp", (0.12, 0.22, 1, 0.88)),
-    ("flash", f"{TQ}/B41C345C-79E7-4684-82E9-4ACA06AB73FD_1_201_a.webp", (0, 0.18, 1, 1)),
+    ("flash", "7z6dr7uw-tq-ventures-dinner/B41C345C-79E7-4684-82E9-4ACA06AB73FD_1_201_a.webp", (0, 0.18, 1, 1)),
     ("pasta", "jxxvlz64-firstmark-rho-pasta-making/01.webp", (0.04, 0, 0.92, 1)),
-    ("talk", f"{TQ}/33220059-9881-4EA8-B53C-0ED5FAB7F9AB_1_201_a.webp", (0.1, 0.25, 1, 1)),
-    ("sundaes", f"{MIXER}/IMG_8178.webp", (0, 0.05, 1, 1)),
 ]
 
 
 def prints(height=840):
     for name, source, (left, top, right, bottom) in PRINTS:
-        photo = Image.open(EVENTS / source).convert("RGB")
+        photo = Image.open(EVENTS / source)
+        icc = photo.info.get("icc_profile")
+        photo = photo.convert("RGB")
+        if icc:
+            profile = ImageCms.ImageCmsProfile(io.BytesIO(icc))
+            photo = ImageCms.profileToProfile(
+                photo, profile, ImageCms.createProfile("sRGB")
+            )
         w, h = photo.size
         photo = photo.crop((int(left * w), int(top * h), int(right * w), int(bottom * h)))
         if photo.height > height:
             size = (round(photo.width * height / photo.height), height)
             photo = photo.resize(size, Image.Resampling.LANCZOS)
-        a = rich(np.asarray(photo, float) / 255)
-        Image.fromarray((a * 255).round().astype("uint8")).save(
-            OUT / f"{name}.webp", "WEBP", quality=80, method=6
-        )
+        photo.info.clear()
+        photo.save(OUT / f"{name}.webp", "WEBP", quality=80, method=6)
         print(name, photo.size)
 
 
@@ -223,4 +209,3 @@ if __name__ == "__main__":
     button()
     prints()
     ink("arch", ARCH, np.array([0, 0, 0]), (255, 255, 255), 11)
-    ink("drift", DRIFT, np.array([255, 255, 255]), (0, 0, 0), 23)

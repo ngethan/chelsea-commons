@@ -29,16 +29,22 @@ function NotFound() {
 					className="min-[700px]:w-[62%]"
 				/>
 				<div className="px-4 md:px-10 pt-10 md:pt-12">
-					<PageTitle className="max-w-[9em]">
-						Nothing at this address.
-					</PageTitle>
+					<PageTitle className="max-w-[9em]">Nothing happened here.</PageTitle>
 					<p className="mt-8 md:mt-10 text-lg">
-						404. The page you're looking for doesn't exist or has moved.{" "}
+						404. The page you're looking for doesn't exist or has moved. See
+						what did happen at{" "}
+						<Link
+							to="/events"
+							className="link-static underline underline-offset-4 whitespace-nowrap"
+						>
+							past events
+						</Link>
+						, or go{" "}
 						<Link
 							to="/"
 							className="link-static underline underline-offset-4 whitespace-nowrap"
 						>
-							Back to home
+							back to home
 						</Link>
 					</p>
 				</div>

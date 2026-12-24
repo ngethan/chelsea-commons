@@ -12,12 +12,7 @@ type View = {
 	starts?: number;
 };
 const PAINTINGS = {
-	city: {
-		alt: "A painting of Midtown Manhattan over brick rooftops in low sun",
-		wide: [2752, 1168],
-		tall: [1200, 1538],
-	},
-	// The same Midtown, with a low city and open sky on its left for text to sit in.
+	// Midtown, with a low city and open sky on its left for text to sit in.
 	rise: {
 		alt: "A painting of old Manhattan rooftops climbing to the Midtown towers in low sun",
 		wide: [2752, 1216],

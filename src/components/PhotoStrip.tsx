@@ -1,32 +1,30 @@
 import { ScrollVelocityRow } from "./ui/scroll-based-velocity";
 
-// WebP id in public/orbit, description, width / height
+// WebP id in public/orbit, width / height and description. Oldest event first.
 const PHOTOS = [
-	[15, "Friends on the rooftop", 1],
-	[34, "By the Statue of Liberty", 3 / 2],
-	[5, "Friends at dinner", 1],
-	[14, "Making pasta", 16 / 9],
-	[16, "Rooftop mixer", 1],
-	[10, "Boat party", 3 / 2],
-	[26, "Dinner with M13", 1],
-	[32, "Builders Cup", 3 / 2],
-	[1, "Poker night", 3 / 4],
-	[13, "Sidewalk dinner", 4 / 3],
+	[1, 3 / 4, "Poker night with Pareto"],
+	[26, 1, "Dinner with M13"],
+	[5, 1, "Friends at dinner"],
+	[16, 1, "Rooftop mixer"],
+	[15, 1, "Friends on the rooftop"],
+	[13, 4 / 3, "Sidewalk dinner with Soxton"],
+	[32, 3 / 2, "The team at the Builders Cup hackathon"],
+	[14, 16 / 9, "Making pasta"],
+	[34, 3 / 2, "By the Statue of Liberty"],
+	[10, 3 / 2, "Boat party"],
 ] as const;
-
-const TILTS = ["-rotate-2", "rotate-1", "rotate-2", "-rotate-1"];
 
 export function PhotoStrip() {
 	return (
 		<ScrollVelocityRow baseVelocity={1} direction={-1} lockDirection>
-			{PHOTOS.map(([id, label, ratio], i) => (
+			{PHOTOS.map(([id, ratio, label]) => (
 				<img
 					key={id}
 					src={`/orbit/${id}.webp`}
 					alt={label}
 					decoding="async"
 					style={{ aspectRatio: ratio }}
-					className={`my-6 mx-2 md:mx-3 h-[clamp(150px,18vw,290px)] rounded-[5px] object-cover ${TILTS[i % TILTS.length]}`}
+					className="mx-2 my-6 h-[clamp(150px,18vw,290px)] rounded-[5px] object-cover md:mx-3"
 				/>
 			))}
 		</ScrollVelocityRow>

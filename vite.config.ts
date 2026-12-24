@@ -12,10 +12,17 @@ const config = defineConfig({
 		}),
 		tailwindcss(),
 		tanstackStart({
+			// Pages are found by following links from these. Home is where that starts by
+			// default, but it is rendered on request, so it can't. Nothing links to /rebrand.
+			pages: [{ path: "/about" }, { path: "/rebrand" }],
 			prerender: {
 				enabled: true,
 				filter: ({ path }: { path: string }) =>
-					!path.startsWith("/admin") && !path.startsWith("/sign-in"),
+					!path.startsWith("/admin") &&
+					!path.startsWith("/sign-in") &&
+					// These two show today's upcoming events.
+					path !== "/" &&
+					path !== "/events",
 				autoSubfolderIndex: true,
 				concurrency: 14,
 				crawlLinks: true,

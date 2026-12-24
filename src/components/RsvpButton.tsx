@@ -1,10 +1,11 @@
 import { useRef } from "react";
+import { readyStamp, stamp } from "../lib/stamp";
 import { cn } from "../lib/utils";
 
 // Long enough to see, however quick the tap.
 const HOLD = 180;
 
-/** A rough block of ink: it redraws itself on hover and stamps down on press. */
+/** A rough block of ink: it redraws itself on hover and stamps itself on press. */
 export function RsvpButton({
 	href = "/rsvp",
 	className,
@@ -15,6 +16,7 @@ export function RsvpButton({
 	const link = useRef<HTMLAnchorElement>(null);
 	const lift = useRef<ReturnType<typeof setTimeout>>(undefined);
 	function press() {
+		readyStamp();
 		clearTimeout(lift.current);
 		link.current?.setAttribute("data-pressed", "");
 	}
@@ -37,9 +39,10 @@ export function RsvpButton({
 			onPointerCancel={release}
 			onPointerLeave={release}
 			// The keyboard sends no pointer events, only a click.
-			onClick={() => {
+			onClick={(event) => {
 				press();
 				release();
+				stamp(event);
 			}}
 		>
 			<span aria-hidden="true" className="rsvp-drops" />

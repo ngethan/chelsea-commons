@@ -1,39 +1,18 @@
 import { Pause, Play } from "lucide-react";
 import { cubicBezier } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { FEELS, chosen } from "./feels";
+import { fill, photos } from "./heroPhotos";
+import { show } from "./opening/show";
 
-// WebP id, description, width in the ring, and the part of the photo shown
-// there (left, top, right and bottom, as shares). Five strong photos are large,
-// with a small, a medium and a small one between each pair.
-const photos = [
-	[10, "Boat party", 1.25, [0, 0.08, 1, 0.92]],
-	[7, "Talking across the table", 0.48, [0.3, 0.35, 1, 0.85]],
-	[27, "Pizza and board games at Harvey", 0.75, [0, 0.27, 1, 0.92]],
-	[11, "Dinner by the wine shelves", 0.4, [0, 0.3, 0.5, 1]],
-	[15, "Friends on the rooftop", 1.2, [0.05, 0.2, 1, 0.78]],
-	[14, "Making pasta", 0.42, [0.6, 0.08, 1, 0.72]],
-	[9, "Dinner with Cory Levy", 0.9, [0.04, 0.2, 0.96, 0.66]],
-	[34, "By the Statue of Liberty", 0.36, [0.3, 0, 0.78, 0.92]],
-	[32, "Builders Cup", 1.05, [0.13, 0, 0.93, 0.92]],
-	[2, "Dinner by candlelight", 0.38, [0, 0.55, 0.5, 1]],
-	[28, "Stripe dinner", 0.8, [0, 0.1, 1, 0.95]],
-	[16, "Rooftop mixer", 0.62, [0, 0.38, 1, 0.72]],
-	[1, "Poker night", 0.98, [0.1, 0.07, 1, 0.61]],
-	[13, "Sidewalk dinner", 0.42, [0.22, 0.28, 0.95, 0.95]],
-	[5, "Friends at dinner", 0.8, [0, 0.46, 1, 0.86]],
-	[26, "Dinner with M13", 0.5, [0.05, 0.4, 1, 0.95]],
-	[33, "Rooftop social", 1.25, [0.04, 0.12, 0.96, 0.85]],
-	[29, "Dinner with Lerer Hippeau", 0.55, [0, 0.28, 1, 0.75]],
-	[19, "Builders Cup team", 0.6, [0.1, 0.3, 0.9, 0.9]],
-] as const;
 const count = photos.length;
 const step = (2 * Math.PI) / count;
 
 // Each print takes as much of the ring as it is wide, so the gaps are even.
-const GAP = 0.19;
+const GAP = 0.22;
 const around = photos.reduce((sum, [, , wide]) => sum + wide + GAP, 0);
-let taken = -photos[0][2] / 2;
+// The latest event starts at the front, with the ones before it to its left.
+const latest = count - 1;
+let taken = photos[latest][2] / 2 + GAP - around;
 const places = photos.map(([, , wide]) => {
 	const middle = taken + wide / 2;
 	taken += wide + GAP;
@@ -46,9 +25,18 @@ const settle = cubicBezier(0.07, 0.73, 0.25, 0.96);
 
 // Only a fast pointer moves the ring. Speeds are in screens a second, averaged
 // so that a small, quick movement doesn't count either.
-const SLOW = 1.1;
+const SLOW = 1.05;
 const FAST = 1.8;
-const AVERAGE = 0.1;
+const AVERAGE = 0.085;
+/** How soon the ring picks up speed, leans and opens. */
+const PICKUP = 10;
+const EASE = 6;
+/** The most a fast sweep does: radians a second, degrees, share of the way open. */
+const SPIN = 1.55;
+const LEAN = 3.4;
+const OPEN = 0.58;
+/** How much of a swipe's speed the ring keeps after the finger lifts. */
+const TOSS = 0.43;
 
 /** Eases toward a goal without ever passing it. */
 type Spring = { at: number; speed: number };
@@ -85,6 +73,7 @@ export function PhotoOrbit() {
 		let last = 0;
 		let arrived = 0;
 		let ready = false;
+		let staged = false;
 		// The air: distance pushed since the last frame, then its smoothed speed.
 		const push = { x: 0, y: 0 };
 		const air = { x: 0, y: 0 };
@@ -108,7 +97,7 @@ export function PhotoOrbit() {
 			w: number;
 			h: number;
 			/** Left, top, right and bottom insets, in the ring and in the strip. */
-			ring: number[];
+			inset: number[];
 			strip: number[];
 			ringScale: number;
 		}[] = [];
@@ -124,6 +113,16 @@ export function PhotoOrbit() {
 			const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
 			last = now;
 			const still = reduced.matches;
+			const { shot } = show;
+			const t = shot ? show.clock(now) : 0;
+			if (shot && !staged) {
+				// The opening brings the photos in, so there is no arrival after it.
+				ready = true;
+				arrived = ARRIVAL;
+				for (const arrival of arrivals) arrival.shown = 0;
+			} else if (staged && !shot && show.skipped)
+				for (const arrival of arrivals) arrival.shown = 0;
+			staged = !!shot;
 			const frozen = freeze.current || still;
 			const ease = (rate: number) => 1 - Math.exp(-rate * dt);
 			const goal = still
@@ -162,53 +161,89 @@ export function PhotoOrbit() {
 			const away = (1 - settle(Math.min(1, arrived / ARRIVAL))) * (1 - flat);
 			const wide = Math.max(0, opened.at) * (1 - flat);
 			const rotation = phase + flat * 0.28 - 0.9 * away;
-			const rise = height * 0.287;
-			const leaning = `rotateX(${-lean.y.at * (1 - flat)}deg) rotateY(${lean.x.at * (1 - flat)}deg)`;
+			const rise = height * (phone ? 0.274 : 0.293);
 			for (const [i, card] of cards.entries()) {
-				const place = places[i] * (1 - flat) + i * step * flat;
-				const target = place + rotation;
-				// Increase spacing on the tight turns without disturbing the strip.
-				const angle = phone
-					? target
-					: target - 0.08 * Math.sin(2 * target) * (1 - flat);
+				const held = shot?.(i, t);
+				const free = held?.free ?? 1;
+				const spread = held?.spread ?? 1;
+				const arrival = arrivals[i];
+				// Still behind the opening's photo, so it needn't fade in.
+				if (free === 0 && arrival.loaded) arrival.shown = 1;
+				const place = places[i] * (1 - flat) + (i - latest) * step * flat;
+				const target = place + rotation + (held?.turn ?? 0);
+				// More room in front, where prints are largest, and on the tight turns.
+				// These and the sizes below were searched together, so that nothing
+				// touches at any point of the turn. Change one and check them all.
+				const angle =
+					target +
+					(1 - flat) *
+						(phone
+							? 0.17 * Math.sin(target) - 0.12 * Math.sin(2 * target)
+							: 0.13 * Math.sin(target) - 0.17 * Math.sin(2 * target));
 				const side = Math.sin(angle);
 				const depth = Math.cos(angle);
-				const far = Math.max(0, -depth);
+				const far = Math.max(0, -depth) * free;
 				const jitter = Math.sin(i * 8.2);
-				const z = depth * 0.22 * (1 - flat);
+				const z = depth * 0.22 * (1 - flat) * free;
+				const loose = (1 - flat) * free;
 				// Keep the projected ellipse centered while perspective sizes each print.
 				const distance = 1 - z;
 				const out = 1 + 0.26 * away;
-				const dx = side * radius * (out + 0.09 * wide) + width * 0.003 * jitter;
+				const dx =
+					side * radius * spread * (out + 0.09 * wide) + width * 0.003 * jitter;
 				const dy =
-					depth * rise * (out + (phone ? 0.1 : 0.24) * wide) +
-					height * (0.008 * jitter - 0.017 * side);
+					depth * rise * spread * (out + (phone ? 0.1 : 0.24) * wide) +
+					height * (0.008 * jitter - 0.017 * side + 0.017 * depth ** 2);
 				const stripX = (Math.atan2(side, depth) / step) * stripStep;
 				const mix = flat * Math.max(0, 1 - 2 * far);
-				const px = dx * (1 - mix) + stripX * mix;
-				const py = dy * (1 - mix) + height * 0.31 * mix;
+				const box = held?.box;
+				const px = (dx * (1 - mix) + stripX * mix) * free;
+				const py = (dy * (1 - mix) + height * 0.31 * mix) * free;
 				const hidden =
 					Math.abs(px) > width / 2 + stripStep || flat * far >= 1 / 6;
 				if (card.hidden !== hidden) card.hidden = hidden;
 				if (hidden) continue;
-				const { w, h, ring, strip, ringScale } = prints[i];
-				const growth = (1 - flat) * (1 - 0.39 * side ** 2) * ringScale + flat;
+				const { w, h, inset, strip, ringScale } = prints[i];
+				let growth =
+					(1 - flat) * (1 - (phone ? 0.43 : 0.22) * side ** 2) * ringScale +
+					flat;
 				// Recrop only as the prints grow, so the visible edges glide together.
 				const crop = flat / growth;
-				const [l, t, r, b] = ring.map((v, n) => v + (strip[n] - v) * crop);
-				const corner = 5 / ringScale + (5 - 5 / ringScale) * flat;
+				let edges = inset.map((v, n) => v + (strip[n] - v) * crop);
+				let corner = 5 / ringScale + (5 - 5 / ringScale) * flat;
+				if (box && free < 1) {
+					// Fill the box with the same crop, then glide every edge home.
+					const { scale, left, top } = fill(photos[i][3], { w, h }, box);
+					const boxed = [
+						left,
+						top,
+						w - left - box.w / scale,
+						h - top - box.h / scale,
+					];
+					// It shrinks a little ahead of its move, so they don't tangle.
+					const sized = free ** 0.6;
+					const grown = scale * (1 - sized) + growth * sized;
+					edges = edges.map(
+						(v, n) =>
+							(boxed[n] * scale * (1 - sized) + v * growth * sized) / grown,
+					);
+					corner = (5 * (1 - sized) + corner * growth * sized) / grown;
+					growth = grown;
+				}
+				const [left, top, right, bottom] = edges;
 				images[i].style.clipPath =
-					`inset(${t}px ${r}px ${b}px ${l}px round ${corner}px)`;
-				const middle = `${(l + w - r) / 2}px`;
-				const center = `${(t + h - b) / 2}px`;
+					`inset(${top}px ${right}px ${bottom}px ${left}px round ${corner}px)`;
+				const middle = `${(left + w - right) / 2}px`;
+				const center = `${(top + h - bottom) / 2}px`;
+				card.style.zIndex = held?.first ? "1" : "";
 				card.style.transformOrigin = `${middle} ${center}`;
-				card.style.transform = `translate(-${middle},-${center}) ${leaning} translate3d(${px * distance}px,${py * distance}px,${z * 1000}px) rotateY(${side * 16 * (1 - flat)}deg) rotateX(${depth * -8 * (1 - flat)}deg) rotateZ(${(jitter * 3.5 + side * 2) * (1 - flat)}deg) scale(${growth})`;
+				card.style.transform = `translate(-${middle},-${center}) rotateX(${-lean.y.at * loose}deg) rotateY(${lean.x.at * loose}deg) translate3d(${px * distance}px,${py * distance}px,${z * 1000}px) rotateY(${side * 16 * loose}deg) rotateX(${depth * -8 * loose}deg) rotateZ(${(jitter * 3.5 + side * 2) * loose}deg) scale(${growth})`;
 				card.style.opacity = String(
 					(1 - far * 0.4) *
-						(frozen ? 1 : arrivals[i].shown) *
+						(frozen ? 1 : arrival.shown) *
 						Math.max(0, 1 - flat * far * 6),
 				);
-				card.style.filter =
+				images[i].style.filter =
 					far > 0
 						? `blur(${((far ** 2 * 1.6) / ringScale).toFixed(2)}px) saturate(${(1 - far * 0.25).toFixed(2)})`
 						: "none";
@@ -216,8 +251,6 @@ export function PhotoOrbit() {
 		}
 		/** Everything here moves the ring as a whole, never one photo. */
 		function react(dt: number) {
-			const feel = FEELS[chosen.feel];
-			root.style.cursor = feel.toss === null ? "auto" : "";
 			// On a phone the page's own scroll is the push.
 			if (touch.matches) push.y -= scrollY - scrolled;
 			const pressing = touch.matches && scrollY !== scrolled;
@@ -235,14 +268,13 @@ export function PhotoOrbit() {
 			// Pushing near the front turns it with you, behind it the other way, so
 			// circles stir it. The middle counts as front, which is nearer.
 			const reach = (v: number) => Math.max(-1, Math.min(1, v));
-			const armX = pressing ? 1 : feel.stir ? reach(targetX * 2.2) : 0;
-			const armY = pressing ? 0 : feel.stir ? reach(targetY * 2.6 + 0.5) : 1;
-			const spin = press ? 0 : feel.spin * (armY * wx - armX * wy);
-			velocity += (spin - velocity) * (1 - Math.exp(-8 * force ** 2 * dt));
-			const stiffness = feel.reach ? 2 : 5;
-			pull(lean.x, feel.gust * wx + feel.reach * 2 * targetX, dt, stiffness);
-			pull(lean.y, feel.gust * wy + feel.reach * 2 * targetY, dt, stiffness);
-			pull(opened, feel.open * force ** 1.5, dt, 5);
+			const armX = pressing ? 1 : reach(targetX * 2.2);
+			const armY = pressing ? 0 : reach(targetY * 2.6 + 0.5);
+			const spin = press ? 0 : SPIN * (armY * wx - armX * wy);
+			velocity += (spin - velocity) * (1 - Math.exp(-PICKUP * force ** 2 * dt));
+			pull(lean.x, LEAN * wx, dt, EASE);
+			pull(lean.y, LEAN * wy, dt, EASE);
+			pull(opened, OPEN * force ** 1.5, dt, EASE);
 			for (const arrival of arrivals)
 				if (ready && arrival.loaded)
 					arrival.shown = Math.min(1, arrival.shown + dt / 0.4);
@@ -254,10 +286,10 @@ export function PhotoOrbit() {
 			width = root.clientWidth;
 			height = root.clientHeight;
 			phone = width < 700 || height > width * 1.1;
-			radius = width * (phone ? 1.23 : 0.44);
+			radius = width * (phone ? 1.18 : 0.408);
 			size = phone
-				? Math.min(width * 0.35, height * 0.163)
-				: Math.min(width * 0.112, height * 0.195);
+				? Math.min(width * 0.47, height * 0.217)
+				: Math.min(width * 0.142, height * 0.228);
 			// Lay out at full strip resolution, then scale down into the ring.
 			const stripHeight = Math.min(
 				width * (phone ? 0.42 : 0.19),
@@ -278,7 +310,7 @@ export function PhotoOrbit() {
 				prints[i] = {
 					w,
 					h,
-					ring: [l * w, t * h, (1 - r) * w, (1 - b) * h],
+					inset: [l * w, t * h, (1 - r) * w, (1 - b) * h],
 					strip: [cropX, cropY, cropX, cropY],
 					ringScale: (size * wide) / (w * (r - l)),
 				};
@@ -292,7 +324,6 @@ export function PhotoOrbit() {
 		}
 		function down(e: PointerEvent) {
 			if (!e.isPrimary || e.button !== 0) return;
-			if (FEELS[chosen.feel].toss === null) return;
 			press = e;
 			previous = e.clientX;
 			stamp = e.timeStamp;
@@ -337,9 +368,7 @@ export function PhotoOrbit() {
 			velocity =
 				e.type === "pointercancel" || freeze.current || reduced.matches
 					? 0
-					: releaseSpeed *
-						(FEELS[chosen.feel].toss ?? 0) *
-						Math.exp(-(e.timeStamp - stamp) / 75);
+					: releaseSpeed * TOSS * Math.exp(-(e.timeStamp - stamp) / 75);
 			requestDraw();
 		}
 		// Arrive together. Any print slower than this fades in where it belongs.
@@ -410,6 +439,7 @@ export function PhotoOrbit() {
 			</button>
 			<div
 				ref={scene}
+				data-ring
 				className="absolute inset-0 cursor-grab active:cursor-grabbing touch-pan-y touch-pinch-zoom select-none perspective-[1000px] isolate"
 			>
 				{photos.map(([id, label]) => (

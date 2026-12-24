@@ -4,7 +4,6 @@ import { PageTitle } from "../components/PageTitle";
 import { Painting } from "../components/Painting";
 import { PhotoStrip } from "../components/PhotoStrip";
 import { TwoCoastsFooter } from "../components/TwoCoastsFooter";
-import { getDisplayEvents, isUpcoming, useToday } from "../lib/lumaEvents";
 import { buildSeoTags } from "../site-config";
 
 export const Route = createFileRoute("/about")({
@@ -35,15 +34,6 @@ const COHORT_PLACES =
 	"They came from Harvard, Yale, and UC Berkeley, and worked at Ramp, Figma, JPMorgan, and BlackRock.";
 
 function WhoWeAre() {
-	const today = useToday();
-	const eventsHosted = getDisplayEvents().filter(
-		(event) => !isUpcoming(event, today),
-	).length;
-	const stats = [
-		...COHORT_STATS,
-		{ value: eventsHosted, label: "events hosted" },
-	];
-
 	return (
 		<div className="relative">
 			<Navbar />
@@ -75,16 +65,16 @@ function WhoWeAre() {
 					<p className="mt-8 md:mt-14 mb-16 md:mb-32 max-w-[27em] text-[clamp(1.75rem,3.6vw,4.25rem)] leading-[1.1] tracking-[-.03em] text-pretty">
 						{COHORT_PLACES}
 					</p>
-					<dl className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 md:gap-x-8 gap-y-12">
-						{stats.map((stat) => (
+					<dl className="grid grid-cols-3 gap-x-4 md:gap-x-8 gap-y-12">
+						{COHORT_STATS.map((stat) => (
 							<div
 								key={stat.label}
 								className="flex flex-col-reverse justify-end gap-3 md:gap-5"
 							>
-								<dt className="max-w-[13em] text-balance text-base md:text-lg leading-snug">
+								<dt className="max-w-[13em] text-sm md:text-xl leading-snug">
 									{stat.label}
 								</dt>
-								<dd className="text-[clamp(4rem,8vw,8.5rem)] leading-[.8] tracking-[-.06em] tabular-nums">
+								<dd className="text-[clamp(3.75rem,13vw,14rem)] leading-[.8] tracking-[-.06em] tabular-nums">
 									{stat.value}
 								</dd>
 							</div>
