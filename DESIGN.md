@@ -165,6 +165,20 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
   springs back past where it rests. It ignores small and slow cursor movements,
   so crossing it on the way to RSVP doesn't disturb it. A fast sweep turns, leans
   and opens it a little, then fades out. A swipe or scroll is just as calm.
+- **Opening** (`src/components/opening/`): just under 3 seconds, once per visit, on
+  whichever of Home, Who we are or Events somebody lands on. Eleven photos switch
+  around one fixed point, fast at first and slower with every cut, like a wheel
+  coming to rest. Tall, wide and square take turns and grow toward the last one,
+  which opens into the whole ring, and the page is seen through it. Cuts are
+  hard, never fades, and every photo is drawn before the first cut. Any scroll,
+  tap or key skips it. It never waits more than 1.1 seconds for photos: it uses
+  the ones it has, or goes straight to the page with fewer than five. So do
+  reduced motion and no JavaScript. Add `?intro` to the address to replay it.
+  All the photos' outlines together cover 20,872 square pixels on every screen,
+  which keeps quick cuts under the flashing-area limit for photosensitive people
+  (21,824). A test checks it, so don't make them larger.
+  `cycle.ts` holds the photos and pace, and `ring.ts` the part that opens, so
+  another hero can take over from the last photo.
 - **PhotoStrip** (`src/components/PhotoStrip.tsx`): small, slightly tilted prints
   in a slow row. Used on Who we are and the 404 page.
 - **Logo row** (`src/components/LogoMarquee.tsx`, which holds the partner list):

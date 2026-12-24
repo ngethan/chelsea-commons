@@ -23,7 +23,10 @@ function App() {
 		<div className="relative">
 			<Navbar className="absolute top-0 inset-x-0 z-10" />
 			<main>
-				<section className="relative grid place-items-center h-[var(--stable-vh,100svh)] min-h-[540px] overflow-clip">
+				<section
+					data-hero
+					className="relative grid place-items-center h-[var(--stable-vh,100svh)] min-h-[540px] overflow-clip"
+				>
 					<PhotoOrbit />
 					<h1 className="relative pointer-events-none select-none font-medium text-center text-[min(17vw,8.5svh)] min-[700px]:text-[min(7.75vw,11.8svh)] tracking-[-.045em] leading-[.94]">
 						Ambition
