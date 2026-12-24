@@ -165,10 +165,11 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
   spins and opens it, and after a sudden stop the photos swing past and settle,
   the front ones most. A swipe or scroll does the same on a phone. Photos only
   ever move outward or along the ring, so none can cover the headline.
-- **Opening** (`src/components/opening/`): about 2.6 seconds, once per visit, on
+- **Opening** (`src/components/opening/`): just under 3 seconds, once per visit, on
   whichever of Home, Who we are or Events somebody lands on. Eleven photos switch
-  in one small, fixed spot, faster and faster, then the last one opens into the
-  whole ring and the page is seen through it. Cuts are hard, never fades, and
+  in one small, fixed spot, fast at first and slower with every cut, like a wheel
+  coming to rest. The last one opens into the whole ring and the page is seen
+  through it. Cuts are hard, never fades, and
   every photo is drawn before the first cut. Any scroll, tap or key skips it. It
   never waits more than 1.1 seconds for photos: it uses the ones it has, or
   goes straight to the page with fewer than five. So do reduced motion and no

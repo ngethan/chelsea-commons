@@ -10,18 +10,19 @@ function framesUp(count: number, wobble = 0) {
 	return up;
 }
 
-test("each photo is up for less time than the one before, until the hold", () => {
+test("each photo is up for longer than the one before", () => {
 	const up = framesUp(CYCLE.length);
 	const turns = up.slice(0, -1);
-	expect(turns).toEqual([...turns].sort((a, b) => b - a));
-	expect(Math.min(...up)).toBeGreaterThanOrEqual(4);
-	expect(up.at(-1)).toBeGreaterThan(4);
+	for (const [n, turn] of turns.entries())
+		if (n) expect(turn).toBeGreaterThan(turns[n - 1]);
 	expect(framesUp(CYCLE.length, 0.004)).toEqual(up);
 });
 
 test("fewer photos make a shorter cycle that still ends on the last", () => {
 	expect(cycleLength(5)).toBeLessThan(cycleLength(CYCLE.length));
 	expect(turnAt(cycleLength(5), 5)).toBe(4);
+	expect(framesUp(5)[0]).toBe(framesUp(CYCLE.length)[0]);
+	expect(framesUp(5)[3]).toBe(framesUp(CYCLE.length)[9]);
 });
 
 test("the spot stays under the flashing-area limit", () => {

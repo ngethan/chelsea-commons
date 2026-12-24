@@ -8,10 +8,13 @@ import { fill, photos } from "../heroPhotos";
 
 // WebP ids. Small groups and crowds, indoors and out, getting lighter overall.
 export const CYCLE = [34, 28, 19, 2, 10, 5, 13, 32, 33, 9, 15];
-/** How long each photo before the last stays, in sixtieths of a second. */
-const TURNS = [11, 8, 7, 6, 6, 5, 5, 4, 4, 4];
-/** Seconds the last one holds before the hero takes it. */
-const HOLD = 0.1;
+/**
+ * How long each photo before the last stays, in sixtieths of a second. Every
+ * cut is slower than the one before, like a wheel coming to rest.
+ */
+const TURNS = [3, 4, 5, 6, 7, 8, 10, 12, 14, 17];
+/** Seconds the last one holds. The slow start of the move adds to it. */
+const HOLD = 0.05;
 /**
  * CSS pixels, the same on every screen. Quick cuts are safe for photosensitive
  * people below a quarter of a 341 x 256 area (WCAG 2.3.1), which is 21,824
@@ -42,18 +45,26 @@ export function loadCycle() {
 	};
 }
 
+/** With fewer photos it still starts as fast and ends as slow. */
+const turnsFor = (count: number) =>
+	Array.from(
+		{ length: count - 1 },
+		(_, n) => TURNS[Math.round((n * (TURNS.length - 1)) / (count - 2))],
+	);
+
 /** Which photo is up at `t` seconds, out of `count`. */
 export function turnAt(t: number, count: number) {
 	// Half a frame early, so a screen's own rounding can't move a cut.
 	let left = Math.floor(t * 60 + 0.5);
+	const turns = turnsFor(count);
 	let n = 0;
-	while (n < count - 1 && left >= TURNS[n]) left -= TURNS[n++];
+	while (n < count - 1 && left >= turns[n]) left -= turns[n++];
 	return n;
 }
 
 /** Seconds until the hero opens. */
 export const cycleLength = (count: number) =>
-	TURNS.slice(0, count - 1).reduce((sum, n) => sum + n, 0) / 60 + HOLD;
+	turnsFor(count).reduce((sum, n) => sum + n, 0) / 60 + HOLD;
 
 /** Draws the photos at their final size up front, so a cut is only a copy. */
 export function startCycle(canvas: HTMLCanvasElement, ready: Loaded[]) {

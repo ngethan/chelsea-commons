@@ -9,6 +9,8 @@ const SKIPS = ["scroll", "wheel", "pointerdown", "keydown"] as const;
 /** The longest it waits for photos, from first paint. Then it uses what it has. */
 const PHOTOS = 1100;
 const FEWEST = 5;
+/** The most frames it spends painting under the cover before it starts. */
+const WARM_UP = 15;
 
 /** The first thing a visitor sees, on whichever public page they land. */
 export function Opening() {
@@ -107,7 +109,8 @@ function play(stage: HTMLElement, done: () => void) {
 			shot: (i: number, t: number) => opening.shot(i, t - cycle.length),
 			skipped: false,
 			time: 0,
-			last: 0,
+			// Stops the clock until the first cut can land on time.
+			last: Number.POSITIVE_INFINITY,
 		});
 		try {
 			sessionStorage.setItem("cc-intro", "1");
@@ -119,13 +122,26 @@ function play(stage: HTMLElement, done: () => void) {
 			opening.frame(t - cycle.length);
 		}
 		draw(0);
-		root.dataset.playing = "";
-		frame = requestAnimationFrame(function next(now) {
+		let before = 0;
+		let quick = 0;
+		let frames = 0;
+		frame = requestAnimationFrame(function warm(now) {
+			quick = before && now - before < 25 ? quick + 1 : 0;
+			before = now;
+			frames++;
+			const start = quick >= 2 || frames >= WARM_UP;
+			if (start) {
+				show.last = 0;
+				root.dataset.playing = "";
+			}
+			frame = requestAnimationFrame(start ? next : warm);
+		});
+		function next(now: number) {
 			const t = show.clock(now);
 			if (t >= cycle.length + opening.length) return end();
 			draw(t);
 			frame = requestAnimationFrame(next);
-		});
+		}
 	});
 	return leave;
 }
