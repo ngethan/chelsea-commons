@@ -755,18 +755,6 @@ html[data-resizing] * {
 	rotate: 180deg;
 }
 
-/* One print of the pile is up. The new one lands on the last, which then goes. */
-.pointed {
-	opacity: 0;
-	transform: scale(1.04);
-	transition: opacity 0s 0.12s, transform 0s 0.12s;
-}
-.pointed[data-up] {
-	z-index: 1;
-	opacity: 1;
-	transform: none;
-	transition: opacity 0.05s, transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
 /* Blue ink can't show on blue paper, so there a touch turns the button white. */
 .on-blue .rsvp:is(:focus-visible, [data-pressed]) {
 	color: #0652de;
