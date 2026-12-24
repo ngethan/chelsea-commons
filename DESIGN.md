@@ -138,8 +138,10 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
 ## 6. Components
 
 - **Navbar** (`src/components/Navbar.tsx`): the name on the left; "Who we are",
-  "Events" and the RSVP button on the right. The same on phones, with no
-  menu button. The current page is underlined. Page titles match these labels.
+  "Events" and the RSVP button on the right. On phones the links move into a
+  menu, a white sheet with large regular-weight links, behind a plain two-line
+  control. Buttons stay in the bar: add them to `Actions`. The current page is
+  underlined. Page titles match these labels.
 - **RSVP** (`src/components/RsvpButton.tsx`): a rough block of black ink with the
   word centred in it, level with the other links. It turns blue the instant it is
   touched and fades back slowly. Hover and focus make the outline redraw itself for

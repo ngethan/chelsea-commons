@@ -19,8 +19,7 @@ export const Route = createFileRoute("/events")({
 	head: () =>
 		buildSeoTags({
 			title: "Events - Chelsea Commons",
-			description:
-				"Events, dinners, and gatherings throughout Summer 2026 in NYC",
+			description: "Dinners, mixers, and events hosted by Chelsea Commons.",
 			path: "/events",
 		}),
 	component: Events,

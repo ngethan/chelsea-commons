@@ -293,7 +293,7 @@ export function TwoCoastsFooter() {
 			aria-label="Chelsea Commons"
 			className="relative overflow-clip bg-white text-black"
 		>
-			<div className="relative z-10 flex flex-col gap-8 px-6 pt-24 pb-12 min-[700px]:flex-row min-[700px]:items-start min-[700px]:justify-between md:px-12 min-[700px]:pt-32 min-[700px]:pb-[62px]">
+			<div className="relative z-10 flex flex-col gap-8 px-4 pt-24 pb-12 min-[700px]:flex-row min-[700px]:items-start min-[700px]:justify-between md:px-10 min-[700px]:pt-32 min-[700px]:pb-[62px]">
 				<p className="shrink-0 text-base">New York and San Francisco</p>
 				<nav
 					aria-label="Footer"

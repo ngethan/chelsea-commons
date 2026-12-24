@@ -105,10 +105,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 		name: "Chelsea Commons",
 		url: "https://chelseacommons.co",
 		logo: "https://chelseacommons.co/og.png",
-		description:
-			pathname === "/"
-				? homeDescription
-				: "A community of young, ambitious builders, operators, and founders in New York, with a new cohort living together in Chelsea each summer.",
+		description: homeDescription,
 		address: {
 			"@type": "PostalAddress",
 			addressLocality: "New York",

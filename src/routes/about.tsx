@@ -10,7 +10,8 @@ export const Route = createFileRoute("/about")({
 	head: () =>
 		buildSeoTags({
 			title: "Who we are - Chelsea Commons",
-			description: "Learn more about why we're building Chelsea Commons.",
+			description:
+				"Founders, researchers, and engineers living together in Chelsea. A new cohort every season, at the center of a growing community across New York.",
 			path: "/about",
 		}),
 	component: WhoWeAre,
