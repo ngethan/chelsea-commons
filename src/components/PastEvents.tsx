@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { glide } from "../lib/glide";
-import { cn } from "../lib/utils";
 
 // File in public/print, description, width / height, tilt in degrees
 const ROWS = [
@@ -93,7 +92,7 @@ function Row({
 						src={`/print/${name}.webp`}
 						alt={label}
 						style={{ aspectRatio: ratio, rotate: `${tilt}deg` }}
-						className="box-content h-[62vw] w-auto max-w-none shrink-0 border-[7px] border-white bg-white object-cover md:h-[min(27vw,54svh)] md:border-[10px]"
+						className="h-[62vw] w-auto max-w-none shrink-0 object-cover md:h-[min(27vw,54svh)]"
 					/>
 				))}
 			</div>
@@ -101,55 +100,26 @@ function Row({
 	);
 }
 
-/** An ink drawing that redraws itself for a few seconds each time it appears. */
-function Ink({ name, className }: { name: string; className: string }) {
-	const box = useRef<HTMLDivElement>(null);
-	useEffect(() => {
-		const root = box.current;
-		if (!root) return;
-		const watching = new IntersectionObserver(([entry]) => {
-			root.classList.toggle("drawing", entry.isIntersecting);
-		});
-		watching.observe(root);
-		return () => watching.disconnect();
-	}, []);
-	return (
-		<div
-			ref={box}
-			aria-hidden="true"
-			className={cn(
-				"ink absolute aspect-square overflow-hidden pointer-events-none",
-				className,
-			)}
-		>
-			<img
-				alt=""
-				loading="lazy"
-				decoding="async"
-				src={`/print/${name}.webp`}
-				className="redraw h-full w-[400%] max-w-none"
-			/>
-		</div>
-	);
-}
-
 export function PastEvents() {
 	return (
-		<section className="printed relative isolate overflow-clip pt-52 pb-44 text-white md:pt-60 md:pb-36">
-			<Ink
-				name="arch"
-				className="-right-[16%] top-[calc(200px-100vw)] w-[100vw] max-md:-scale-y-100 md:-right-[2%] md:-top-[3%] md:w-[46%]"
-			/>
-			<Ink
-				name="drift"
-				className="hidden md:block md:-right-[6%] md:-bottom-[7%] md:w-[42%]"
-			/>
+		<section className="printed relative isolate overflow-clip pt-32 pb-24 text-white md:pt-44 md:pb-32">
 			<Link
 				to="/events"
-				className="group relative mb-8 flex w-fit items-baseline gap-5 px-4 no-underline md:mb-12 md:gap-8 md:px-10"
+				className="group relative mb-8 flex w-fit items-baseline gap-7 px-4 no-underline md:mb-12 md:gap-12 md:px-10"
 			>
 				<h2 className="text-4xl tracking-[-.045em] md:text-6xl">Past events</h2>
-				<span className="inline-flex items-center gap-1 underline-offset-4 group-hover:underline">
+				<span className="relative inline-flex items-center gap-1 underline-offset-4 group-hover:underline">
+					<svg
+						aria-hidden="true"
+						viewBox="0 0 100 44"
+						className="pointer-events-none absolute -left-4 w-[100px] overflow-visible"
+						fill="none"
+						stroke="currentColor"
+						strokeWidth="3"
+						strokeLinecap="round"
+					>
+						<path d="M68 2 C21 -3 -12 17 6 33 C23 49 99 41 98 19 C96 -9 25 6 18 10 C117 -18 148 63 257 19 C438 -53 277 -126 264 -48 C253 13 480 59 720 -18 S990 30 2100 -14" />
+					</svg>
 					See all <ArrowUpRight size={18} />
 				</span>
 			</Link>

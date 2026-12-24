@@ -62,7 +62,7 @@ open space do the arranging. The photographs supply the colour.
 **What makes it look like us**
 
 - White and black, with a few neutral greys. No cream, no tint. The one exception
-  is the printed blue band on home.
+  is the blue line on home and the paper behind Past events.
 - One typeface, Neue Montreal, almost always at regular weight.
 - Photographs in groups, never one big picture.
 - "Chelsea Commons" as plain, upright, regular-weight text. There is no logo mark.
@@ -77,8 +77,8 @@ section headings, stats, buttons and labels are all 400. Make hierarchy with
 size, space and grey, not with bold. Bold an author applies inside a post stays.
 
 **The subject is all of us together.** Never use one large photo as the focus of
-a page or a section. Show several photos at moderate, similar sizes: the ring on
-home, the drifting strip on Who we are, the grid under "Past events". If only
+a page or a section. Vary sizes and crops within a group. Keep natural colour and no borders on
+home. The strip on Who we are and the events grid also show groups. If only
 one photo is available, leave it out. Event galleries inside the event drawer
 are the exception, because somebody has asked to see that event.
 
@@ -98,8 +98,8 @@ values.
 
 - The second half of a large statement may drop to `text-neutral-500`. That grey
   is for large text only.
-- `#0652de` is printed ink: the band behind "Past events" on home, and the RSVP
-  button while it is touched. Nowhere else.
+- `#0652de` is printed ink: the band behind "Past events" on home, the RSVP
+  button while touched, and the connecting stroke on home.
 - `destructive` is for errors. No other saturated colour appears in the
   interface, apart from the painted footer.
 - `.dark` in the same file overrides all of this for the admin and sign-in.
@@ -131,7 +131,7 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
 - Page gutters are 16px on phones and 40px on desktop (`px-4 md:px-10`).
 - Sections have a lot of vertical space, and are separated by it, a hairline
   (`border-t border-border`) or the band.
-- Text aligns left. Only the home headline is centred, inside the ring.
+- Text aligns left except the home headline and the introduction below it.
 - Nothing may scroll sideways at 320px.
 - No shadows on page content. They are for things that float, such as the drawer.
 
@@ -147,19 +147,15 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
   touched and fades back slowly. Hover and focus make the outline redraw itself for
   1.2 seconds; a press stamps it down and throws out a few small drops. Use it
   wherever a button says RSVP.
-- **Past events** (`src/components/PastEvents.tsx`): white-bordered prints on flat
-  blue paper, with two big abstract ink shapes torn off by the edges, one on a
-  phone. Text and links always sit on clear blue, never on the ink. Prefer close,
-  candid, mid-moment photos over posed groups. `scripts/print-band.py` draws the
-  paper, the ink and the crops.
+- **Past events** (`src/components/PastEvents.tsx`): borderless photographs on
+  blue paper. A white line circles See all and loops off the page. Prefer close,
+  candid, mid-moment photos over posed groups.
 - **Other buttons:** black pills with white text. Text links are underlined.
-- **PhotoOrbit** (home): photos circle the headline and open into a filmstrip on
-  scroll. They are not clickable. It has a pause button.
-  The photos glide in on one curve and settle into a slow drift. The ring has
-  weight: moving the pointer pushes air at it. A slow move tilts it, a flick
-  spins and opens it, and after a sudden stop the photos swing past and settle,
-  the front ones most. A swipe or scroll does the same on a phone. Photos only
-  ever move outward or along the ring, so none can cover the headline.
+- **Signature** (home): a blue line writes “loves” and threads between group
+  photos. The photos sit beside the headline on wide screens and above and
+  below it on tall ones. They are never clickable. The same line circles the
+  RSVP button on hover or focus, marks the interest form and joins the two
+  coasts under the footer text.
 - **PhotoStrip** (`src/components/PhotoStrip.tsx`): small, slightly tilted prints
   in a slow row. Used on Who we are and the 404 page.
 - **Logo row** (`src/components/LogoMarquee.tsx`, which holds the partner list):
@@ -193,10 +189,15 @@ Movement tied to the page follows the scroll closely, has a top speed, and settl
 in under a second. It never takes over scrolling. The rows of prints use `glide`
 in `src/lib/glide.ts`.
 
-Only the printed ink steps, at ten a second. Everything in the hero, scrolling,
-text and the answer to a touch stay smooth: stepped photos read as lag there.
+Only ink steps. The RSVP imprint redraws at ten frames a second. On home,
+the pen moves in short strokes, while the photos and type move smoothly.
+Lenis softens wheel movement across home, with a cap on each impulse.
+Touch, keyboard and reduced motion use native scrolling.
 
-- **Ink:** four drawings in a loop. The ones on the band stop after 4.4 seconds.
+- **Opening:** on the first public page in a tab, the two words of the name
+  meet over a hand-drawn heart. On home, the same line writes the verb
+  and connects six photos, four on phones. A tap, key or scroll skips to
+  the finished page. Reduced motion starts there.
 
 ## 8. Don't
 
