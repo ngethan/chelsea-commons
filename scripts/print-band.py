@@ -8,10 +8,11 @@ Writes public/print: the blue paper tile, its rough edge, the ink shapes and
 the event prints. Each ink shape is a strip of four drawings of the same thing,
 which the page steps through. The exports carry no metadata.
 """
+import io
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageCms, ImageDraw, ImageFilter
 
 OUT = Path("public/print")
 EVENTS = Path("public/assets/events")
@@ -177,17 +178,7 @@ def save_ink(path, mask, color, soften):
     art.save(path, "WEBP", quality=70, alpha_quality=60, method=6)
 
 
-def rich(a):
-    """Deeper contrast and color for a photo that already has the film look."""
-    light = (a @ np.array([0.2126, 0.7152, 0.0722]))[..., None]
-    color = a - light
-    low, high = np.percentile(light, [0.3, 99.7])
-    deep = np.clip((light - low) / (high - low), 0, 1)
-    deep = 0.03 + 0.95 * (0.65 * deep + 0.35 * deep * deep * (3 - 2 * deep))
-    follow = (0.35 + 0.65 * deep / (light + 1e-3)).clip(0.7, 1.35)
-    return np.clip(deep + color * 1.22 * follow, 0, 1)
-
-
+# These already are film scans or have the film look, so they are only cropped.
 # Name, source and crop, as shares of the photo: left, top, right, bottom.
 MIXER = "mu0akf9q-nyc-healthcare-builders-rooftop-mixer"
 TQ = "7z6dr7uw-tq-ventures-dinner"
@@ -203,16 +194,21 @@ PRINTS = [
 
 def prints(height=840):
     for name, source, (left, top, right, bottom) in PRINTS:
-        photo = Image.open(EVENTS / source).convert("RGB")
+        photo = Image.open(EVENTS / source)
+        icc = photo.info.get("icc_profile")
+        photo = photo.convert("RGB")
+        if icc:
+            profile = ImageCms.ImageCmsProfile(io.BytesIO(icc))
+            photo = ImageCms.profileToProfile(
+                photo, profile, ImageCms.createProfile("sRGB")
+            )
         w, h = photo.size
         photo = photo.crop((int(left * w), int(top * h), int(right * w), int(bottom * h)))
         if photo.height > height:
             size = (round(photo.width * height / photo.height), height)
             photo = photo.resize(size, Image.Resampling.LANCZOS)
-        a = rich(np.asarray(photo, float) / 255)
-        Image.fromarray((a * 255).round().astype("uint8")).save(
-            OUT / f"{name}.webp", "WEBP", quality=80, method=6
-        )
+        photo.info.clear()
+        photo.save(OUT / f"{name}.webp", "WEBP", quality=80, method=6)
         print(name, photo.size)
 
 
