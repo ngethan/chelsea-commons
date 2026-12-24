@@ -98,7 +98,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 	const pathname = useRouterState({ select: (s) => s.location.pathname });
 	const isBoardCapture = pathname.startsWith("/brand/board");
 	const dark = isAdminPath(pathname);
-	const ground = dark ? ADMIN_GROUND : siteConfig.themeColor;
+	const ground =
+		pathname === "/" ? "#000" : dark ? ADMIN_GROUND : siteConfig.themeColor;
 	const structuredData = {
 		"@context": "https://schema.org",
 		"@type": "Organization",
@@ -106,7 +107,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 		url: "https://chelseacommons.co",
 		logo: "https://chelseacommons.co/og.png",
 		description:
-			"A community of young, ambitious builders, operators, and founders in New York, with a new cohort living together in Chelsea each summer.",
+			pathname === "/"
+				? "A community of young, ambitious builders, operators, and founders in New York and San Francisco."
+				: "A community of young, ambitious builders, operators, and founders in New York, with a new cohort living together in Chelsea each summer.",
 		address: {
 			"@type": "PostalAddress",
 			addressLocality: "New York",
