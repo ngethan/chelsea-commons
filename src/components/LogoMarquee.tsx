@@ -107,11 +107,7 @@ export function LogoMarquee({
 	fade?: boolean;
 }) {
 	return (
-		<section
-			className={
-				overlay ? "py-6 md:py-8" : "border-t border-border py-12 md:py-16"
-			}
-		>
+		<section className={overlay ? "py-6 md:py-8" : "py-12 md:py-16"}>
 			<p
 				className={`text-xs uppercase text-muted-foreground px-4 md:px-10 ${
 					overlay ? "mb-5" : "mb-8"

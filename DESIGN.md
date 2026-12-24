@@ -77,7 +77,7 @@ section headings, stats, buttons and labels are all 400. Make hierarchy with
 size, space and grey, not with bold. Bold an author applies inside a post stays.
 
 **The subject is all of us together.** Never use one large photo as the focus of
-a page or a section. Show several photos at moderate, similar sizes: the ring on
+a page or a section. Show several photos together: the skyline on
 home, the drifting strip on Who we are, the grid under "Past events". If only
 one photo is available, leave it out. Event galleries inside the event drawer
 are the exception, because somebody has asked to see that event.
@@ -130,8 +130,9 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
 
 - Page gutters are 16px on phones and 40px on desktop (`px-4 md:px-10`).
 - Sections have a lot of vertical space, and are separated by it, a hairline
-  (`border-t border-border`) or the band.
-- Text aligns left. Only the home headline is centred, inside the ring.
+  (`border-t border-border`) or the band. Home has one line, the street its
+  skyline stands on.
+- Text aligns left. Only the home headline is centred, in the gap in the skyline.
 - Nothing may scroll sideways at 320px.
 - No shadows on page content. They are for things that float, such as the drawer.
 
@@ -150,16 +151,23 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
 - **Past events** (`src/components/PastEvents.tsx`): white-bordered prints on flat
   blue paper, with two big abstract ink shapes torn off by the edges, one on a
   phone. Text and links always sit on clear blue, never on the ink. Prefer close,
-  candid, mid-moment photos over posed groups. `scripts/print-band.py` draws the
+  candid, mid-moment photos over posed groups. The prints come up in order, with the
+  skyline's own move, the first time they are reached. `scripts/print-band.py` draws the
   paper, the ink and the crops.
 - **Other buttons:** black pills with white text. Text links are underlined.
-- **PhotoOrbit** (home): photos circle the headline and open into a filmstrip on
-  scroll. They are not clickable. It has a pause button.
-  The photos glide in on one curve and settle into a slow drift. The ring has
-  weight: moving the pointer pushes air at it. A slow move tilts it, a flick
-  spins and opens it, and after a sudden stop the photos swing past and settle,
-  the front ones most. A swipe or scroll does the same on a phone. Photos only
-  ever move outward or along the ring, so none can cover the headline.
+- **Skyline** (`src/components/Skyline.tsx`, home): every photo is a building, and
+  they all stand on one black line. Tall towers sit left and right, like midtown and
+  downtown, and the headline stands over the low blocks between them. One group photo
+  runs across neighbouring towers, so a tall building is still about several people.
+  Edges are exactly vertical, gaps are 4 units, and tops step in the way real ones do.
+  No windows or props. No gap or step may cut a face.
+  `src/components/skyline.json` holds the city and `scripts/skyline.py` cuts its
+  photos. It warns when a crop would look soft.
+  On the first visit the line draws, the buildings go up from left to right and the
+  headline drops into the gap, in about two seconds. A scroll, tap or key hurries it,
+  and later visits take half as long. Then one building at a time is replaced. They
+  lift under the pointer, tall ones slower. On a phone a swipe walks along the street.
+  It has a pause button.
 - **PhotoStrip** (`src/components/PhotoStrip.tsx`): small, slightly tilted prints
   in a slow row. Used on Who we are and the 404 page.
 - **Logo row** (`src/components/LogoMarquee.tsx`, which holds the partner list):
@@ -177,7 +185,8 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
   phones, three on desktop. A section with no events is not shown at all, and
   nothing says that it is empty.
 - **Footer** (`src/components/TwoCoastsFooter.tsx`): shared by every public page.
-  Its sky starts pure white, so the footer always sits on white.
+  Its sky starts pure white, so the footer always sits on white. The painted city
+  rises as you reach it.
 - **Posts** (`src/styles/post-prose.css`): regular-weight headings. A private
   letter has no nav or footer.
 
@@ -190,8 +199,12 @@ Slow and continuous for photos and logos, brief for the interface. Everything
 stands still under `prefers-reduced-motion`.
 
 Movement tied to the page follows the scroll closely, has a top speed, and settles
-in under a second. It never takes over scrolling. The rows of prints use `glide`
+in under a second. It never takes over scrolling. On home a mouse wheel has the same
+top speed (`src/hooks/use-steady-scroll.ts`); touch and keys are the browser's own. The rows of prints use `glide`
 in `src/lib/glide.ts`.
+
+Buildings leave the ground fast and stop slowly and heavily. Nothing bounces or
+overshoots.
 
 Only the printed ink steps, at ten a second. Everything in the hero, scrolling,
 text and the answer to a touch stay smooth: stepped photos read as lag there.

@@ -64,7 +64,18 @@ function useGlide(direction: 1 | -1) {
 		const sizing = new ResizeObserver(request);
 		sizing.observe(root);
 		reduced.addEventListener("change", request);
+		// The prints come up like the buildings do, the first time they are reached.
+		const rising = new IntersectionObserver(
+			([entry]) => {
+				const below = entry.boundingClientRect.top > innerHeight * 0.5;
+				root.classList.toggle("waiting", !entry.isIntersecting && below);
+				if (entry.isIntersecting || !below) rising.disconnect();
+			},
+			{ threshold: 0.3 },
+		);
+		rising.observe(root);
 		return () => {
+			rising.disconnect();
 			cancelAnimationFrame(frame);
 			watching.disconnect();
 			sizing.disconnect();
@@ -82,7 +93,7 @@ function Row({
 	return (
 		<div
 			ref={useGlide(direction)}
-			className="relative overflow-x-auto overflow-y-clip [scrollbar-width:none]"
+			className="prints relative overflow-x-auto overflow-y-clip [scrollbar-width:none]"
 		>
 			<div className="flex w-max min-w-full gap-3 px-4 py-3 md:gap-5 md:px-[9vw] md:py-4">
 				{photos.map(([name, label, ratio, tilt]) => (
