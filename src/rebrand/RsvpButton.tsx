@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import type { CCEvent } from "../lib/lumaEvents";
 import { cn } from "../lib/utils";
 
 // Long enough to see, however quick the tap.
@@ -53,5 +54,23 @@ export function RsvpButton({
 				RSVP{to && <span className="sr-only"> to {to}</span>}
 			</span>
 		</a>
+	);
+}
+
+/** An event's own RSVP, or a note that it has none. */
+export function Rsvp({
+	event,
+	className,
+}: { event: CCEvent; className?: string }) {
+	return event.rsvpUrl ? (
+		<RsvpButton
+			href={event.rsvpUrl}
+			to={event.title}
+			className={cn("shrink-0 no-underline", className)}
+		/>
+	) : (
+		<p className={cn("shrink-0 text-base text-muted-foreground", className)}>
+			By invitation only
+		</p>
 	);
 }

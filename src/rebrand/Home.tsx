@@ -4,7 +4,6 @@ import { Painting } from "./Painting";
 import { PastEvents } from "./PastEvents";
 import { PhotoOrbit } from "./PhotoOrbit";
 import { TwoCoastsFooter } from "./TwoCoastsFooter";
-import { UpcomingEvents } from "./UpcomingEvents";
 
 export function Home() {
 	return (
@@ -58,7 +57,6 @@ export function Home() {
 				<div className="pt-10 pb-8 md:pb-14">
 					<LogoMarquee label="In partnership with" logos={PARTNERS} overlay />
 				</div>
-				<UpcomingEvents />
 				<PastEvents />
 			</main>
 			<TwoCoastsFooter />
