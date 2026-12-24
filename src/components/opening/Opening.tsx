@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { shortDate } from "../../lib/lumaEvents";
 import { PhotoOrbit } from "../PhotoOrbit";
 import { photos } from "../heroPhotos";
-import { SPOT, loadCycle, startCycle, turnAt } from "./cycle";
+import { SPOT, STAGE, loadCycle, startCycle, turnAt } from "./cycle";
 import { PATIENCE } from "./pick";
 import { openRing } from "./ring";
 import { show } from "./show";
@@ -38,14 +38,11 @@ export function Opening() {
 			{/* Home has its own ring, and the opening moves that one. */}
 			{!home && <PhotoOrbit />}
 			<canvas
-				style={{ width: SPOT.w, height: SPOT.h }}
-				className="invisible absolute top-1/2 left-1/2 -translate-1/2 rounded-[5px]"
+				style={{ width: STAGE.w, height: STAGE.h }}
+				className="invisible absolute top-1/2 left-1/2 -translate-1/2"
 			/>
 			{/* Where the ring's own date is, which takes over from the last photo. */}
-			<time
-				style={{ marginLeft: -SPOT.w / 2, marginTop: SPOT.h / 2 }}
-				className="photo-day top-1/2 left-1/2"
-			/>
+			<time className="photo-day top-1/2 left-1/2" />
 		</div>
 	);
 }
@@ -128,9 +125,11 @@ function play(stage: HTMLElement, done: () => void) {
 		function draw(t: number) {
 			cycle.draw(t);
 			const up = turnAt(t, ready.length);
-			const day = photos.find(([id]) => id === ready[up].id)?.[4];
+			const { id, w, h } = ready[up];
+			const day = photos.find((photo) => photo[0] === id)?.[4];
 			const text = day && up < ready.length - 1 ? shortDate(day) : "";
-			if (date && date.textContent !== text) date.textContent = text;
+			if (date) date.textContent = text;
+			set(date, { marginLeft: `${-w / 2}px`, marginTop: `${h / 2}px` });
 			opening.frame(t - cycle.length);
 		}
 		draw(0);

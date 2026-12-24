@@ -7,7 +7,7 @@ export function Headline() {
 			data-headline
 			className="relative pointer-events-none select-none text-center"
 		>
-			<h1 className="font-medium text-[46px] leading-[.96] tracking-[-.045em] min-[700px]:text-[64px]">
+			<h1 className="font-medium text-[min(46px,7svh)] leading-[.96] tracking-[-.045em] min-[700px]:text-[min(64px,7.6svh,7vw)]">
 				Ambition
 				<br />
 				loves company
