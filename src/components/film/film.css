@@ -1,0 +1,506 @@
+/* The landing page. Everything is scoped to .film; [data-film] is the moving
+   version, and without it the same markup lays out as a still page. */
+
+body:has(.film)::after {
+	display: none;
+}
+
+.film {
+	--ink: #fff;
+	--paper: #000;
+	--play: #e3823e;
+	--lift: 0;
+	--edge: 20px;
+	position: relative;
+	background: #000;
+	color: var(--ink);
+	font-family: var(--font-sans);
+	font-size: 15px;
+	line-height: 1.4;
+	letter-spacing: -0.005em;
+	touch-action: pan-y;
+	overflow-x: clip;
+}
+
+@media (width >= 48rem) {
+	.film {
+		--edge: 28px;
+		font-size: 14px;
+	}
+}
+
+.film ::selection {
+	background: var(--play);
+	color: #000;
+}
+
+.film :is(a, button, summary):focus-visible {
+	outline: 2px solid var(--play);
+	outline-offset: 4px;
+}
+
+.film .huge {
+	font-weight: 500;
+	letter-spacing: -0.055em;
+	line-height: 0.9;
+}
+
+.film .line-link {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+}
+
+.film .line-link:hover {
+	color: var(--play);
+}
+
+.film .part {
+	display: inline-block;
+	white-space: nowrap;
+}
+
+.film .letter {
+	display: inline-block;
+}
+
+/* Navigation. The chips take the ground's color, so they only show when a
+   photo passes behind them. */
+
+.film .nav {
+	position: absolute;
+	inset: 0 0 auto;
+	z-index: 10;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 14px var(--edge);
+	pointer-events: none;
+}
+
+.film .nav > *,
+.film .nav nav > * {
+	pointer-events: auto;
+}
+
+.film .nav nav {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	pointer-events: none;
+}
+
+.film .chip {
+	padding: 10px 8px;
+	background: var(--paper);
+	color: var(--ink);
+	text-decoration: none;
+}
+
+.film .nav > .chip {
+	margin-left: -8px;
+}
+
+.film a.chip:hover {
+	color: var(--play);
+}
+
+.film .pill {
+	display: inline-flex;
+	align-items: center;
+	height: 40px;
+	margin-left: 6px;
+	padding: 0 18px;
+	border-radius: 20px;
+	background: var(--ink);
+	color: var(--paper);
+	text-decoration: none;
+}
+
+.film .pill:hover {
+	background: var(--play);
+	color: #000;
+}
+
+.film .pause {
+	position: fixed;
+	top: 16px;
+	left: 50%;
+	z-index: 11;
+	padding: 10px 16px;
+	border-radius: 20px;
+	background: var(--ink);
+	color: var(--paper);
+	transform: translate(-50%, -200%);
+}
+
+.film .pause:focus-visible {
+	transform: translate(-50%, 0);
+}
+
+.film:not([data-film]) :is(.pause, .track, .stage) {
+	display: none;
+}
+
+/* ------------------------------------------------------------- the film */
+
+.film[data-film] .still {
+	display: none;
+}
+
+.film[data-film] .nav {
+	position: fixed;
+}
+
+.film .stage {
+	position: fixed;
+	inset: 0 0 auto;
+	height: 100lvh;
+}
+
+.film .stage canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.film[data-film] .scene {
+	position: fixed;
+	inset: 0 0 auto;
+	z-index: 2;
+	height: 100svh;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.film[data-film] :is(.scene[data-on], .hero) {
+	opacity: 1;
+}
+
+.film[data-film] .scene[data-on] :is(a, button) {
+	pointer-events: auto;
+}
+
+.film[data-held],
+.film[data-held] * {
+	cursor: grabbing;
+	user-select: none;
+}
+
+.film[data-film] .word {
+	opacity: 0;
+}
+
+.film[data-film] [data-on] .word {
+	opacity: 1;
+	transition: opacity 0.26s linear calc(var(--i) * 22ms);
+}
+
+/* hero */
+
+.film .title {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	align-content: center;
+	padding-bottom: 2svh;
+	font-size: min(16vw, 42svh);
+	text-align: center;
+	white-space: nowrap;
+}
+
+.film .title .line {
+	display: block;
+}
+
+.film[data-film] .title {
+	opacity: 0;
+	transform: translateY(calc(var(--lift) * 0.45em));
+	cursor: default;
+}
+
+.film[data-film] .title[data-on] {
+	opacity: 1;
+}
+
+.film[data-waiting]:not([data-seen]) {
+	--lift: 1;
+}
+
+/* Held back until the opening lands them, and never for long: if the script
+   does not arrive, the line finishes itself. */
+.film[data-waiting] .company .letter {
+	animation: film-land 0s 3s both;
+}
+
+@keyframes film-land {
+	from {
+		visibility: hidden;
+	}
+	to {
+		visibility: visible;
+	}
+}
+
+@media (orientation: portrait) {
+	.film .title {
+		font-size: min(25.6vw, 17.5svh);
+		padding-bottom: 8svh;
+	}
+
+	.film .title .part {
+		display: block;
+	}
+
+	.film[data-film] .title {
+		transform: translateY(calc(var(--lift) * 0.9em));
+	}
+}
+
+/* The middle of a scene: small, calm type with the photos around it. */
+
+.film .center {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	display: grid;
+	gap: 14px;
+	justify-items: center;
+	width: max-content;
+	max-width: calc(100% - 2 * var(--edge));
+	text-align: center;
+	text-wrap: balance;
+	transform: translate(-50%, -50%);
+}
+
+.film .intro {
+	max-width: 23em;
+	font-size: clamp(17px, 1.45vw, 23px);
+	line-height: 1.3;
+	letter-spacing: -0.02em;
+}
+
+@media (orientation: portrait) {
+	.film .light .center:has(.intro) {
+		top: 52%;
+		max-width: 66vw;
+	}
+}
+
+.film .wheel .center {
+	top: 69%;
+	gap: 6px;
+	max-width: 38ch;
+}
+
+.film .wheel .center p + p {
+	margin-top: 8px;
+}
+
+/* The empty frame. The film moves these words with the tile beneath them. */
+
+.film .frame {
+	display: grid;
+	align-content: center;
+	justify-items: center;
+	gap: 6px;
+	width: var(--blank, 260px);
+	height: var(--blank, 260px);
+	padding: 16px;
+	color: #000;
+	text-align: center;
+	text-wrap: balance;
+}
+
+.film[data-film] .frame {
+	position: fixed;
+	top: 0;
+	left: 0;
+	z-index: 3;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.film[data-film] .frame[data-on] {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+.film .frame .pill {
+	margin: 8px 0 0;
+	background: #000;
+	color: #fff;
+}
+
+.film .frame .pill:hover {
+	background: var(--play);
+	color: #000;
+}
+
+/* partners */
+
+.film[data-film] .partners:not([data-near]) .logos {
+	display: none;
+}
+
+.film .partners .center {
+	gap: clamp(28px, 6svh, 60px);
+}
+
+.film .logos {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: clamp(26px, 5.4svh, 52px) clamp(20px, 4vw, 64px);
+	max-width: 980px;
+}
+
+.film .logos a {
+	display: grid;
+	grid-template: 100% / 100%;
+	place-items: center;
+	width: clamp(76px, 9vw, 128px);
+	height: clamp(26px, 4.4svh, 38px);
+}
+
+.film .logos img {
+	max-width: 100%;
+	max-height: 100%;
+	object-fit: contain;
+	filter: grayscale(1);
+}
+
+.film[data-film] .logos li {
+	transform: scale(0);
+}
+
+.film[data-film] [data-on] .logos li {
+	transform: none;
+	transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 18ms);
+}
+
+/* end */
+
+.film .name {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	align-content: center;
+	padding-bottom: 6svh;
+	font-size: min(12.9vw, 40svh);
+	letter-spacing: -0.06em;
+	line-height: 0.9;
+	text-align: center;
+	white-space: nowrap;
+	cursor: default;
+}
+
+.film .credits {
+	position: absolute;
+	right: var(--edge);
+	bottom: max(28px, env(safe-area-inset-bottom));
+	left: var(--edge);
+	display: grid;
+	gap: 8px;
+	justify-items: center;
+	text-align: center;
+	text-wrap: balance;
+}
+
+.film .credits ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 12px;
+	justify-content: center;
+}
+
+@media (orientation: portrait) {
+	.film .name {
+		font-size: min(22.6vw, 20svh);
+		padding-bottom: 12svh;
+	}
+
+	.film .name .part {
+		display: block;
+	}
+}
+
+/* ---------------------------------------------------- the still version */
+
+.film:not([data-film]) .scene {
+	position: relative;
+	min-height: 100svh;
+	overflow: clip;
+	background: #000;
+	color: #fff;
+}
+
+.film:not([data-film]) .light {
+	--ink: #000;
+	--paper: #fff;
+	background: #fff;
+	color: #000;
+}
+
+.film .still img {
+	object-fit: cover;
+}
+
+.film .strip {
+	position: absolute;
+	top: 84px;
+	left: 50%;
+	display: flex;
+	gap: 6px;
+	width: max-content;
+	transform: translateX(-50%);
+}
+
+.film .strip img {
+	flex: none;
+	height: clamp(64px, 13svh, 120px);
+	width: auto;
+}
+
+.film .ring img {
+	--at: calc(var(--i) * 30deg - 90deg);
+	position: absolute;
+	top: calc(52% - cos(var(--at)) * 33.5%);
+	left: calc(50% + sin(var(--at)) * 36%);
+	width: calc(var(--size) * min(100vw, 170svh));
+	transform: translate(-50%, -50%);
+}
+
+.film .fan img {
+	--at: calc((var(--i) - 3) * 18deg);
+	position: absolute;
+	top: 31%;
+	left: 50%;
+	width: min(16vw, 24svh);
+	transform: translate(-50%, -50%) rotate(var(--at));
+	transform-origin: 50% min(47vw, 74svh);
+}
+
+.film:not([data-film]) .frame {
+	margin: 0 auto 14svh;
+	background: #ededed;
+}
+
+.film:not([data-film]) .wheel {
+	min-height: 92svh;
+}
+
+@media (orientation: portrait) {
+	.film .ring img {
+		top: calc(52% - cos(var(--at)) * 36.5%);
+		left: calc(50% + sin(var(--at)) * 56%);
+		width: calc(var(--size) * 190vw);
+	}
+
+	.film .fan img {
+		top: 33%;
+		width: 34vw;
+		transform-origin: 50% 92vw;
+	}
+}

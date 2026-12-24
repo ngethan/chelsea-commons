@@ -1,0 +1,135 @@
+[
+	{
+		"id": "boat",
+		"alt": "Around fifty people packed together on a boat at night",
+		"focus": [0.5, 0.45],
+		"ratio": 1.5,
+		"color": "#e3823e"
+	},
+	{
+		"id": "pasta",
+		"alt": "People cooking around a table, one of them laughing",
+		"focus": [0.62, 0.4],
+		"ratio": 1.7857,
+		"color": "#a0a723"
+	},
+	{
+		"id": "lift",
+		"alt": "A group on a roof lifting a friend sideways, everyone laughing",
+		"focus": [0.5, 0.55],
+		"ratio": 0.99,
+		"color": "#00b7c5"
+	},
+	{
+		"id": "poker",
+		"alt": "A poker game seen from behind a player in a pink cap",
+		"focus": [0.5, 0.42],
+		"ratio": 0.75,
+		"color": "#e175a7"
+	},
+	{
+		"id": "liberty",
+		"alt": "Friends at a boat rail at night with the Statue of Liberty behind them",
+		"focus": [0.55, 0.45],
+		"ratio": 1.4963,
+		"color": "#6d9cf8"
+	},
+	{
+		"id": "build",
+		"alt": "A hackathon team in matching jerseys under gold balloons that spell BUILD",
+		"focus": [0.5, 0.5],
+		"ratio": 1.5,
+		"color": "#ca9400"
+	},
+	{
+		"id": "candle",
+		"alt": "Mid-conversation across a dinner table, lit by flash",
+		"focus": [0.6, 0.6],
+		"ratio": 0.9833,
+		"color": "#a3a3a3"
+	},
+	{
+		"id": "sidewalk",
+		"alt": "A long sidewalk dinner table at night",
+		"focus": [0.5, 0.5],
+		"ratio": 1.3333,
+		"color": "#64b55e"
+	},
+	{
+		"id": "dusk",
+		"alt": "Nine people in a row on a roof at dusk",
+		"focus": [0.5, 0.55],
+		"ratio": 0.9783,
+		"color": "#eb7674"
+	},
+	{
+		"id": "stripe",
+		"alt": "A long dinner table seen from its end, faces close to the camera",
+		"focus": [0.5, 0.45],
+		"ratio": 1.5,
+		"color": "#e97b59"
+	},
+	{
+		"id": "bottles",
+		"alt": "A bright restaurant table with blue bottles down the middle",
+		"focus": [0.5, 0.62],
+		"ratio": 0.9917,
+		"color": "#d98a20"
+	},
+	{
+		"id": "rooftop",
+		"alt": "A group on a roof at sunset, skyline behind",
+		"focus": [0.5, 0.5],
+		"ratio": 1.4888,
+		"color": "#a28bf0"
+	},
+	{
+		"id": "round",
+		"alt": "Ten people around a large round table under a chandelier",
+		"focus": [0.5, 0.45],
+		"ratio": 1.3333,
+		"color": "#b79e00"
+	},
+	{
+		"id": "harvey",
+		"alt": "Two rows of people in an office",
+		"focus": [0.5, 0.55],
+		"ratio": 1.5,
+		"color": "#e97b59"
+	},
+	{
+		"id": "brick",
+		"alt": "Six people arm in arm against a brick wall",
+		"focus": [0.5, 0.62],
+		"ratio": 0.9767,
+		"color": "#e3823e"
+	},
+	{
+		"id": "sushi",
+		"alt": "Nine people around a round table with sushi",
+		"focus": [0.5, 0.5],
+		"ratio": 1,
+		"color": "#8994f7"
+	},
+	{
+		"id": "long",
+		"alt": "A long dinner table with wine shelves behind",
+		"focus": [0.5, 0.5],
+		"ratio": 1.3333,
+		"color": "#d98a20"
+	},
+	{
+		"id": "jerseys",
+		"alt": "Seven people in matching black jerseys",
+		"focus": [0.5, 0.6],
+		"ratio": 0.96,
+		"color": "#a3a3a3"
+	},
+	{
+		"id": "lanterns",
+		"alt": "A long candlelit dinner table seen from its end",
+		"focus": [0.5, 0.7],
+		"ratio": 0.9733,
+		"color": "#e3823e"
+	}
+]

@@ -1,6 +1,6 @@
 import { ScrollVelocityRow } from "./ui/scroll-based-velocity";
 
-type Logo = { name: string; logo: string; url: string };
+export type Logo = { name: string; logo: string; url: string };
 
 export const MEMBER_COMPANIES: Logo[] = [
 	{
