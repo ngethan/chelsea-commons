@@ -90,7 +90,7 @@ values.
 | Token | Value | Use |
 | --- | --- | --- |
 | `background` | `#ffffff` | Every page |
-| `foreground` | `#000000` | Text, the RSVP bubble, black bands |
+| `foreground` | `#000000` | Text, the RSVP button, black bands |
 | `muted`, `secondary`, `accent` | `#f3f3f3` | Quiet fills and hover |
 | `border`, `input` | `#dedede` | Hairlines and field strokes |
 | `muted-foreground` | `#555555` | Supporting text |
@@ -99,7 +99,7 @@ values.
 - The second half of a large statement may drop to `text-neutral-500`. That grey
   is for large text only.
 - `#0652de` is printed ink: the band behind "Past events" on home, and the RSVP
-  bubble while it is touched. Nowhere else.
+  button while it is touched. Nowhere else.
 - `destructive` is for errors. No other saturated colour appears in the
   interface, apart from the painted footer.
 - `.dark` in the same file overrides all of this for the admin and sign-in.
@@ -138,12 +138,13 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
 ## 6. Components
 
 - **Navbar** (`src/components/Navbar.tsx`): the name on the left; "Who we are",
-  "Events" and the RSVP bubble on the right. The same on phones, with no
+  "Events" and the RSVP button on the right. The same on phones, with no
   menu button. The current page is underlined. Page titles match these labels.
-- **RSVP** (`src/components/RsvpButton.tsx`): an inked speech bubble, because the
-  word asks for a reply. Black at rest. It turns blue the instant it is touched
-  and fades back slowly. Hover and focus make it redraw itself; a press stamps it
-  down and throws out a few drops. Use it wherever a button says RSVP.
+- **RSVP** (`src/components/RsvpButton.tsx`): a rough block of black ink with the
+  word centred in it, level with the other links. It turns blue the instant it is
+  touched and fades back slowly. Hover and focus make the outline redraw itself for
+  1.2 seconds; a press stamps it down and throws out a few small drops. Use it
+  wherever a button says RSVP.
 - **Past events** (`src/components/PastEvents.tsx`): white-bordered prints on flat
   blue paper, with two big abstract ink shapes torn off by the edges, one on a
   phone. Text and links always sit on clear blue, never on the ink. Prefer close,

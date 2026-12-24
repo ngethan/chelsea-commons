@@ -722,12 +722,10 @@ html[data-resizing] * {
 
 .rsvp {
 	position: relative;
-	/* The tail hangs below the word, so drop the bubble to line the word up. */
-	top: 3px;
 	display: inline-grid;
 	place-items: center;
 	height: 42px;
-	padding: 0 18px 6px;
+	padding: 0 18px;
 	color: white;
 	user-select: none;
 	-webkit-user-select: none;
@@ -736,18 +734,19 @@ html[data-resizing] * {
 	/* Off is slow, on is instant, so a quick tap still leaves a mark. */
 	transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.rsvp-bubble {
+/* Shorter than the link, which stays a comfortable size to tap. */
+.rsvp-ink {
 	position: absolute;
-	inset: 0;
+	inset: 3px 0;
 	overflow: hidden;
 }
-.rsvp-bubble .redraw {
+.rsvp-ink .redraw {
 	display: block;
 	width: 400%;
 	height: 100%;
 	background: black;
 	/* Inlined, or the button is missing until the file arrives. */
-	mask: url(./rsvp-bubble.webp?inline) 0 0 / 100% 100%;
+	mask: url(./rsvp-ink.webp?inline) 0 0 / 100% 100%;
 	transition: background-color 0.7s ease-out;
 }
 .rsvp-drops {
@@ -786,7 +785,7 @@ html[data-resizing] * {
 }
 @media (prefers-reduced-motion: no-preference) {
 	.rsvp:is(:hover, :focus-visible, [data-pressed]) .redraw {
-		animation: redraw 0.4s steps(4) infinite;
+		animation: redraw 0.4s steps(4) 3;
 	}
 }
 @media (prefers-reduced-motion: reduce) {
@@ -805,8 +804,10 @@ html[data-resizing] * {
 }
 @media (min-width: 768px) {
 	.rsvp {
-		top: 4px;
 		height: 52px;
-		padding: 0 28px 8px;
+		padding: 0 28px;
+	}
+	.rsvp-ink {
+		inset-block: 4px;
 	}
 }

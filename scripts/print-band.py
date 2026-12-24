@@ -136,15 +136,14 @@ def edge(width=1600, height=72):
     save_ink(OUT / "edge.webp", white, (255, 255, 255), 0.6)
 
 
-BUBBLE = [(16, 9), (34, 4), (56, 6), (78, 3), (91, 14), (97, 36), (96, 58), (88, 77),
-          (70, 83), (50, 81), (34, 84), (29, 90), (19, 99), (6, 99), (14, 88),
-          (13, 79), (5, 64), (3, 42), (7, 22)]
+BUTTON = [(7, 19), (24, 9), (47, 6), (72, 7), (91, 13), (98, 37), (96, 66), (89, 87),
+          (70, 92), (45, 94), (21, 91), (6, 83), (2, 58), (3, 35)]
 
 
-def button(width=440, height=196):
-    """The RSVP bubble, drawn four times, and the drops a press throws out."""
+def button(width=440, height=200):
+    """The RSVP button, drawn four times, and the drops a press throws out."""
     sheet = Image.new("L", (width, height))
-    points = [(x * width / 100, y * height / 100) for x, y in BUBBLE]
+    points = [(x * width / 100, y * height / 100) for x, y in BUTTON]
     ImageDraw.Draw(sheet).polygon(curve(points), fill=255)
     mask = np.asarray(sheet, float) / 255
     # Print the middle solid so the word on top stays easy to read.
@@ -154,17 +153,17 @@ def button(width=440, height=196):
         speck = 0.7 * noise(mask.shape, 1.8, 70) + 0.3 * noise(mask.shape, 1.8, 71 + f)
         bare = speck < rim * 0.7 * noise(mask.shape, 26, 80)
         strip[:, f * width : (f + 1) * width] = warp(mask, 500 + f * 100, 5) * ~bare
-    save_ink(Path("src/rsvp-bubble.webp"), strip, (0, 0, 0), 0.8)
+    save_ink(Path("src/rsvp-ink.webp"), strip, (0, 0, 0), 0.8)
 
     rng = np.random.default_rng(12)
     drops = Image.new("L", (width * 3 // 2, height * 2))
     draw = ImageDraw.Draw(drops)
-    for angle in np.linspace(0, 2 * np.pi, 34, endpoint=False):
-        angle += rng.normal(0, 0.09)
-        far = 0.76 + 0.2 * rng.random()
-        r = rng.choice([3, 4, 6, 10], p=[0.35, 0.3, 0.25, 0.1])
+    for angle in np.linspace(0, 2 * np.pi, 13, endpoint=False):
+        angle += rng.normal(0, 0.2)
+        far = 0.76 + 0.12 * rng.random()
+        r = rng.choice([3, 4, 6], p=[0.4, 0.35, 0.25])
         x = drops.width / 2 * (1 + far * np.cos(angle))
-        y = drops.height / 2 * (1 + far * np.sin(angle) * 0.92)
+        y = drops.height / 2 * (1 + far * np.sin(angle) * 0.72)
         draw.ellipse((x - r * 1.3, y - r, x + r * 1.3, y + r), fill=255)
     save_ink(OUT / "drops.webp", warp(np.asarray(drops, float) / 255, 90, 7), (0, 0, 0), 0.8)
 

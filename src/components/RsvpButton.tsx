@@ -4,7 +4,7 @@ import { cn } from "../lib/utils";
 // Long enough to see, however quick the tap.
 const HOLD = 180;
 
-/** An inked speech bubble: it redraws itself on hover and stamps down on press. */
+/** A rough block of ink: it redraws itself on hover and stamps down on press. */
 export function RsvpButton({
 	href = "/rsvp",
 	className,
@@ -43,7 +43,7 @@ export function RsvpButton({
 			}}
 		>
 			<span aria-hidden="true" className="rsvp-drops" />
-			<span aria-hidden="true" className="rsvp-bubble">
+			<span aria-hidden="true" className="rsvp-ink">
 				<span className="redraw" />
 			</span>
 			<span className="relative">RSVP</span>
