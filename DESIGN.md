@@ -165,6 +165,14 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
   spins and opens it, and after a sudden stop the photos swing past and settle,
   the front ones most. A swipe or scroll does the same on a phone. Photos only
   ever move outward or along the ring, so none can cover the headline.
+- **Opening** (`src/components/opening/`): about two seconds, once per visit, on
+  whichever of Home, Who we are or Events somebody lands on. It covers the whole
+  page and ends as the page itself, with no fade. Four are being compared:
+  the headline pulls back, one pull of blue ink, one photo becomes everyone, and
+  a wall of people that parts like doors. Any scroll, tap or key skips it. It
+  never waits more than 1.1 seconds for photos, and reduced motion or no
+  JavaScript goes straight to the page. Keep it sharp: speed, scale and exact
+  stops, never bounce, doodles or a loading bar.
 - **PhotoStrip** (`src/components/PhotoStrip.tsx`): small, slightly tilted prints
   in a slow row. Used on Who we are and the 404 page.
 - **Logo row** (`src/components/LogoMarquee.tsx`, which holds the partner list):

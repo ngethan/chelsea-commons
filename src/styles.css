@@ -641,6 +641,22 @@ html[data-resizing] * {
 	visibility: var(--cue-visibility, visible);
 }
 
+/* White from first paint until an opening starts. If none has in 1.8s (PATIENCE
+   in pick.ts), the page shows itself. */
+[data-intro]:not([data-playing]) body::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: var(--z-splash);
+	background: #fff;
+	animation: opening-missed 0s 1.8s forwards;
+}
+@keyframes opening-missed {
+	to {
+		visibility: hidden;
+	}
+}
+
 /* React streams a long page into a hidden container that a script reveals.
    Without scripts, show it. Sharing Tailwind's layer lets it beat [hidden]. */
 @layer base {
