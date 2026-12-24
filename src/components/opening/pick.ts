@@ -1,11 +1,11 @@
 import { CYCLE } from "./cycle";
 
 /** After this long the page shows itself instead, see styles.css. */
-export const PATIENCE = 1800;
+export const PATIENCE = 2600;
 
 /**
  * Decides before first paint whether the opening plays: once per visit, on
- * public pages. Adding ?intro to the address always plays it, for checking.
+ * public pages. Adding ?intro to the address plays it again, for checking.
  * Inlined as text by the root route, so it can't use anything outside it.
  */
 export function pickOpening(photos: readonly number[]) {
@@ -13,6 +13,12 @@ export function pickOpening(photos: readonly number[]) {
 	const page = /^\/(about|events)?\/?$/.test(location.pathname);
 	if (!page || location.hash || scrollY > 0) return;
 	if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+	// The router reloads once when a page's script fails to load. Starting over
+	// then would hold the page white well past PATIENCE.
+	const [visit] = performance.getEntriesByType(
+		"navigation",
+	) as PerformanceNavigationTiming[];
+	if (visit?.type === "reload") return;
 	if (!new URLSearchParams(location.search).has("intro"))
 		try {
 			if (sessionStorage.getItem("cc-intro")) return;

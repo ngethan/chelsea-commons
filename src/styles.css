@@ -644,7 +644,7 @@ html[data-resizing] * {
 	visibility: var(--cue-visibility, visible);
 }
 
-/* White from first paint until an opening starts. If none has in 1.8s (PATIENCE
+/* White from first paint until an opening starts. If none has in 2.6s (PATIENCE
    in pick.ts), the page shows itself. The opening paints underneath first, and
    browsers skip what a fully opaque cover hides. */
 [data-intro]:not([data-playing]) body::before {
@@ -654,7 +654,7 @@ html[data-resizing] * {
 	z-index: calc(var(--z-splash) + 1);
 	background: #fff;
 	opacity: 0.999;
-	animation: opening-missed 0s 1.8s forwards;
+	animation: opening-missed 0s 2.6s forwards;
 }
 @keyframes opening-missed {
 	to {

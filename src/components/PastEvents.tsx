@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { glide } from "../lib/glide";
 import { getDisplayEvents, shortDate, splitEvents } from "../lib/lumaEvents";
 import { cn } from "../lib/utils";
 import { RsvpButton } from "./RsvpButton";
@@ -39,66 +38,10 @@ const PLACES = [
 /** At most this many still to come. "See all" has the rest. */
 const SOON = 3;
 
-/**
- * Three photos beside the list. On a phone they are one row under it, which slides
- * sideways with its own trip up the screen.
- */
+/** Three photos beside the list. On a phone they are one row under it, to swipe. */
 function Photos() {
-	const scroller = useRef<HTMLDivElement>(null);
-	useEffect(() => {
-		const root = scroller.current;
-		const row = root?.firstElementChild;
-		if (!root || !(row instanceof HTMLElement)) return;
-		const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-		let frame = 0;
-		let last = 0;
-		let x: number | null = null;
-		function draw(now: number) {
-			frame = 0;
-			if (!root || !(row instanceof HTMLElement)) return;
-			const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
-			last = now;
-			const box = root.getBoundingClientRect();
-			const range = Math.max(0, row.offsetWidth - box.width);
-			const trip = (innerHeight - box.top) / (innerHeight + box.height);
-			const along = Math.max(0, Math.min(1, trip));
-			const goal = reduced.matches ? 0 : -range * along;
-			x ??= goal;
-			x = reduced.matches ? goal : glide(x, goal, dt);
-			row.style.transform = x ? `translate3d(${x}px,0,0)` : "";
-			if (x !== goal) request();
-			else last = 0;
-		}
-		function request() {
-			if (!frame) frame = requestAnimationFrame(draw);
-		}
-		const watching = new IntersectionObserver(([entry]) => {
-			if (entry.isIntersecting) {
-				window.addEventListener("scroll", request, { passive: true });
-				request();
-			} else {
-				window.removeEventListener("scroll", request);
-				// Off screen it can take its place at once.
-				x = null;
-			}
-		});
-		watching.observe(root);
-		const sizing = new ResizeObserver(request);
-		sizing.observe(root);
-		reduced.addEventListener("change", request);
-		return () => {
-			cancelAnimationFrame(frame);
-			watching.disconnect();
-			sizing.disconnect();
-			window.removeEventListener("scroll", request);
-			reduced.removeEventListener("change", request);
-		};
-	}, []);
 	return (
-		<div
-			ref={scroller}
-			className="relative mt-[30px] overflow-x-auto overflow-y-clip [scrollbar-width:none] md:sticky md:top-26 md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 md:mr-10 md:self-start md:overflow-visible"
-		>
+		<div className="relative mt-[30px] overflow-x-auto overflow-y-clip [scrollbar-width:none] md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 md:mr-10 md:self-end md:overflow-visible">
 			<div className="flex w-max min-w-full gap-3 px-4 py-3 md:grid md:w-auto md:grid-cols-[1.12fr_1.216fr] md:gap-4 md:p-0 lg:gap-5">
 				{PHOTOS.map(([name, label], place) => (
 					<img

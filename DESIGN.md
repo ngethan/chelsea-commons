@@ -207,7 +207,8 @@ have been. Some were in the daytime, so don't call them all nights.
   hard, never fades, and every photo is drawn before the first cut. Any scroll,
   tap or key skips it. It never waits more than 1.1 seconds for photos: it uses
   the ones it has, or goes straight to the page with fewer than five. So do
-  reduced motion and no JavaScript. Add `?intro` to the address to replay it.
+  reduced motion and no JavaScript. A reload doesn't
+  replay it. Open the address with `?intro` to see it again.
   The photos run from the oldest event to the latest. All their
   outlines together stay under the flashing-area limit for photosensitive
   people (21,824 square pixels) on every screen. A test checks it, so don't make
@@ -255,8 +256,8 @@ Slow and continuous for photos and logos, brief for the interface. Everything
 stands still under `prefers-reduced-motion`.
 
 Movement tied to the page follows the scroll closely, has a top speed, and settles
-in under a second. It never takes over scrolling. On a phone the row of prints uses `glide`
-in `src/lib/glide.ts`.
+in under a second. It never takes over scrolling. The photos beside
+"Past events" don't move with it: they stay put, and on a phone people swipe the row.
 
 Only drawn things step: the printed ink at ten a second, the paintings at twelve.
 Photos, scrolling, text and the answer to a touch stay smooth: stepped photos read

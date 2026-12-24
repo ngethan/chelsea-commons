@@ -8,6 +8,8 @@ import { show } from "./show";
 const SKIPS = ["scroll", "wheel", "pointerdown", "keydown"] as const;
 /** The longest it waits for photos, from first paint. Then it uses what it has. */
 const PHOTOS = 1100;
+/** But never less than this: on a slow first visit the script itself is late. */
+const DECODE = 300;
 const FEWEST = 5;
 /** The most frames it spends painting under the cover before it starts. */
 const WARM_UP = 15;
@@ -82,7 +84,7 @@ function play(stage: HTMLElement, done: () => void) {
 	}
 	const loading = loadCycle();
 	const enough = new Promise((resolve) =>
-		setTimeout(resolve, began + PHOTOS - performance.now()),
+		setTimeout(resolve, Math.max(DECODE, began + PHOTOS - performance.now())),
 	);
 	Promise.all([
 		document.fonts.ready,
