@@ -30,4 +30,4 @@ export function pickOpening(photos: readonly number[]) {
 		});
 }
 
-export const pickOpeningScript = `(${pickOpening})(${JSON.stringify(CYCLE)});`;
+export const pickOpeningScript = `(${pickOpening})(${JSON.stringify(CYCLE.map(({ id }) => id))});`;

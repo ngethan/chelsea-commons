@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { PhotoOrbit } from "../PhotoOrbit";
-import { SPOT, loadCycle, startCycle } from "./cycle";
+import { SPOT, STAGE, loadCycle, startCycle } from "./cycle";
 import { PATIENCE } from "./pick";
 import { openRing } from "./ring";
 import { show } from "./show";
@@ -36,8 +36,8 @@ export function Opening() {
 			{/* Home has its own ring, and the opening moves that one. */}
 			{!home && <PhotoOrbit />}
 			<canvas
-				style={{ width: SPOT.w, height: SPOT.h }}
-				className="invisible absolute top-1/2 left-1/2 -translate-1/2 rounded-[5px]"
+				style={{ width: STAGE.w, height: STAGE.h }}
+				className="invisible absolute top-1/2 left-1/2 -translate-1/2"
 			/>
 		</div>
 	);

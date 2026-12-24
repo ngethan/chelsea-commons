@@ -1,13 +1,37 @@
-import { fill, photos } from "../heroPhotos";
+import { fill } from "../heroPhotos";
 
 /**
- * The first half of the opening: photos switching in one small, fixed spot.
- * It knows nothing about the hero, which waits underneath showing `last` in
- * `SPOT`. The last cut uncovers it, so nothing is swapped when it opens.
+ * The first half of the opening: photos switching around one fixed point. It
+ * knows nothing about the hero, which waits underneath showing `last` in `SPOT`.
+ * The last cut uncovers it, so nothing is swapped when it opens.
  */
 
-// WebP ids. Small groups and crowds, indoors and out, getting lighter overall.
-export const CYCLE = [34, 28, 19, 2, 10, 5, 13, 32, 33, 9, 15];
+/**
+ * WebP id, size in CSS pixels, and the part of the photo that shows (left, top,
+ * right and bottom, as shares). Tall, wide and square take turns, so every cut
+ * changes the shape, and they grow toward the last.
+ *
+ * Quick cuts are safe for photosensitive people if everything that changes fits
+ * in a quarter of a 341 x 256 area (WCAG 2.3.1), which is 21,824 square pixels.
+ * All these outlines together cover 20,872, on every screen.
+ */
+export const CYCLE = [
+	{ id: 34, w: 64, h: 82, crop: [0.3, 0, 0.78, 0.92] },
+	{ id: 10, w: 108, h: 60, crop: [0, 0.08, 1, 0.92] },
+	{ id: 28, w: 78, h: 76, crop: [0, 0.2, 0.55, 1] },
+	{ id: 2, w: 70, h: 102, crop: [0, 0.4, 0.42, 1] },
+	{ id: 5, w: 140, h: 64, crop: [0, 0.44, 1, 0.88] },
+	{ id: 13, w: 94, h: 86, crop: [0.26, 0.32, 0.82, 1] },
+	{ id: 29, w: 82, h: 116, crop: [0.5, 0.24, 1, 0.95] },
+	{ id: 32, w: 146, h: 92, crop: [0, 0, 1, 0.95] },
+	{ id: 33, w: 106, h: 104, crop: [0.2, 0.15, 0.75, 0.95] },
+	{ id: 19, w: 88, h: 136, crop: [0.15, 0.27, 0.68, 1] },
+	{ id: 15, w: 172, h: 106, crop: [0.05, 0.2, 1, 0.78] },
+] as const;
+/** Where the last photo is, whichever that turns out to be. */
+export const SPOT = { w: 172, h: 106 };
+/** White, and a little larger than every photo, so it hides the hero. */
+export const STAGE = { w: 176, h: 140 };
 /**
  * How long each photo before the last stays, in sixtieths of a second. Every
  * cut is slower than the one before, like a wheel coming to rest.
@@ -15,19 +39,12 @@ export const CYCLE = [34, 28, 19, 2, 10, 5, 13, 32, 33, 9, 15];
 const TURNS = [3, 4, 5, 6, 7, 8, 10, 12, 14, 17];
 /** Seconds the last one holds. The slow start of the move adds to it. */
 const HOLD = 0.05;
-/**
- * CSS pixels, the same on every screen. Quick cuts are safe for photosensitive
- * people below a quarter of a 341 x 256 area (WCAG 2.3.1), which is 21,824
- * square pixels. This is 20,480, so don't make it larger.
- */
-export const SPOT = { w: 160, h: 128 };
-
-type Loaded = { id: number; image: HTMLImageElement };
+type Loaded = (typeof CYCLE)[number] & { image: HTMLImageElement };
 
 /** Loads and decodes the photos. `ready` fills up in the order above. */
 export function loadCycle() {
 	const loaded = new Map<number, HTMLImageElement>();
-	const all = CYCLE.map(async (id) => {
+	const all = CYCLE.map(async ({ id }) => {
 		const image = new Image();
 		image.src = `/orbit/${id}.webp`;
 		await image.decode().then(
@@ -38,9 +55,9 @@ export function loadCycle() {
 	return {
 		done: Promise.all(all),
 		ready: (): Loaded[] =>
-			CYCLE.flatMap((id) => {
-				const image = loaded.get(id);
-				return image ? [{ id, image }] : [];
+			CYCLE.flatMap((photo) => {
+				const image = loaded.get(photo.id);
+				return image ? [{ ...photo, image }] : [];
 			}),
 	};
 }
@@ -68,32 +85,27 @@ export const cycleLength = (count: number) =>
 
 /** Draws the photos at their final size up front, so a cut is only a copy. */
 export function startCycle(canvas: HTMLCanvasElement, ready: Loaded[]) {
-	const w = Math.round(SPOT.w * devicePixelRatio);
-	const h = Math.round(SPOT.h * devicePixelRatio);
-	const prints = ready.slice(0, -1).map(({ id, image }) => {
-		const print = Object.assign(document.createElement("canvas"), {
-			width: w,
-			height: h,
-		});
-		const crop = photos.find((photo) => photo[0] === id)?.[3] ?? [0, 0, 1, 1];
+	const width = Math.round(STAGE.w * devicePixelRatio);
+	const height = Math.round(STAGE.h * devicePixelRatio);
+	const prints = ready.slice(0, -1).map(({ image, crop, w, h }) => {
+		const paper = document.createElement("canvas");
+		Object.assign(paper, { width, height });
+		const pen = paper.getContext("2d");
+		if (!pen) return paper;
+		pen.fillStyle = "#fff";
+		pen.fillRect(0, 0, width, height);
+		pen.scale(width / STAGE.w, height / STAGE.h);
+		pen.translate((STAGE.w - w) / 2, (STAGE.h - h) / 2);
+		pen.beginPath();
+		pen.roundRect(0, 0, w, h, 5);
+		pen.clip();
+		pen.imageSmoothingQuality = "high";
 		const size = { w: image.naturalWidth, h: image.naturalHeight };
-		const { scale, left, top } = fill(crop, size, SPOT);
-		const pen = print.getContext("2d");
-		if (pen) pen.imageSmoothingQuality = "high";
-		pen?.drawImage(
-			image,
-			left,
-			top,
-			SPOT.w / scale,
-			SPOT.h / scale,
-			0,
-			0,
-			w,
-			h,
-		);
-		return print;
+		const { scale, left, top } = fill(crop, size, { w, h });
+		pen.drawImage(image, left, top, w / scale, h / scale, 0, 0, w, h);
+		return paper;
 	});
-	Object.assign(canvas, { width: w, height: h });
+	Object.assign(canvas, { width, height });
 	const pen = canvas.getContext("2d");
 	let up = -1;
 	return {

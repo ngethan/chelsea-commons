@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { photos } from "../heroPhotos";
-import { CYCLE, SPOT, cycleLength, turnAt } from "./cycle";
+import { CYCLE, SPOT, STAGE, cycleLength, turnAt } from "./cycle";
 
 /** How many 60 Hz frames each photo is up, with screens a little off beat. */
 function framesUp(count: number, wobble = 0) {
@@ -25,11 +25,25 @@ test("fewer photos make a shorter cycle that still ends on the last", () => {
 	expect(framesUp(5)[3]).toBe(framesUp(CYCLE.length)[9]);
 });
 
-test("the spot stays under the flashing-area limit", () => {
-	expect(SPOT.w * SPOT.h).toBeLessThan((341 * 256) / 4);
+test("everything that changes stays under the flashing-area limit", () => {
+	// They share a middle, so together they cover the widest at each height.
+	let area = 0;
+	for (let y = 0.5; y < STAGE.h / 2; y++)
+		area += 2 * Math.max(...CYCLE.map(({ w, h }) => (y < h / 2 ? w : 0)), 0);
+	expect(area).toBeLessThan((341 * 256) / 4);
+});
+
+test("each cut changes the shape, and the last photo is the largest", () => {
+	const shapes = CYCLE.map(({ w, h }) => w / h);
+	for (const [n, shape] of shapes.entries())
+		if (n)
+			expect(Math.abs(Math.log(shape / shapes[n - 1]))).toBeGreaterThan(0.3);
+	const areas = CYCLE.map(({ w, h }) => w * h);
+	expect(Math.max(...areas)).toBe(SPOT.w * SPOT.h);
+	expect(areas.at(-1)).toBe(SPOT.w * SPOT.h);
 });
 
 test("every photo in the cycle is also in the ring", () => {
 	const ring: number[] = photos.map(([id]) => id);
-	expect(CYCLE.filter((id) => !ring.includes(id))).toEqual([]);
+	expect(CYCLE.filter(({ id }) => !ring.includes(id))).toEqual([]);
 });
