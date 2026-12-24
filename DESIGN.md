@@ -176,6 +176,9 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
   harbor on Events, San Francisco on the 404 page. The sky is always bare white
   paper, so a painting has no top edge, and its lower edge breaks off in dry brush.
   White space follows, then the page's text in plain type.
+  Three places for the one on home are being compared with `?hero=b` and `?hero=c`.
+  In the third the words sit in the painting's sky, so its skyline is low where
+  they are and never comes near them.
   One to a page at most, besides the footer. Paintings and photos never overlap.
   New York leads. No people, large water towers or real homes, and nothing that
   looks like a storybook. New ones match the light and brushwork of these.

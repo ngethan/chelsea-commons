@@ -4,11 +4,26 @@ import { glPaint } from "./gl-paint";
 
 // Each view of the city, and its shape on a wide screen and on a phone.
 // `scripts/paintings.py` cuts the files.
+type View = {
+	alt: string;
+	wide: [number, number];
+	tall: [number, number];
+	/** How much of a wide one has to be on screen before it paints itself. */
+	starts?: number;
+};
 const PAINTINGS = {
 	city: {
 		alt: "A painting of Midtown Manhattan over brick rooftops in low sun",
 		wide: [2752, 1168],
 		tall: [1200, 1538],
+	},
+	// The same Midtown, with a low city and open sky on its left for text to sit in.
+	rise: {
+		alt: "A painting of old Manhattan rooftops climbing to the Midtown towers in low sun",
+		wide: [2752, 1216],
+		tall: [1200, 1242],
+		// On wide screens text shares its sky, and is all on screen first.
+		starts: 0.3,
 	},
 	street: {
 		alt: "A painting of a sunlit row of New York walk-ups, with towers in the haze",
@@ -25,7 +40,7 @@ const PAINTINGS = {
 		wide: [2752, 1132],
 		tall: [1200, 839],
 	},
-} as const;
+} satisfies Record<string, View>;
 const WIDTHS = [1600, 2752, 3840];
 
 const FRAGMENT = `
@@ -48,6 +63,8 @@ void main() {
 	gl_FragColor = vec4(mix(vec3(1.0), mix(early, paint, sun), wet), 1.0);
 }`;
 
+// How much of a painting has to be on screen before it paints itself.
+const SEEN = 0.15;
 // Seconds for the city to go up in blue, and for the sun to cross it.
 const PAINT = 1.3;
 const SUNRISE = 1.3;
@@ -64,7 +81,7 @@ export function Painting({
 	sizes = "100vw",
 	className,
 }: { name: keyof typeof PAINTINGS; sizes?: string; className?: string }) {
-	const { alt, wide, tall } = PAINTINGS[name];
+	const { alt, wide, tall, starts = SEEN }: View = PAINTINGS[name];
 	const box = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
@@ -112,7 +129,8 @@ export function Painting({
 				frame = requestAnimationFrame(draw);
 				const seen = root.getBoundingClientRect();
 				const shown = (innerHeight - seen.top) / seen.height;
-				if (!painted && (shown < 0.15 || seen.bottom < 0)) return;
+				if (!painted && (shown < (phone ? SEEN : starts) || seen.bottom < 0))
+					return;
 				const passed = last ? Math.min((now - last) / 1000, 0.05) : 0;
 				last = now;
 				clock += passed;
@@ -162,7 +180,7 @@ export function Painting({
 			near.disconnect();
 			stop();
 		};
-	}, []);
+	}, [starts]);
 
 	return (
 		<div ref={box} className={cn("painting", className)}>
