@@ -25,7 +25,7 @@ function App() {
 			<main>
 				<section className="relative grid place-items-center h-[var(--stable-vh,100svh)] min-h-[540px] overflow-clip">
 					<PhotoOrbit />
-					<h1 className="relative pointer-events-none select-none font-medium text-center text-[min(17vw,8.5svh)] min-[700px]:text-[min(7.75vw,11.8svh)] tracking-[-.045em] leading-[.94]">
+					<h1 className="orbit-line relative pointer-events-none select-none font-medium text-center text-[min(17vw,8.5svh)] min-[700px]:text-[min(7.75vw,11.8svh)] tracking-[-.045em] leading-[.94]">
 						Ambition
 						<br />
 						loves<span className="hidden min-[700px]:inline"> </span>
