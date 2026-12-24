@@ -4,6 +4,7 @@ import { Dialog } from "radix-ui";
 import { type RefObject, useRef, useState } from "react";
 import { LogoMarquee, PARTNERS } from "../components/LogoMarquee";
 import { Navbar } from "../components/Navbar";
+import { Painting } from "../components/Painting";
 import { RsvpButton } from "../components/RsvpButton";
 import { TwoCoastsFooter } from "../components/TwoCoastsFooter";
 import { Sheet, SheetClose, SheetOverlay } from "../components/ui/sheet";
@@ -96,7 +97,7 @@ function Section({
 	if (events.length === 0) return null;
 
 	return (
-		<section className="border-border px-4 md:px-10 pt-14 md:pt-28 pb-20 md:pb-32 [section+&]:border-t [section+&]:pt-10 md:[section+&]:pt-16">
+		<section className="border-border px-4 md:px-10 pt-6 md:pt-8 pb-20 md:pb-32 [section+&]:border-t [section+&]:pt-10 md:[section+&]:pt-16">
 			<h2 className="mb-8 md:mb-12 text-5xl md:text-7xl tracking-[-.045em]">
 				{title}
 			</h2>
@@ -273,8 +274,9 @@ function Events() {
 			<Navbar />
 			<main>
 				<h1 className="sr-only">Events</h1>
+				<Painting name="harbor" />
 				{EVENTS_BLURB && (
-					<p className="px-4 md:px-10 pt-14 md:pt-28 max-w-[30em] text-xl md:text-3xl leading-[1.2] tracking-[-.02em] text-pretty">
+					<p className="px-4 md:px-10 pt-6 md:pt-8 pb-8 md:pb-14 max-w-[30em] text-xl md:text-3xl leading-[1.2] tracking-[-.02em] text-pretty">
 						{EVENTS_BLURB}
 					</p>
 				)}

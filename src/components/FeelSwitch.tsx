@@ -25,7 +25,9 @@ export function FeelSwitch() {
 					onClick={() => {
 						chosen.feel = +n;
 						setFeel(+n);
-						history.replaceState(history.state, "", `?feel=${n}`);
+						const url = new URL(location.href);
+						url.searchParams.set("feel", n);
+						history.replaceState(history.state, "", url);
 					}}
 				>
 					{n}
