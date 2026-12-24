@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Give an event photo the soft instant-film look of the July rooftop photos.
+"""Give a digital event photo a light instant-film look, to sit with the scans.
 
     python3 -m pip install pillow numpy
     python3 scripts/film-look.py original.jpg public/assets/events/<folder>/01.webp
 
-Only color, tone, softness and grain change. Always start from the original,
-because running it twice fades a photo twice. The export carries no metadata.
+Only for phone and camera photos. The rooftop mixer, TQ Ventures and Builders Cup
+photos are scans of real instant film, so they are used as they are: a second
+film look, or added contrast, burns out their whites and skin.
+
+Only color, tone, softness and grain change, and no midtone gets darker. Always
+start from the original, because running it twice fades a photo twice. The export
+carries no metadata.
 """
 import io
 import sys
@@ -14,9 +19,8 @@ import numpy as np
 from PIL import Image, ImageCms, ImageFilter, ImageOps
 
 SHORT_SIDE = 1000
-# Darkest and lightest tones, measured on the film scans.
-BLACK = np.array([33, 28, 27]) / 255
-WHITE = np.array([232, 231, 228]) / 255
+# What pure black becomes. The scans sit near 30; two thirds of that still reads as rich.
+BLACK = np.array([21, 18, 17]) / 255
 # Average warmth of the film scans, as log(R/G) and log(B/G) in linear light.
 CAST = np.array([0.42, 0.0, -0.38])
 LUMA = np.array([0.2126, 0.7152, 0.0722])
@@ -44,33 +48,29 @@ def blur(a, radius):
 
 
 def film(a):
-    # Pull the room's light part of the way to the film's own warmth.
+    # Lean the room's light toward the film's warmth, keeping each pixel's brightness.
     linear = a**2.2
     mean = np.log(linear.mean((0, 1)) + 1e-4)
-    gain = np.exp(0.6 * (CAST - (mean - mean[1])))
-    linear = linear * gain / (gain @ LUMA)
+    warm = linear * np.exp(0.35 * (CAST - (mean - mean[1])))
+    linear = warm * (linear @ LUMA + 1e-6)[..., None] / (warm @ LUMA + 1e-6)[..., None]
     # Roll bright channels off instead of clipping them to a flat color.
     over = np.maximum(linear - 0.8, 0)
     a = (np.minimum(linear, 0.8) + 0.2 * (1 - np.exp(-over / 0.2))) ** (1 / 2.2)
 
-    a = blur(a, 1.8)
+    a = blur(a, 0.8)
     glow = blur(np.maximum(a - 0.7, 0) / 0.3, 22)
-    a = 1 - (1 - a) * (1 - 0.14 * glow)
+    a = 1 - (1 - a) * (1 - 0.07 * glow)
 
-    # Mute color, and strong color more than skin.
+    # Mute strong color a little and leave skin alone.
     luma = (a @ LUMA)[..., None]
     chroma = a - luma
     strength = np.abs(chroma).max(-1, keepdims=True)
-    a = luma + chroma * 1.15 / (1 + 1.3 * strength)
-
-    low, high = np.percentile(a @ LUMA, [0.5, 99.5])
-    a = np.clip((a - low) / (high - low), 0, 1)
-    a = 0.8 * a + 0.2 * a * a * (3 - 2 * a)
-    a = BLACK + (WHITE - BLACK) * a
+    a = luma + chroma * 1.08 / (1 + 0.7 * strength)
+    a = a + BLACK * np.clip(1 - a, 0, 1) ** 4
 
     noise = np.random.default_rng(7).normal(0.5, 0.15, a.shape[:2])
     grain = blur(noise, 0.8) - 0.5
-    return a + (grain / grain.std() * 0.011)[..., None]
+    return a + (grain / grain.std() * 0.007)[..., None]
 
 
 if __name__ == "__main__":
