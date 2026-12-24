@@ -7,9 +7,8 @@ import { InlineScript } from "./InlineScript";
 import { LogoMarquee, PARTNERS } from "./LogoMarquee";
 import { Navbar } from "./Navbar";
 import { Painting } from "./Painting";
-import { RsvpButton } from "./RsvpButton";
+import { Rsvp, RsvpButton } from "./RsvpButton";
 import { TwoCoastsFooter } from "./TwoCoastsFooter";
-import { Rsvp } from "./UpcomingEvents";
 import { formatLongDate, formatShortDate } from "./format-date";
 import { listForToday, past, upcoming, useListing } from "./listing";
 

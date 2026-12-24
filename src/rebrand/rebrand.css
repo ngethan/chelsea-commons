@@ -76,7 +76,7 @@ body,
 	}
 }
 
-/* White from first paint until an opening starts. If none has in 1.8s (PATIENCE
+/* White from first paint until an opening starts. If none has in 2.6s (PATIENCE
    in pick.ts), the page shows itself. The opening paints underneath first, and
    browsers skip what a fully opaque cover hides. */
 [data-intro]:not([data-playing]) body::before {
@@ -86,7 +86,7 @@ body,
 	z-index: calc(var(--z-splash) + 1);
 	background: #fff;
 	opacity: 0.999;
-	animation: opening-missed 0s 1.8s forwards;
+	animation: opening-missed 0s 2.6s forwards;
 }
 @keyframes opening-missed {
 	to {
@@ -202,32 +202,15 @@ body,
 	}
 }
 
-/* Flat blue ink on paper. Two strips of white eat into its ends like a roller's. */
-.printed {
-	background: #0652de url(/print/paper.webp) 0 0 / 320px;
+/* How many events the blue section lists. Those not for today are [hidden]. */
+.soon > li:nth-child(n + 4 of :not([hidden])),
+.latest > li:nth-child(n + 5 of :not([hidden])),
+.on-blue:not([hidden]) ~ .latest > li:nth-child(n + 3 of :not([hidden])) {
+	display: none;
 }
-.printed::before,
-.printed::after {
-	content: "";
-	position: absolute;
-	inset: -1px 0 auto;
-	height: 36px;
-	background: url(/print/edge.webp) 0 0 / 800px 36px repeat-x;
-}
-.printed::after {
-	inset: auto 0 -1px;
-	rotate: 180deg;
-}
-
-/* A strip of four drawings of one thing, stepped through on a steady beat. */
-@keyframes redraw {
-	to {
-		transform: translate3d(-100%, 0, 0);
-	}
-}
-@media (prefers-reduced-motion: no-preference) {
-	.ink.drawing .redraw {
-		animation: redraw 0.4s steps(4) 11;
+@media (width < 768px) {
+	.latest > li:nth-child(n + 4 of :not([hidden])) {
+		display: none;
 	}
 }
 
@@ -284,6 +267,23 @@ body,
 .rsvp:is(:focus-visible, [data-pressed]) .redraw {
 	background: #0652de;
 	transition-duration: 0s;
+}
+/* Blue ink can't show on blue paper, so there a touch turns the button white. */
+.on-blue .rsvp:is(:focus-visible, [data-pressed]) {
+	color: #0652de;
+	outline-color: white;
+}
+.on-blue .rsvp:is(:focus-visible, [data-pressed]) .redraw,
+.on-blue .rsvp-drops {
+	background: white;
+}
+@media (hover: hover) {
+	.on-blue .rsvp:hover {
+		color: #0652de;
+	}
+	.on-blue .rsvp:hover .redraw {
+		background: white;
+	}
 }
 .rsvp[data-pressed] {
 	transform: scale(0.92);
