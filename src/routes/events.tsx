@@ -4,7 +4,6 @@ import { Dialog } from "radix-ui";
 import { type RefObject, useRef, useState } from "react";
 import { LogoMarquee, PARTNERS } from "../components/LogoMarquee";
 import { Navbar } from "../components/Navbar";
-import { NextRow } from "../components/NextRow";
 import { Painting } from "../components/Painting";
 import { RsvpButton } from "../components/RsvpButton";
 import { TwoCoastsFooter } from "../components/TwoCoastsFooter";
@@ -14,6 +13,7 @@ import {
 	getDisplayEvents,
 	isUpcoming,
 	shortDate,
+	splitEvents,
 	todayInNewYork,
 	useToday,
 } from "../lib/lumaEvents";
@@ -93,10 +93,13 @@ function Section({
 	title,
 	events,
 	onSelect,
+	rsvp = false,
 }: {
 	title: string;
 	events: CCEvent[];
 	onSelect: (e: CCEvent, tile: HTMLElement) => void;
+	/** Puts each event's RSVP under it. */
+	rsvp?: boolean;
 }) {
 	if (events.length === 0) return null;
 
@@ -107,11 +110,15 @@ function Section({
 			</h2>
 			<div className="grid grid-cols-2 items-start lg:grid-cols-3 gap-x-3 md:gap-x-5 gap-y-10 md:gap-y-16">
 				{events.map((event) => (
-					<EventTile
-						key={event.id}
-						event={event}
-						onClick={(tile) => onSelect(event, tile)}
-					/>
+					<div key={event.id}>
+						<EventTile
+							event={event}
+							onClick={(tile) => onSelect(event, tile)}
+						/>
+						{rsvp && event.rsvpUrl && (
+							<RsvpButton href={event.rsvpUrl} className="mt-3" />
+						)}
+					</div>
 				))}
 			</div>
 		</section>
@@ -259,14 +266,7 @@ function Events() {
 	const [open, setOpen] = useState(false);
 	const opener = useRef<HTMLElement | null>(null);
 	const today = useToday(Route.useLoaderData().today);
-	const allEvents = getDisplayEvents();
-
-	const upcoming = allEvents
-		.filter((e) => isUpcoming(e, today))
-		.sort((a, b) => a.date.localeCompare(b.date));
-	const past = allEvents
-		.filter((e) => !isUpcoming(e, today))
-		.sort((a, b) => b.date.localeCompare(a.date));
+	const { upcoming, past } = splitEvents(getDisplayEvents(), today);
 	const select = (event: CCEvent, tile: HTMLElement) => {
 		knock();
 		opener.current = tile;
@@ -285,12 +285,12 @@ function Events() {
 						{EVENTS_BLURB}
 					</p>
 				)}
-				<Section title="Upcoming events" events={upcoming} onSelect={select} />
-				{upcoming.length === 0 && (
-					<div className="px-4 md:px-10 pt-6 md:pt-8 pb-16 md:pb-28">
-						<NextRow className="border-b" />
-					</div>
-				)}
+				<Section
+					title="Upcoming events"
+					events={upcoming}
+					onSelect={select}
+					rsvp
+				/>
 				<Section title="Past events" events={past} onSelect={select} />
 			</main>
 

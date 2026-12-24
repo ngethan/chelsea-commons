@@ -2,28 +2,36 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { glide } from "../lib/glide";
-import { getDisplayEvents, shortDate } from "../lib/lumaEvents";
+import {
+	type CCEvent,
+	getDisplayEvents,
+	shortDate,
+	splitEvents,
+} from "../lib/lumaEvents";
 import { cn } from "../lib/utils";
-import { NextRow, NightRow } from "./NextRow";
+import { RsvpButton } from "./RsvpButton";
 
 /**
- * A handful of events, oldest first, so the last line can be the visitor's.
- * Luma id, who it was with, what it was and where, and a photo in public/orbit.
- * All of it is on the Events page. An event that leaves the calendar drops out.
+ * A handful of events, shown most recent first. Luma id, who it was with, what it
+ * was and where, and a photo in public/orbit. All of it is on the Events page. An
+ * event that leaves the calendar drops out.
  */
-const NIGHTS = [
+const PICKED = new Map<string, readonly [string, string, number | null]>([
+	["rlr9vjel", ["BoxGroup", "Omakase dinner, New York", null]],
+	["1g5qhv6y", ["Google for Startups", "Founder panel, Atlanta", null]],
+	["8whv00js", ["a16z", "Students interested in startups, Stanford", null]],
+	["pibqw6aa", ["Accel", "Students interested in startups, Berkeley", null]],
+	["pm7ju8nh", ["Stripe", "Dinner, New York", 28]],
+	["nrletiv9", ["Ramp", "Builders Cup, a one-day hackathon, New York", 32]],
 	[
 		"mu0akf9q",
-		"General Catalyst and Mercury",
-		"Founders and builders in AI and healthcare, New York",
-		33,
+		[
+			"General Catalyst and Mercury",
+			"Founders and builders in AI and healthcare, New York",
+			33,
+		],
 	],
-	["nrletiv9", "Ramp", "Builders Cup, a one-day hackathon, New York", 32],
-	["pm7ju8nh", "Stripe", "Dinner, New York", 28],
-	["pibqw6aa", "Accel", "Students interested in startups, Berkeley", null],
-	["8whv00js", "a16z", "Students interested in startups, Stanford", null],
-	["1g5qhv6y", "Google for Startups", "Founder panel, Atlanta", null],
-] as const;
+]);
 
 // File in public/print, description, width / height, tilt in degrees
 const ROWS = [
@@ -154,33 +162,87 @@ function Ink({ name, className }: { name: string; className: string }) {
 	);
 }
 
+/** One line of a list: the day, the name, and what it is. */
+function EventRow({
+	day,
+	name,
+	children,
+	action,
+	onPointerEnter,
+}: {
+	day: string;
+	name: string;
+	children: React.ReactNode;
+	action?: React.ReactNode;
+	onPointerEnter?: () => void;
+}) {
+	return (
+		<li
+			onPointerEnter={onPointerEnter}
+			className="grid grid-cols-[4.25rem_1fr_auto] items-baseline gap-x-2 border-t border-current/35 pt-3 pb-4 last:border-b md:grid-cols-[8.5rem_1fr_auto] md:pt-4 md:pb-5"
+		>
+			<span className="text-base tracking-[-.02em] md:text-xl">{day}</span>
+			<div>
+				<p className="text-[1.75rem] leading-[1.05] tracking-[-.04em] text-pretty md:text-[clamp(2.25rem,3.5vw,4rem)]">
+					{name}
+				</p>
+				<p className="mt-1.5 text-base leading-snug md:text-lg">{children}</p>
+			</div>
+			{action}
+		</li>
+	);
+}
+
+/** Only there when something is on the calendar. */
+function Upcoming({ events }: { events: CCEvent[] }) {
+	if (!events.length) return null;
+	return (
+		<div className="on-blue relative mb-24 px-4 md:mb-36 md:px-10">
+			<h2 className="mb-8 text-4xl tracking-[-.045em] md:mb-12 md:text-6xl">
+				Upcoming events
+			</h2>
+			<ol className="md:w-[54vw]">
+				{events.map(({ id, date, time, title, location, rsvpUrl }) => (
+					<EventRow
+						key={id}
+						day={shortDate(date)}
+						name={title}
+						action={rsvpUrl && <RsvpButton href={rsvpUrl} />}
+					>
+						{time}, {location}
+					</EventRow>
+				))}
+			</ol>
+		</div>
+	);
+}
+
 /** The list, with a print beside it that follows the event being pointed at. */
-function Nights() {
+function Past({ events }: { events: CCEvent[] }) {
 	const [shown, setShown] = useState<number>(32);
-	const days = new Map(getDisplayEvents().map(({ id, date }) => [id, date]));
-	const nights = NIGHTS.flatMap(([id, name, what, photo]) => {
-		const day = days.get(id);
-		return day ? [{ id, name, what, photo, day }] : [];
+	const picked = events.flatMap(({ id, date }) => {
+		const [name, what, photo] = PICKED.get(id) ?? [];
+		return name ? [{ id, date, name, what, photo }] : [];
 	});
 	return (
 		<div className="relative px-4 md:px-10">
 			<ol className="md:w-[54vw]">
-				{nights.map(({ id, name, what, photo, day }) => (
-					<li key={id} onPointerEnter={() => photo && setShown(photo)}>
-						<NightRow day={shortDate(day)} name={name}>
-							{what}
-						</NightRow>
-					</li>
+				{picked.map(({ id, date, name, what, photo }) => (
+					<EventRow
+						key={id}
+						day={shortDate(date)}
+						name={name}
+						onPointerEnter={() => photo && setShown(photo)}
+					>
+						{what}
+					</EventRow>
 				))}
-				<li>
-					<NextRow className="on-blue border-b" />
-				</li>
 			</ol>
 			<div
 				aria-hidden="true"
 				className="absolute right-10 bottom-[12%] hidden aspect-[1.38] w-[33vw] md:block"
 			>
-				{nights.map(
+				{picked.map(
 					({ id, photo }) =>
 						photo && (
 							<img
@@ -199,7 +261,8 @@ function Nights() {
 	);
 }
 
-export function PastEvents() {
+export function PastEvents({ today }: { today: string }) {
+	const { upcoming, past } = splitEvents(getDisplayEvents(), today);
 	return (
 		<section className="printed relative isolate overflow-clip pt-52 pb-44 text-white md:pt-60 md:pb-36">
 			<Ink
@@ -210,6 +273,7 @@ export function PastEvents() {
 				name="drift"
 				className="hidden md:block md:-right-[6%] md:-bottom-[7%] md:w-[42%]"
 			/>
+			<Upcoming events={upcoming} />
 			<Link
 				to="/events"
 				className="group relative mb-8 flex w-fit items-baseline gap-5 px-4 no-underline md:mb-12 md:gap-8 md:px-10"
@@ -219,7 +283,7 @@ export function PastEvents() {
 					See all <ArrowUpRight size={18} />
 				</span>
 			</Link>
-			<Nights />
+			<Past events={past} />
 			<div className="h-14 md:h-24" />
 			<Row photos={ROWS[0]} direction={1} />
 			<Row photos={ROWS[1]} direction={-1} />

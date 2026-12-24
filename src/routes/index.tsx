@@ -6,6 +6,7 @@ import { Painting } from "../components/Painting";
 import { PastEvents } from "../components/PastEvents";
 import { PhotoOrbit } from "../components/PhotoOrbit";
 import { TwoCoastsFooter } from "../components/TwoCoastsFooter";
+import { todayInNewYork, useToday } from "../lib/lumaEvents";
 import { readyStamp, stamp } from "../lib/stamp";
 import { buildSeoTags, homeDescription } from "../site-config";
 
@@ -15,6 +16,13 @@ const BORN =
 const HOST = "We host dinners, mixers, and events.";
 
 export const Route = createFileRoute("/")({
+	// Rendered on request, so a visitor's page already knows which events are still
+	// to come. It is served from the cache and refreshed behind the visitor.
+	loader: () => ({ today: todayInNewYork() }),
+	headers: () => ({
+		"cache-control":
+			"public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
+	}),
 	head: () => ({
 		...buildSeoTags({
 			title: "Chelsea Commons",
@@ -27,6 +35,7 @@ export const Route = createFileRoute("/")({
 });
 
 function App() {
+	const today = useToday(Route.useLoaderData().today);
 	return (
 		<div className="relative">
 			<Navbar className="absolute top-0 inset-x-0 z-10" />
@@ -70,7 +79,7 @@ function App() {
 				<div className="pt-10 pb-8 md:pb-14">
 					<LogoMarquee label="In partnership with" logos={PARTNERS} overlay />
 				</div>
-				<PastEvents />
+				<PastEvents today={today} />
 			</main>
 			<TwoCoastsFooter />
 		</div>

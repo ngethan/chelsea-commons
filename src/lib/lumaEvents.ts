@@ -38,14 +38,12 @@ const newYork = new Intl.DateTimeFormat("en-CA", {
 export const todayInNewYork = (now = new Date()) => newYork.format(now);
 
 const subscribe = () => () => {};
-const LATER = "9999-12-31";
 
 /**
- * Today. Some pages are built ahead of time and can be weeks old, so until a
- * browser knows the day this is a day no event is after: a stale page never
- * calls a finished event upcoming. A page rendered on request passes its day.
+ * Today, in the visitor's browser. `served` is the day the page was rendered,
+ * which it starts from: a cached page can be from the day before.
  */
-export function useToday(served = LATER): string {
+export function useToday(served: string): string {
 	return useSyncExternalStore(
 		subscribe,
 		() => todayInNewYork(),
@@ -63,6 +61,24 @@ export function shortDate(day: string): string {
 
 export const isUpcoming = (event: CCEvent, today: string) =>
 	event.date >= today;
+
+/** The day and start of an event, as text that sorts in time order. */
+function startOf({ date, time }: CCEvent) {
+	const [, hour, minute, half] = /(\d+):(\d+) ([AP])M/.exec(time) ?? [];
+	const hours = (Number(hour ?? 0) % 12) + (half === "P" ? 12 : 0);
+	return `${date} ${String(hours).padStart(2, "0")}:${minute ?? "00"}`;
+}
+
+/** Events still to come, soonest first, and past ones, most recent first. */
+export function splitEvents(events: CCEvent[], today: string) {
+	const sorted = [...events].sort((a, b) =>
+		startOf(a).localeCompare(startOf(b)),
+	);
+	return {
+		upcoming: sorted.filter((event) => isUpcoming(event, today)),
+		past: sorted.filter((event) => !isUpcoming(event, today)).reverse(),
+	};
+}
 
 export function getDisplayEvents(): CCEvent[] {
 	const events = generatedJson.events as CCEvent[];

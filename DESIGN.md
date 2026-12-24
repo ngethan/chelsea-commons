@@ -137,10 +137,11 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
 Home runs: the ring with the headline, the larger community text, the painted
 city directly under it, the logos, then Past events.
 
-**One idea runs through the site:** Chelsea Commons is the events it has hosted,
-and the next one is yours. Photos and events run from the oldest to the latest.
-Photos carry no dates: a date belongs to an event, in its text. Never show how many events there have been, or number the next
-one. Some were in the daytime, so don't call them all nights.
+**One idea runs through the site:** Chelsea Commons is the events it has hosted.
+Event lists put upcoming events first, soonest first, then past ones, most recent
+first. The ring runs from the oldest event round to the latest. Photos carry no
+dates: a date belongs to an event, in its text. Never show how many events there
+have been. Some were in the daytime, so don't call them all nights.
 
 - Page gutters are 16px on phones and 40px on desktop (`px-4 md:px-10`).
 - Sections have a lot of vertical space, and are separated by it, a hairline
@@ -173,11 +174,11 @@ one. Some were in the daytime, so don't call them all nights.
   or hover. The speaker in the nav, or in the phone menu, turns it off and is
   remembered.
 - **Past events** (`src/components/PastEvents.tsx`): a handful of events in large
-  type, oldest first, each with its date, who it was with, and what and where it
-  was, using only what the Events page shows. Pointing at one with its own photo
-  brings the photo up. The last row is the visitor's (`NextRow.tsx`): it says
-  "Next", or the date once an event is upcoming, then "You" and RSVP. The Events
-  page opens with the same row when nothing is upcoming. White-bordered prints on flat
+  type, most recent first, each with its date, who it was with, and what and where
+  it was, using only what the Events page shows. Pointing at one with its own photo
+  brings the photo up. When something is on the calendar, "Upcoming events" comes
+  first in the same type, each with its RSVP. When nothing is, that part isn't
+  there. The visitor's own date decides. White-bordered prints on flat
   blue paper, with two big abstract ink shapes torn off by the edges, one on a
   phone. Text and links always sit on clear blue, never on the ink. Prefer close,
   candid, mid-moment photos over posed groups. `scripts/print-band.py` draws the
@@ -237,7 +238,7 @@ one. Some were in the daytime, so don't call them all nights.
   comment in the code says how. No "10,000+" style counters.
 - **Event tiles:** the cover image, then the name, date and place. Two columns on
   phones, three on desktop. A section with no events is not shown at all, and
-  nothing says that it is empty: the "Next" row takes its place.
+  nothing says that it is empty.
 - **Footer** (`src/components/TwoCoastsFooter.tsx`): shared by every public page.
   Its sky starts pure white, so the footer always sits on white.
 - **Posts** (`src/styles/post-prose.css`): regular-weight headings. A private
