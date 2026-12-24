@@ -77,10 +77,11 @@ section headings, stats, buttons and labels are all 400. Make hierarchy with
 size, space and grey, not with bold. Bold an author applies inside a post stays.
 
 **The subject is all of us together.** Never use one large photo as the focus of
-a page or a section. Show several photos at moderate, similar sizes: the ring on
-home, the drifting strip on Who we are, the grid under "Past events". If only
-one photo is available, leave it out. Event galleries inside the event drawer
-are the exception, because somebody has asked to see that event.
+a page or a section. Show several photos at moderate sizes: the ring on home,
+where five are larger but none leads, the drifting strip on Who we are, the grid
+under "Past events". If only one photo is available, leave it out. Event
+galleries inside the event drawer are the exception, because somebody has asked
+to see that event.
 
 ## 3. Colour
 
@@ -155,11 +156,15 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
 - **Other buttons:** black pills with white text. Text links are underlined.
 - **PhotoOrbit** (home): photos circle the headline and open into a filmstrip on
   scroll. They are not clickable. It has a pause button.
-  The photos glide in on one curve and settle into a slow drift. The ring has
-  weight: moving the pointer pushes air at it. A slow move tilts it, a flick
-  spins and opens it, and after a sudden stop the photos swing past and settle,
-  the front ones most. A swipe or scroll does the same on a phone. Photos only
-  ever move outward or along the ring, so none can cover the headline.
+  Photos keep their natural color; the contrast comes from size and crop. Five
+  strong photos are large, with a small, a medium and a small one between each
+  pair. Each takes as much of the ring as it is wide, so the gaps stay even.
+  Sizes and crops are in the list at the top of the file.
+  The photos glide in on one curve and settle into a slow drift. The ring
+  moves as one solid object: no photo ever moves or sways on its own, and nothing
+  springs back past where it rests. It ignores small and slow cursor movements,
+  so crossing it on the way to RSVP doesn't disturb it. A fast sweep turns, leans
+  and opens it a little, then fades out. A swipe or scroll is just as calm.
 - **PhotoStrip** (`src/components/PhotoStrip.tsx`): small, slightly tilted prints
   in a slow row. Used on Who we are and the 404 page.
 - **Logo row** (`src/components/LogoMarquee.tsx`, which holds the partner list):
