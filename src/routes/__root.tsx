@@ -14,7 +14,6 @@ import { MotionConfig } from "motion/react";
 import type React from "react";
 import type { makeVanillaClient } from "../trpc/client";
 
-import { pickOpening } from "../components/PhotoOrbit";
 import { ADMIN_GROUND, isAdminPath } from "../lib/admin-theme";
 import { homeDescription, siteConfig } from "../site-config";
 import appCss from "../styles.css?url";
@@ -169,14 +168,6 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 								});
 							})();
 						`,
-					}}
-				/>
-				<script
-					// The function's source text differs between server and client builds.
-					suppressHydrationWarning
-					// biome-ignore lint/security/noDangerouslySetInnerHtml: our own function, no dynamic input
-					dangerouslySetInnerHTML={{
-						__html: `if (location.pathname === "/") (${pickOpening})();`,
 					}}
 				/>
 				<script

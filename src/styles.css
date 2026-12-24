@@ -641,20 +641,6 @@ html[data-resizing] * {
 	visibility: var(--cue-visibility, visible);
 }
 
-/* The opening's smooth half: PhotoOrbit plays it on the first beat. */
-[data-opening] .orbit-line {
-	animation: orbit-push 2.6s cubic-bezier(0.3, 0.1, 0.2, 1) both paused;
-}
-[data-opening="short"] .orbit-line {
-	--from: 0.95;
-	animation-duration: 1.6s;
-}
-@keyframes orbit-push {
-	from {
-		transform: scale(var(--from, 0.88));
-	}
-}
-
 /* React streams a long page into a hidden container that a script reveals.
    Without scripts, show it. Sharing Tailwind's layer lets it beat [hidden]. */
 @layer base {

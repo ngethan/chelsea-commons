@@ -1,5 +1,6 @@
 import { Pause, Play } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { cubicBezier } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 
 // WebP id, description, can lead the foreground
 const photos = [
@@ -26,34 +27,33 @@ const photos = [
 const count = photos.length;
 const step = (2 * Math.PI) / count;
 
-// The opening is a flipbook that turns into film. On a steady beat, prints snap
-// into a ring around the headline; each holds three sizes and is never replaced,
-// so nothing flashes. When the ring closes it lets go into the smooth orbit.
-const BEAT = 0.1;
-const SIZES = [0.35, 0.65, 1];
-// Slots the ring turns through as it opens. Whole slots, so one starts in front.
-const TURN = 3;
+// The prints arrive from a slightly wider ring, a little way back along it.
+const ARRIVAL = 2.4;
+const settle = cubicBezier(0.07, 0.73, 0.25, 0.96);
 
-/**
- * Picks the full opening (once a day) or the short one, before first paint.
- * Also inlined as text by the root route, so it can't use anything outside it.
- */
-export function pickOpening() {
-	const root = document.documentElement;
-	if (root.dataset.opening) return;
-	if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-	let full = true;
-	try {
-		const seen = Number(localStorage.getItem("cc-opening"));
-		if (Date.now() - seen < 864e5) full = false;
-	} catch {}
-	root.dataset.opening = full ? "full" : "short";
-}
+// Moving the pointer pushes air at the ring. Speeds are in hero widths a second.
+const FAST = 1.8;
+/** Radians a second the ring turns when the air pushes as hard as it can. */
+const TOP_SPIN = 2.2;
 
-/** 0 at rest, 1 at rest again: pulls away gently, then takes its time. */
-function glide(seconds: number, rate: number) {
-	const s = Math.max(0, seconds) * rate;
-	return 1 - Math.exp(-s) * (1 + s);
+/** A damped spring, stepped finely so 60 and 120 Hz screens feel the same. */
+type Spring = { at: number; speed: number };
+function pull(
+	spring: Spring,
+	goal: number,
+	dt: number,
+	stiffness: number,
+	damping: number,
+) {
+	const steps = Math.ceil(dt * 240);
+	const h = dt / steps;
+	for (let n = 0; n < steps; n++) {
+		spring.speed +=
+			h *
+			(stiffness ** 2 * (goal - spring.at) -
+				2 * damping * stiffness * spring.speed);
+		spring.at += h * spring.speed;
+	}
 }
 
 export function PhotoOrbit() {
@@ -65,13 +65,6 @@ export function PhotoOrbit() {
 		freeze.current = paused;
 		redraw.current?.();
 	}, [paused]);
-
-	useLayoutEffect(() => {
-		pickOpening();
-		return () => {
-			delete document.documentElement.dataset.opening;
-		};
-	}, []);
 
 	useEffect(() => {
 		if (!scene.current) return;
@@ -86,24 +79,34 @@ export function PhotoOrbit() {
 		let frame = 0;
 		let last = 0;
 		let elapsed = 0;
-		const full = document.documentElement.dataset.opening === "full";
-		const perBeat = full ? 2 : 7;
-		const letGo = (Math.floor((count - 1) / perBeat) + SIZES.length) * BEAT;
-		let t = 0;
+		let arrived = 0;
 		let ready = false;
-		let ringX = 0;
-		let ringY = 0;
+		// The air: distance pushed since the last frame, then its smoothed speed.
+		const push = { x: 0, y: 0 };
+		const air = { x: 0, y: 0 };
+		let from: { x: number; y: number } | null = null;
+		let scrolled = scrollY;
+		const touch = matchMedia("(hover: none)");
+		const tilt = { x: { at: 0, speed: 0 }, y: { at: 0, speed: 0 } };
+		const opened = { at: 0, speed: 0 };
+		// How far each print has slid along the ring, and out from it.
+		const swings = cards.map(() => ({
+			along: { at: 0, speed: 0 },
+			out: { at: 0, speed: 0 },
+			shown: 0,
+			loaded: false,
+		}));
 		let phase = 0;
 		let velocity = 0;
 		let releaseSpeed = 0;
-		let drift = 0;
+		let drift = 0.082;
 		let drag = 0;
 		let scroll = 0;
 		let radius = 0;
+		let size = 0;
 		let stripStep = 0;
 		let flat = 0;
 		const prints: {
-			heldScale: number;
 			cropX: number;
 			cropY: number;
 			ringScale: number;
@@ -129,19 +132,19 @@ export function PhotoOrbit() {
 				: Math.max(0, Math.min(1, -root.getBoundingClientRect().top / height));
 			scroll += (goal - scroll) * ease(14);
 			if (Math.abs(goal - scroll) < 0.0001 || still) scroll = goal;
-			if (still) t = 60;
+			if (still) arrived = ARRIVAL;
 			if (!frozen) {
 				elapsed += dt;
-				if (ready) t += dt;
+				if (ready) arrived += dt;
 				// Let the idle motor slow down independently of a throw.
-				const motor = press || t < letGo ? 0 : 0.082;
-				drift += (motor - drift) * ease(press ? 22 : 4);
+				drift += ((press ? 0 : 0.082) - drift) * ease(press ? 22 : 4);
 				phase += dt * drift;
 				x += (targetX - x) * ease(4);
 				y += (targetY - y) * ease(4);
 				const friction = press ? 26 : 3.2;
 				drag += (velocity * ease(friction)) / friction;
 				velocity *= Math.exp(-friction * dt);
+				if (dt) blow(dt);
 			}
 			// Carry the last few pixels of a swipe through release.
 			const follow = frozen ? drag : drag * ease(32);
@@ -159,68 +162,104 @@ export function PhotoOrbit() {
 				"--cue-visibility",
 				scroll >= 1 / 6 ? "hidden" : "visible",
 			);
-			// Half a frame of slack keeps every beat the same number of frames.
-			const beat = ready || still ? Math.floor((t + 0.008) / BEAT) : -1;
-			// Scrolling hands everything over to the strip, wherever the opening is.
-			const loose = glide(t - letGo, 2.8);
-			const open = loose + (1 - loose) * flat;
-			const spin = TURN * step * (1 - glide(t - letGo, 2)) * (1 - flat);
-			const rotation = phase + flat * 0.28 - spin;
+			// Arrive on one curve that ends in the idle drift.
+			const away = (1 - settle(Math.min(1, arrived / ARRIVAL))) * (1 - flat);
+			const wide = Math.max(0, opened.at) * (1 - flat);
+			const rotation = phase + flat * 0.28 - 0.9 * away;
 			const rise = height * 0.28;
+			// Leaning up draws the ring in toward the headline, so lean less.
+			const lift = Math.max(y, y * 0.4);
 			for (const [i, card] of cards.entries()) {
-				const target = i * step + rotation;
+				const swing = swings[i];
+				const slide = swing.along.at * (1 - flat);
+				const target = i * step + rotation + (slide * size) / radius;
 				// Increase spacing on the tight turns without disturbing the strip.
 				const angle = phone
 					? target
-					: target -
-						(0.055 + 0.07 * (1 - open)) * Math.sin(2 * target) * (1 - flat);
+					: target - 0.055 * Math.sin(2 * target) * (1 - flat);
 				const side = Math.sin(angle);
 				const depth = Math.cos(angle);
 				const far = Math.max(0, -depth);
 				const jitter = Math.sin(i * 8.2 + elapsed * 0.52);
-				const z = depth * 0.22 * (1 - flat) * open;
+				const z = depth * 0.22 * (1 - flat);
 				// Keep the projected ellipse centered while perspective sizes each print.
 				const distance = 1 - z;
-				const dx = side * radius + width * (0.003 * jitter + x * 0.032 * depth);
+				// Only ever outward, so no push can put a print over the headline.
+				const out = 1 + 0.26 * away;
+				const thrown =
+					0.5 *
+					size *
+					(swing.out.at + Math.hypot(swing.out.at, 0.05)) *
+					(1 - flat);
+				const dx =
+					side * (radius * (out + 0.09 * wide) + thrown) +
+					width * (0.003 * jitter + x * 0.024 * depth);
 				const dy =
-					depth * rise +
-					height * (0.008 * jitter - 0.017 * side + y * 0.03 * depth);
+					depth * (rise * (out + (phone ? 0.1 : 0.24) * wide) + thrown) +
+					height * (0.008 * jitter - 0.017 * side + lift * 0.03 * depth);
 				const stripX = (Math.atan2(side, depth) / step) * stripStep;
 				const mix = flat * Math.max(0, 1 - 2 * far);
-				const gx = side * ringX;
-				const gy = depth * ringY;
-				const px = gx + (dx * (1 - mix) + stripX * mix - gx) * open;
-				const py = gy + (dy * (1 - mix) + height * 0.31 * mix - gy) * open;
+				const px = dx * (1 - mix) + stripX * mix;
+				const py = dy * (1 - mix) + height * 0.31 * mix;
 				const hidden =
 					Math.abs(px) > width / 2 + stripStep || flat * far >= 1 / 6;
 				if (card.hidden !== hidden) card.hidden = hidden;
 				if (hidden) continue;
-				const { ringScale, heldScale, cropX, cropY } = prints[i];
-				const order = (i - TURN + count) % count;
-				const age = beat - Math.floor(order / perBeat);
-				const snap = SIZES[Math.max(0, Math.min(age, SIZES.length - 1))];
-				// Resettles by hand every other beat, then never again.
-				const pose = Math.min(beat, letGo / BEAT - 1) >> 1;
-				const lean = (((i * 11 + pose * 7) % 13) - 6) * (1 - open);
+				const { ringScale, cropX, cropY } = prints[i];
 				const growth = (1 - flat) * (1 - 0.39 * side ** 2) * ringScale + flat;
-				const held = heldScale * snap;
-				const scale = held + (growth - held) * open;
 				// Crop only as the prints grow, so the visible edges glide together.
 				const crop = flat / growth;
 				card.style.clipPath = flat
 					? `inset(${cropY * crop}px ${cropX * crop}px round 5px)`
 					: "";
-				card.style.transform = `translate(-50%,-50%) translate3d(${px * distance}px,${py * distance}px,${z * 1000}px) rotateY(${(side * 16 + x * 12) * (1 - flat) * open}deg) rotateX(${(y * -10 - depth * 8) * (1 - flat) * open}deg) rotateZ(${(jitter * 3.5 + side * 2) * (1 - flat) * open + lean}deg) scale(${scale})`;
+				card.style.transform = `translate(-50%,-50%) translate3d(${px * distance}px,${py * distance}px,${z * 1000}px) rotateY(${(side * 16 + x * 12 + tilt.x.at * 11) * (1 - flat)}deg) rotateX(${(y * -10 - depth * 8 - tilt.y.at * 9) * (1 - flat)}deg) rotateZ(${(jitter * 3.5 + side * 2 + slide * 14) * (1 - flat)}deg) scale(${growth})`;
 				card.style.opacity = String(
-					(1 - far * 0.4 * open) *
-						(age < 0 ? flat : 1) *
+					(1 - far * 0.4) *
+						(frozen ? 1 : swing.shown) *
 						Math.max(0, 1 - flat * far * 6),
 				);
-				const haze = far * open;
 				card.style.filter =
-					haze > 0
-						? `blur(${((haze ** 2 * 1.6) / ringScale).toFixed(2)}px) saturate(${(1 - haze * 0.25).toFixed(2)})`
+					far > 0
+						? `blur(${((far ** 2 * 1.6) / ringScale).toFixed(2)}px) saturate(${(1 - far * 0.25).toFixed(2)})`
 						: "none";
+			}
+		}
+		function blow(dt: number) {
+			// On a phone the page's own scroll is the push.
+			if (touch.matches) push.y -= scrollY - scrolled;
+			const pressing = touch.matches && scrollY !== scrolled;
+			scrolled = scrollY;
+			const smooth = 1 - Math.exp(-dt / 0.05);
+			air.x += (push.x / dt / width - air.x) * smooth;
+			air.y += (push.y / dt / width - air.y) * smooth;
+			push.x = 0;
+			push.y = 0;
+			const speed = Math.hypot(air.x, air.y);
+			const force = Math.tanh(speed / FAST);
+			const wx = speed ? (air.x / speed) * force : 0;
+			const wy = speed ? (air.y / speed) * force : 0;
+			// Pushing near the front turns it with you, behind it the other way, so
+			// circles stir it. The middle counts as front, which is nearer.
+			const reach = (v: number) => Math.max(-1, Math.min(1, v));
+			const armX = pressing ? 1 : reach(targetX * 2.2);
+			const armY = pressing ? 0 : reach(targetY * 2.6 + 0.5);
+			const spin = press ? 0 : TOP_SPIN * (armY * wx - armX * wy);
+			velocity +=
+				(spin - velocity) * (press ? 0 : 1 - Math.exp(-8 * force ** 2 * dt));
+			pull(tilt.x, wx, dt, 6, 0.6);
+			pull(tilt.y, wy, dt, 6, 0.6);
+			pull(opened, force ** 1.5, dt, 9, 0.7);
+			for (const [i, swing] of swings.entries()) {
+				const angle = i * step + phase;
+				const side = Math.sin(angle);
+				const depth = Math.cos(angle);
+				// The front swings furthest, and no two prints quite together.
+				const loose = 0.2 + 0.35 * (1 + depth);
+				const stiffness = 5.6 + ((i * 7) % 5) * 0.3;
+				pull(swing.along, loose * (wx * depth - wy * side), dt, stiffness, 0.4);
+				pull(swing.out, loose * (wx * side + wy * depth), dt, stiffness, 0.4);
+				if (ready && swing.loaded)
+					swing.shown = Math.min(1, swing.shown + dt / 0.4);
 			}
 		}
 		function requestDraw() {
@@ -231,10 +270,9 @@ export function PhotoOrbit() {
 			height = root.clientHeight;
 			phone = width < 700 || height > width * 1.1;
 			radius = width * (phone ? 1.23 : 0.44);
-			const size = phone
+			size = phone
 				? Math.min(width * 0.35, height * 0.163)
 				: Math.min(width * 0.112, height * 0.195);
-			const small = size * (phone ? 0.37 : 0.62);
 			// Lay out at full strip resolution, then scale down into the ring.
 			const stripHeight = Math.min(
 				width * (phone ? 0.42 : 0.19),
@@ -248,28 +286,17 @@ export function PhotoOrbit() {
 				const w = Math.max(stripWidth, stripHeight * aspect);
 				card.style.width = `${w}px`;
 				prints[i] = {
-					// Equal areas, so no shape stands out in the first ring.
-					heldScale: (small * Math.sqrt(aspect / 1.2)) / w,
 					cropX: (w - stripWidth) / 2,
 					cropY: (w / aspect - stripHeight) / 2,
 					ringScale: (size * (photos[i][2] ? 1 : 0.64)) / w,
 				};
 			}
-			// The first ring stands just clear of the headline, inside the screen.
-			const line = root.parentElement?.querySelector("h1");
-			ringX = Math.min(
-				(line?.offsetWidth ?? 0) * 0.66 + small,
-				width / 2 - small * 0.6,
-			);
-			ringY = Math.max(
-				(line?.offsetHeight ?? 0) / 2 + small,
-				height * (phone ? 0.27 : 0.2),
-			);
 			requestDraw();
 		}
 		function leave() {
 			targetX = 0;
 			targetY = 0;
+			from = null;
 		}
 		function down(e: PointerEvent) {
 			if (!e.isPrimary || e.button !== 0) return;
@@ -282,6 +309,12 @@ export function PhotoOrbit() {
 		}
 		function move(e: PointerEvent) {
 			if (!e.isPrimary) return;
+			// Coming back into the window is not a flick.
+			if (from) {
+				push.x += e.clientX - from.x;
+				push.y += e.clientY - from.y;
+			}
+			from = { x: e.clientX, y: e.clientY };
 			if (!press) {
 				targetX = e.clientX / width - 0.5;
 				targetY = e.clientY / height - 0.5;
@@ -306,6 +339,7 @@ export function PhotoOrbit() {
 		}
 		function up(e: PointerEvent) {
 			if (e.pointerId !== press?.pointerId) return;
+			if (e.pointerType !== "mouse") from = null;
 			press = null;
 			velocity =
 				e.type === "pointercancel" || freeze.current || reduced.matches
@@ -313,25 +347,28 @@ export function PhotoOrbit() {
 					: releaseSpeed * Math.exp(-(e.timeStamp - stamp) / 75);
 			requestDraw();
 		}
-		const loaded = Promise.allSettled(cards.map((card) => card.decode()));
+		// Arrive together. Any print slower than this fades in where it belongs.
+		const loaded = cards.map((card, i) =>
+			card.decode().then(
+				() => {
+					swings[i].loaded = true;
+				},
+				() => {},
+			),
+		);
 		const patience = new Promise((done) => setTimeout(done, 3000));
-		Promise.race([loaded, patience]).then(() => {
-			if (redraw.current !== requestDraw) return;
+		Promise.race([Promise.all(loaded), patience]).then(() => {
 			ready = true;
-			// The headline's one smooth push, against the steps.
-			for (const push of root.parentElement
-				?.querySelector("h1")
-				?.getAnimations() ?? [])
-				push.play();
-			try {
-				if (full) localStorage.setItem("cc-opening", String(Date.now()));
-			} catch {}
 			requestDraw();
 		});
 		const observer = new IntersectionObserver(([entry]) => {
 			visible = entry.isIntersecting;
-			if (visible) requestDraw();
-			else {
+			if (visible) {
+				// Time and scrolling that passed out of sight are not a push.
+				last = 0;
+				scrolled = scrollY;
+				requestDraw();
+			} else {
 				cancelAnimationFrame(frame);
 				frame = 0;
 			}
