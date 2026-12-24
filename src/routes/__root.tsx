@@ -18,6 +18,27 @@ import { ADMIN_GROUND, isAdminPath } from "../lib/admin-theme";
 import { homeDescription, siteConfig } from "../site-config";
 import appCss from "../styles.css?url";
 
+// Run before first paint so even a tap before hydration skips the opening.
+const opening = `(() => {
+ const root = document.documentElement;
+ if (location.pathname.startsWith("/admin")) return;
+ try {
+  if (sessionStorage.getItem("home-signature")) return;
+  sessionStorage.setItem("home-signature","1");
+ } catch {}
+ if (matchMedia("(prefers-reduced-motion: reduce)").matches || scrollY) return;
+ root.setAttribute("data-signing","");
+ const controller = new AbortController();
+ function finish(){
+  controller.abort();
+  root.removeAttribute("data-signing");
+ }
+ for (const event of ["pointerdown","keydown","wheel","scroll","pagehide"]) {
+  window.addEventListener(event,finish,{passive:true,signal:controller.signal});
+ }
+ setTimeout(finish, 2500);
+})();`;
+
 export type RouterContext = {
 	queryClient: QueryClient;
 	api: ReturnType<typeof makeVanillaClient>;
@@ -167,13 +188,12 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 						`,
 					}}
 				/>
-				<script
-					// biome-ignore lint/security/noDangerouslySetInnerHtml: <explanation>
-					dangerouslySetInnerHTML={{
-						__html: `
+				{dark ? (
+					<script
+						// biome-ignore lint/security/noDangerouslySetInnerHtml: static admin loading screen
+						dangerouslySetInnerHTML={{
+							__html: `
 							(function() {
-								// The home page never waits: its photos arrive around the headline.
-								if (location.pathname === '/') return;
 								var loadingScreen = document.createElement('div');
 								loadingScreen.id = 'loading-screen';
 								loadingScreen.style.cssText = 'position:fixed;inset:0;background-color:${ground};z-index:var(--z-splash,80);transition:opacity 0.3s ease-out;pointer-events:none;';
@@ -195,8 +215,32 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 								setTimeout(dismiss, 4000);
 							})();
 						`,
-					}}
-				/>
+						}}
+					/>
+				) : (
+					<>
+						{/* biome-ignore lint/security/noDangerouslySetInnerHtml: static first-visit check */}
+						<script dangerouslySetInnerHTML={{ __html: opening }} />
+						<div className="welcome" aria-hidden="true">
+							<div>
+								<span>Chelsea</span> <span>Commons</span>
+								<svg
+									aria-hidden="true"
+									viewBox="0 0 600 96"
+									fill="none"
+									stroke="#0652de"
+									strokeWidth="8"
+									strokeLinecap="round"
+								>
+									<path
+										pathLength="1"
+										d="M-15 39 C88 9 187 18 286 71 C339 103 368 -31 313 19 Q301 30 299 43 C257 -22 202 29 288 74 Q415 5 615 35"
+									/>
+								</svg>
+							</div>
+						</div>
+					</>
+				)}
 				{children}
 				{process.env.NODE_ENV === "development" && !isBoardCapture && (
 					<TanStackDevtools

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+@import "./styles/signature.css";
 @import "./styles/font-faces.css";
 @import "./styles/post-prose.css";
 @import "@fontsource-variable/playfair-display";
@@ -636,11 +637,6 @@ html[data-resizing] * {
 	}
 }
 
-.orbit-cue {
-	opacity: var(--cue, 1);
-	visibility: var(--cue-visibility, visible);
-}
-
 /* React streams a long page into a hidden container that a script reveals.
    Without scripts, show it. Sharing Tailwind's layer lets it beat [hidden]. */
 @layer base {
@@ -714,12 +710,6 @@ html[data-resizing] * {
 		transform: translate3d(-100%, 0, 0);
 	}
 }
-@media (prefers-reduced-motion: no-preference) {
-	.ink.drawing .redraw {
-		animation: redraw 0.4s steps(4) 11;
-	}
-}
-
 .rsvp {
 	position: relative;
 	display: inline-grid;
