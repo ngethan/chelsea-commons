@@ -165,8 +165,6 @@ Tailwind's merge drops `leading-*` when a later `text-[...]` is added.
   springs back past where it rests. It ignores small and slow cursor movements,
   so crossing it on the way to RSVP doesn't disturb it. A fast sweep turns, leans
   and opens it a little, then fades out. A swipe or scroll is just as calm.
-  Four versions of this are being compared with `?feel=1` to `?feel=4`
-  (`src/components/feels.ts`); this describes the first.
 - **Opening** (`src/components/opening/`): just under 3 seconds, once per visit, on
   whichever of Home, Who we are or Events somebody lands on. Eleven photos switch
   around one fixed point, fast at first and slower with every cut, like a wheel

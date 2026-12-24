@@ -1,5 +1,4 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { FeelSwitch } from "../components/FeelSwitch";
 import { LogoMarquee, PARTNERS } from "../components/LogoMarquee";
 import { Navbar } from "../components/Navbar";
 import { PastEvents } from "../components/PastEvents";
@@ -29,7 +28,6 @@ function App() {
 					className="relative grid place-items-center h-[var(--stable-vh,100svh)] min-h-[540px] overflow-clip"
 				>
 					<PhotoOrbit />
-					<FeelSwitch />
 					<h1 className="relative pointer-events-none select-none font-medium text-center text-[min(17vw,8.5svh)] min-[700px]:text-[min(7.75vw,11.8svh)] tracking-[-.045em] leading-[.94]">
 						Ambition
 						<br />

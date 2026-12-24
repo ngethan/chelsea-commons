@@ -1,7 +1,6 @@
 import { Pause, Play } from "lucide-react";
 import { cubicBezier } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { FEELS, chosen } from "./feels";
 import { fill, photos } from "./heroPhotos";
 import { show } from "./opening/show";
 
@@ -24,9 +23,18 @@ const settle = cubicBezier(0.07, 0.73, 0.25, 0.96);
 
 // Only a fast pointer moves the ring. Speeds are in screens a second, averaged
 // so that a small, quick movement doesn't count either.
-const SLOW = 1.1;
+const SLOW = 1.05;
 const FAST = 1.8;
-const AVERAGE = 0.1;
+const AVERAGE = 0.085;
+/** How soon the ring picks up speed, leans and opens. */
+const PICKUP = 10;
+const EASE = 6;
+/** The most a fast sweep does: radians a second, degrees, share of the way open. */
+const SPIN = 1.55;
+const LEAN = 3.4;
+const OPEN = 0.58;
+/** How much of a swipe's speed the ring keeps after the finger lifts. */
+const TOSS = 0.43;
 
 /** Eases toward a goal without ever passing it. */
 type Spring = { at: number; speed: number };
@@ -234,8 +242,6 @@ export function PhotoOrbit() {
 		}
 		/** Everything here moves the ring as a whole, never one photo. */
 		function react(dt: number) {
-			const feel = FEELS[chosen.feel];
-			root.style.cursor = feel.toss === null ? "auto" : "";
 			// On a phone the page's own scroll is the push.
 			if (touch.matches) push.y -= scrollY - scrolled;
 			const pressing = touch.matches && scrollY !== scrolled;
@@ -253,14 +259,13 @@ export function PhotoOrbit() {
 			// Pushing near the front turns it with you, behind it the other way, so
 			// circles stir it. The middle counts as front, which is nearer.
 			const reach = (v: number) => Math.max(-1, Math.min(1, v));
-			const armX = pressing ? 1 : feel.stir ? reach(targetX * 2.2) : 0;
-			const armY = pressing ? 0 : feel.stir ? reach(targetY * 2.6 + 0.5) : 1;
-			const spin = press ? 0 : feel.spin * (armY * wx - armX * wy);
-			velocity += (spin - velocity) * (1 - Math.exp(-8 * force ** 2 * dt));
-			const stiffness = feel.reach ? 2 : 5;
-			pull(lean.x, feel.gust * wx + feel.reach * 2 * targetX, dt, stiffness);
-			pull(lean.y, feel.gust * wy + feel.reach * 2 * targetY, dt, stiffness);
-			pull(opened, feel.open * force ** 1.5, dt, 5);
+			const armX = pressing ? 1 : reach(targetX * 2.2);
+			const armY = pressing ? 0 : reach(targetY * 2.6 + 0.5);
+			const spin = press ? 0 : SPIN * (armY * wx - armX * wy);
+			velocity += (spin - velocity) * (1 - Math.exp(-PICKUP * force ** 2 * dt));
+			pull(lean.x, LEAN * wx, dt, EASE);
+			pull(lean.y, LEAN * wy, dt, EASE);
+			pull(opened, OPEN * force ** 1.5, dt, EASE);
 			for (const arrival of arrivals)
 				if (ready && arrival.loaded)
 					arrival.shown = Math.min(1, arrival.shown + dt / 0.4);
@@ -310,7 +315,6 @@ export function PhotoOrbit() {
 		}
 		function down(e: PointerEvent) {
 			if (!e.isPrimary || e.button !== 0) return;
-			if (FEELS[chosen.feel].toss === null) return;
 			press = e;
 			previous = e.clientX;
 			stamp = e.timeStamp;
@@ -355,9 +359,7 @@ export function PhotoOrbit() {
 			velocity =
 				e.type === "pointercancel" || freeze.current || reduced.matches
 					? 0
-					: releaseSpeed *
-						(FEELS[chosen.feel].toss ?? 0) *
-						Math.exp(-(e.timeStamp - stamp) / 75);
+					: releaseSpeed * TOSS * Math.exp(-(e.timeStamp - stamp) / 75);
 			requestDraw();
 		}
 		// Arrive together. Any print slower than this fades in where it belongs.
