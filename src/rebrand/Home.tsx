@@ -53,8 +53,12 @@ export function Home() {
 						!
 					</p>
 				</section>
-				<Painting name="rise" className="lg:-mt-[min(13.5vw,19vw-72px)]" />
-				<div className="pt-10 pb-8 md:pb-14">
+				{/* The bottom margins take up the bare paper under its brushed edge. */}
+				<Painting
+					name="rise"
+					className="-mb-[7.5vw] min-[700px]:-mb-[3.5vw] lg:-mt-[min(13.5vw,19vw-72px)]"
+				/>
+				<div className="pt-10 pb-8 md:pt-17 md:pb-14">
 					<LogoMarquee label="In partnership with" logos={PARTNERS} overlay />
 				</div>
 				<PastEvents />
