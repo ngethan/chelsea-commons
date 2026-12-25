@@ -30,10 +30,13 @@ export function About() {
 					className="-scale-x-100 -mt-[2vw] min-[700px]:-mt-[6vw]"
 				/>
 
-				<Manifesto />
-
-				<div className="pt-8 md:pt-16">
-					<PhotoStrip />
+				{/* One gap throughout, the same as the footer's. It leaves out the white
+				    under the paint and the strip's own margins. */}
+				<div className="[--gap:96px] min-[700px]:[--gap:128px] pt-[calc(var(--gap)-8.5vw)] min-[700px]:pt-[calc(var(--gap)-4.6vw)]">
+					<Manifesto />
+					<div className="relative z-1 pt-(--gap) -my-6">
+						<PhotoStrip />
+					</div>
 				</div>
 			</main>
 			<TwoCoastsFooter />
