@@ -34,6 +34,16 @@ export const { past, upcoming } = listEvents(
 	generatedAt,
 );
 
+/**
+ * What doesn't fit in a list of the first three. As days pass, each event moves
+ * up into that list on the day after the one three places ahead of it.
+ */
+export function afterThree(upcoming: CCEvent[]) {
+	return upcoming
+		.slice(3)
+		.map((event, i) => ({ event, waits: upcoming[i].date }));
+}
+
 /** Props that show an element only until, or only after, an event's day. */
 export function useListing() {
 	const today = useToday();
