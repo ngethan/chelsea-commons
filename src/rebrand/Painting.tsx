@@ -127,7 +127,9 @@ export function Painting({
 				const dt = passed * Math.max(1, 3 * shown - 2);
 				painted = Math.min(1, painted + dt / PAINT + 1e-6);
 				// The light follows the scroll, no faster than the sun and never back.
-				const goal = Math.max(0, Math.min(1, (shown - 0.4) / 0.45));
+				// On a page's first screen there is no scroll to follow, so it's all lit.
+				const first = seen.top + scrollY < innerHeight;
+				const goal = first ? 1 : Math.max(0, Math.min(1, (shown - 0.4) / 0.45));
 				if (painted > 0.6)
 					lit = Math.max(lit, Math.min(goal, lit + dt / SUNRISE));
 				if (Math.floor(clock * DRAWN) === drawing) return;

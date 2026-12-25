@@ -11,7 +11,7 @@ export function PageTitle({
 	return (
 		<h1
 			className={cn(
-				"font-medium text-[clamp(3.25rem,9.5vw,9.5rem)] leading-[.94] tracking-[-.045em] text-balance text-foreground",
+				"font-medium text-[clamp(3.25rem,min(13vw,var(--room,100svh)*.29),9.5rem)] leading-[.94] tracking-[-.045em] text-balance text-foreground",
 				className,
 			)}
 		>
