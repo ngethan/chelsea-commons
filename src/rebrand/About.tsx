@@ -1,3 +1,4 @@
+import { Manifesto } from "./Manifesto";
 import { Navbar } from "./Navbar";
 import { PageTitle } from "./PageTitle";
 import { Painting } from "./Painting";
@@ -28,6 +29,8 @@ export function About() {
 					name="street"
 					className="-scale-x-100 -mt-[2vw] min-[700px]:-mt-[6vw]"
 				/>
+
+				<Manifesto />
 
 				<div className="pt-8 md:pt-16">
 					<PhotoStrip />
