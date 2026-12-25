@@ -11,32 +11,27 @@ export function About() {
 		<div className="relative">
 			<Navbar />
 			<main>
-				<Painting name="street" />
-				<div className="px-4 md:px-10 pt-12 md:pt-16 pb-14 md:pb-24">
+				{/* --room is the first screen's height without the bar or the city, so the
+				    words are sized to leave the city on screen. They end in its sky,
+				    beside the walk-ups, which is why it's mirrored. */}
+				<section className="relative z-1 px-4 md:px-10 pt-3 md:pt-1 [--screen:var(--stable-vh,100svh)] [--room:calc(var(--screen)-68vw-82px)] min-[700px]:[--room:calc(var(--screen)-27vw-108px)]">
 					<PageTitle>Who we are</PageTitle>
-					<p className="mt-12 md:mt-24 max-w-[27em] text-[clamp(1.75rem,3.6vw,4.25rem)] leading-[1.1] tracking-[-.03em] text-pretty">
+					<p className="mt-[clamp(1.25rem,var(--room)*.14,5rem)] max-w-[23em] text-[clamp(1.625rem,min(8.2vw,var(--room)*.095),2.25rem)] min-[700px]:text-[clamp(1.75rem,min(4.5vw,var(--room)*.135),5rem)] leading-[1.1] tracking-[-.03em] text-pretty">
 						Founders, researchers, and engineers living together in Chelsea.{" "}
 						<span className="text-neutral-500">
 							A new cohort every season, at the center of a growing community
 							across New York.
 						</span>
 					</p>
-				</div>
-
-				<PhotoStrip />
-
-				<section className="px-4 md:px-10 py-14 md:py-20">
-					<p className="text-lg">
-						Reach us at{" "}
-						<a
-							href="mailto:hey@chelseacommons.co"
-							className="link-static underline underline-offset-4"
-						>
-							hey@chelseacommons.co
-						</a>
-						.
-					</p>
 				</section>
+				<Painting
+					name="street"
+					className="-scale-x-100 -mt-[2vw] min-[700px]:-mt-[6vw]"
+				/>
+
+				<div className="pt-8 md:pt-16">
+					<PhotoStrip />
+				</div>
 			</main>
 			<TwoCoastsFooter />
 		</div>
