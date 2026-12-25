@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { listEvents } from "./listing";
+import { afterThree, listEvents } from "./listing";
 
 const event = (id: string, date: string, time: string) => ({
 	id,
@@ -45,4 +45,27 @@ test("an event today is still upcoming when the build's UTC date is tomorrow", (
 
 test("nothing upcoming makes an empty list", () => {
 	expect(listEvents(events, "2027-02-01T12:00:00Z").upcoming).toEqual([]);
+});
+
+test("only upcoming events past the first three wait below, whatever the day", () => {
+	const upcoming = [
+		event("a", "2027-01-05", "7:00 PM"),
+		event("b", "2027-01-05", "9:00 PM"),
+		event("c", "2027-01-08", "7:00 PM"),
+		event("d", "2027-01-09", "7:00 PM"),
+		event("e", "2027-01-12", "7:00 PM"),
+	];
+	const below = (today: string) =>
+		ids(
+			afterThree(upcoming)
+				.filter(({ waits }) => waits >= today)
+				.map(({ event }) => event),
+		);
+	expect(below("2027-01-05")).toEqual(["d", "e"]);
+	expect(below("2027-01-06")).toEqual([]);
+	expect(ids(afterThree(upcoming.slice(0, 4)).map((e) => e.event))).toEqual([
+		"d",
+	]);
+	expect(afterThree(upcoming.slice(0, 3))).toEqual([]);
+	expect(afterThree([])).toEqual([]);
 });

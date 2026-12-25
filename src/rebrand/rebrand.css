@@ -202,7 +202,8 @@ body,
 	}
 }
 
-/* How many events the blue section lists. Those not for today are [hidden]. */
+/* How many events the blue section lists, and how many upcoming ones the Events
+   page has above its painting. Those not for today are [hidden]. */
 .soon > li:nth-child(n + 4 of :not([hidden])),
 .latest > li:nth-child(n + 5 of :not([hidden])),
 .on-blue:not([hidden]) ~ .latest > li:nth-child(n + 3 of :not([hidden])) {
