@@ -1,6 +1,8 @@
 import { Outlet, createFileRoute } from "@tanstack/react-router";
+import { InlineScript } from "../rebrand/InlineScript";
 import { useKeepEarlyScroll } from "../rebrand/keep-early-scroll";
 import rebrandCss from "../rebrand/rebrand.css?url";
+import { revealScript } from "../rebrand/reveal";
 
 /** The redesign, shared at /rebrand while the live pages stay as they are. */
 export const Route = createFileRoute("/rebrand")({
@@ -13,5 +15,10 @@ export const Route = createFileRoute("/rebrand")({
 
 function Rebrand() {
 	useKeepEarlyScroll();
-	return <Outlet />;
+	return (
+		<>
+			<InlineScript code={revealScript} />
+			<Outlet />
+		</>
+	);
 }
