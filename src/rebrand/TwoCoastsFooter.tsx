@@ -206,10 +206,7 @@ function Scene({
 	return (
 		<div
 			ref={scene}
-			className={cn(
-				"relative -mb-px select-none pointer-events-none",
-				className,
-			)}
+			className={cn("relative -mb-px select-none", className)}
 			style={{ aspectRatio: `${width} / ${height}` }}
 		>
 			<div

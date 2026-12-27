@@ -159,11 +159,13 @@ function EventDrawer({
 									</div>
 								) : (
 									event.image && (
-										<img
-											src={event.image}
-											alt={event.title}
-											className="w-full h-auto"
-										/>
+										<div>
+											<img
+												src={event.image}
+												alt={event.title}
+												className="w-full h-auto"
+											/>
+										</div>
 									)
 								)}
 

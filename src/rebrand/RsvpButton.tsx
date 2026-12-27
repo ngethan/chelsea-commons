@@ -33,6 +33,7 @@ export function RsvpButton({
 		<a
 			ref={link}
 			href={href}
+			draggable={false}
 			target="_blank"
 			rel="noopener noreferrer"
 			className={cn("rsvp link-static", className)}
