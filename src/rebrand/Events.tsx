@@ -23,7 +23,7 @@ import {
 
 const later = afterThree(upcoming);
 
-// The painting's tallest tower rises under the dates, so its edge sets their width.
+// On phones the painting's lights hang under the dates, so they set the width.
 const DATES =
 	"grid gap-x-2 [--dates:max(4.25rem,19vw)] min-[700px]:gap-x-4 xl:[--dates:4.5rem]";
 
@@ -270,11 +270,11 @@ export function Events() {
 						</span>
 						<span {...after(upcoming.at(-1)?.date ?? "")}>Past events</span>
 					</PageTitle>
-					{/* The list ends in the painting's sky: over the bridge on wide
-					    screens, and beside the tallest tower on the rest. */}
+					{/* The list ends in the painting's sky: right of the lights on wide
+					    screens, and just above them on the rest. */}
 					<div
 						{...untilLast}
-						className="pt-5 xl:pt-7 -mb-[13.5vw] min-[700px]:-mb-[9vw] min-[700px]:min-h-[9vw] xl:-mb-[16vw] xl:min-h-[16vw]"
+						className="pt-5 xl:pt-7 -mb-[13.5vw] min-[700px]:-mb-[6vw] min-[700px]:min-h-[6vw] xl:-mb-[16vw] xl:min-h-[16vw]"
 					>
 						<ol className="soon xl:ml-[calc(58.2vw-2.5rem)]">
 							{upcoming.map((event) => (
@@ -307,7 +307,7 @@ export function Events() {
 						</div>
 					</div>
 				</section>
-				<Painting name="harbor" />
+				<Painting name="table" />
 				<section
 					{...whileMore}
 					className="px-4 md:px-10 pt-8 md:pt-16 pb-6 md:pb-10 xl:grid xl:grid-cols-[calc(58.2vw-2.5rem)_1fr]"

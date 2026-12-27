@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { cn } from "../lib/utils";
 import { glPaint } from "./gl-paint";
 
-// Each view of the city, and its shape on a wide screen and on a phone.
+// Each painting, and its shape on a wide screen and on a phone.
 type View = {
 	alt: string;
 	wide: [number, number];
@@ -24,10 +24,10 @@ const PAINTINGS = {
 		wide: [2752, 1035],
 		tall: [1200, 917],
 	},
-	harbor: {
-		alt: "A painting of Lower Manhattan and the Brooklyn Bridge from the water",
-		wide: [2752, 1168],
-		tall: [1200, 1018],
+	table: {
+		alt: "A painting of a long table set for dinner on a rooftop at dusk, lit by candles and string lights",
+		wide: [2752, 1293],
+		tall: [1200, 813],
 	},
 } satisfies Record<string, View>;
 const WIDTHS = [1600, 2752, 3840];
