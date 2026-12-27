@@ -1,0 +1,62 @@
+/* Mockup of the home page at night. Local only: don't merge. */
+:root {
+	color-scheme: dark;
+	--background: #161616;
+	--foreground: #ffffff;
+	--popover: #161616;
+	--muted: #242424;
+	--muted-foreground: #a6a6a6;
+	--border: #363636;
+	--ring: #8c8c8c;
+}
+[data-intro]:not([data-playing]) body::before {
+	background: var(--background);
+}
+/* The phone's menu, and the pause buttons. */
+[role="dialog"].bg-white,
+button.bg-white {
+	background: var(--background);
+}
+/* White ink here, and still black on the blue section. */
+:not(.on-blue *) > .rsvp {
+	color: black;
+}
+:not(.on-blue *) > .rsvp .redraw {
+	background: white;
+}
+.rsvp:is(:focus-visible, [data-pressed]) {
+	color: white;
+	outline-color: white;
+}
+.rsvp:is(:focus-visible, [data-pressed]) .redraw {
+	background: #0652de !important;
+}
+@media (hover: hover) {
+	.rsvp:hover {
+		color: white !important;
+	}
+	.rsvp:hover .redraw {
+		background: #0652de !important;
+	}
+}
+/* The blue's rough ends, cut out of the page color. */
+.printed::before,
+.printed::after {
+	background: var(--background);
+	mask: url(/print/edge.webp) 0 0 / 800px 36px repeat-x;
+}
+/* Black logos turn white. Two have grays that would turn too dark. */
+section img[src*="/partners/"] {
+	filter: grayscale(1) invert(1);
+	opacity: 0.8;
+}
+section img:is([src*="google-logo"], [src*="menlo"]) {
+	filter: brightness(0) invert(1);
+}
+section a:hover > img[src*="/partners/"] {
+	opacity: 1;
+}
+/* Black ink would look like a hole here, so the phone's stroke is bare page. */
+.ink img {
+	filter: brightness(0) invert(8.63%);
+}

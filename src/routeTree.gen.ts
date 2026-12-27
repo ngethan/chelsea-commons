@@ -38,6 +38,7 @@ import { Route as AdminContactsRouteImport } from './routes/admin.contacts'
 import { Route as AdminCampaignsRouteImport } from './routes/admin.campaigns'
 import { Route as AdminApplicationsRouteImport } from './routes/admin.applications'
 import { Route as AdminSettingsIndexRouteImport } from './routes/admin.settings.index'
+import { Route as RebrandMockDarkRouteImport } from './routes/rebrand.mock.dark'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as ApiResendWebhookRouteImport } from './routes/api.resend.webhook'
 import { Route as ApiCronSyncEventsRouteImport } from './routes/api.cron.sync-events'
@@ -200,6 +201,11 @@ const AdminSettingsIndexRoute = AdminSettingsIndexRouteImport.update({
   path: '/settings/',
   getParentRoute: () => AdminRoute,
 } as any)
+const RebrandMockDarkRoute = RebrandMockDarkRouteImport.update({
+  id: '/mock/dark',
+  path: '/mock/dark',
+  getParentRoute: () => RebrandRoute,
+} as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
   path: '/api/trpc/$',
@@ -325,6 +331,7 @@ export interface FileRoutesByFullPath {
   '/api/cron/sync-events': typeof ApiCronSyncEventsRoute
   '/api/resend/webhook': typeof ApiResendWebhookRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/rebrand/mock/dark': typeof RebrandMockDarkRoute
   '/admin/settings': typeof AdminSettingsIndexRoute
   '/admin/writing/$id/recipients': typeof AdminWritingIdRecipientsRoute
   '/admin/writing/$id/preview': typeof AdminWritingIdPreviewRoute
@@ -368,6 +375,7 @@ export interface FileRoutesByTo {
   '/api/cron/sync-events': typeof ApiCronSyncEventsRoute
   '/api/resend/webhook': typeof ApiResendWebhookRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/rebrand/mock/dark': typeof RebrandMockDarkRoute
   '/admin/settings': typeof AdminSettingsIndexRoute
   '/admin/writing/$id/recipients': typeof AdminWritingIdRecipientsRoute
   '/admin/writing/$id/preview': typeof AdminWritingIdPreviewRoute
@@ -416,6 +424,7 @@ export interface FileRoutesById {
   '/api/cron/sync-events': typeof ApiCronSyncEventsRoute
   '/api/resend/webhook': typeof ApiResendWebhookRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/rebrand/mock/dark': typeof RebrandMockDarkRoute
   '/admin/settings/': typeof AdminSettingsIndexRoute
   '/admin/writing/$id/recipients': typeof AdminWritingIdRecipientsRoute
   '/admin_/writing/$id/preview': typeof AdminWritingIdPreviewRoute
@@ -465,6 +474,7 @@ export interface FileRouteTypes {
     | '/api/cron/sync-events'
     | '/api/resend/webhook'
     | '/api/trpc/$'
+    | '/rebrand/mock/dark'
     | '/admin/settings'
     | '/admin/writing/$id/recipients'
     | '/admin/writing/$id/preview'
@@ -508,6 +518,7 @@ export interface FileRouteTypes {
     | '/api/cron/sync-events'
     | '/api/resend/webhook'
     | '/api/trpc/$'
+    | '/rebrand/mock/dark'
     | '/admin/settings'
     | '/admin/writing/$id/recipients'
     | '/admin/writing/$id/preview'
@@ -555,6 +566,7 @@ export interface FileRouteTypes {
     | '/api/cron/sync-events'
     | '/api/resend/webhook'
     | '/api/trpc/$'
+    | '/rebrand/mock/dark'
     | '/admin/settings/'
     | '/admin/writing/$id/recipients'
     | '/admin_/writing/$id/preview'
@@ -795,6 +807,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSettingsIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/rebrand/mock/dark': {
+      id: '/rebrand/mock/dark'
+      path: '/mock/dark'
+      fullPath: '/rebrand/mock/dark'
+      preLoaderRoute: typeof RebrandMockDarkRouteImport
+      parentRoute: typeof RebrandRoute
+    }
     '/api/trpc/$': {
       id: '/api/trpc/$'
       path: '/api/trpc/$'
@@ -1003,12 +1022,14 @@ interface RebrandRouteChildren {
   RebrandAboutRoute: typeof RebrandAboutRoute
   RebrandEventsRoute: typeof RebrandEventsRoute
   RebrandIndexRoute: typeof RebrandIndexRoute
+  RebrandMockDarkRoute: typeof RebrandMockDarkRoute
 }
 
 const RebrandRouteChildren: RebrandRouteChildren = {
   RebrandAboutRoute: RebrandAboutRoute,
   RebrandEventsRoute: RebrandEventsRoute,
   RebrandIndexRoute: RebrandIndexRoute,
+  RebrandMockDarkRoute: RebrandMockDarkRoute,
 }
 
 const RebrandRouteWithChildren =
