@@ -1,4 +1,5 @@
-import { CYCLE } from "./cycle";
+import { PHONE } from "../phone";
+import { cycleSources } from "./cycle";
 
 /** After this long the page shows itself instead, see rebrand.css. */
 export const PATIENCE = 2600;
@@ -8,7 +9,11 @@ export const PATIENCE = 2600;
  * home page. Inlined there as text, so it can't use anything outside it. Inline
  * scripts don't run on a page reached by a link (`moved`), so Opening calls it.
  */
-export function pickOpening(photos: readonly number[], moved = false) {
+export function pickOpening(
+	photos: { wide: string[]; phone: string[] },
+	phone: string,
+	moved = false,
+) {
 	const root = document.documentElement;
 	// Also says that it has been decided, whichever way it goes.
 	root.dataset.introAt = String(performance.now());
@@ -29,13 +34,10 @@ export function pickOpening(photos: readonly number[], moved = false) {
 	}
 	root.dataset.intro = "";
 	// Start on these now, so they are here by the time the page can move them.
-	for (const id of photos)
-		Object.assign(new Image(), {
-			fetchPriority: "high",
-			src: `/orbit/${id}.webp`,
-		});
+	for (const src of matchMedia(phone).matches ? photos.phone : photos.wide)
+		Object.assign(new Image(), { fetchPriority: "high", src });
 }
 
-const ids = CYCLE.map(({ id }) => id);
-export const pickOpeningScript = `(${pickOpening})(${JSON.stringify(ids)});`;
-export const pickAfterLink = () => pickOpening(ids, true);
+const photos = { wide: cycleSources(false), phone: cycleSources(true) };
+export const pickOpeningScript = `(${pickOpening})(${JSON.stringify(photos)},${JSON.stringify(PHONE)});`;
+export const pickAfterLink = () => pickOpening(photos, PHONE, true);

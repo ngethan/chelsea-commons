@@ -1,6 +1,9 @@
+import { existsSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { photos } from "../heroPhotos";
-import { CYCLE, SPOT, STAGE, cycleLength, turnAt } from "./cycle";
+import { PHONE } from "../phone";
+import { CYCLE, SPOT, STAGE, cycleLength, cycleSources, turnAt } from "./cycle";
+import { NEAREST } from "./depth";
 
 /** How many 60 Hz frames each photo is up, with screens a little off beat. */
 function framesUp(count: number, wobble = 0) {
@@ -46,4 +49,16 @@ test("each cut changes the shape, and the last photo is the largest", () => {
 test("every photo in the cycle is also in the ring", () => {
 	const ring: number[] = photos.map(([id]) => id);
 	expect(CYCLE.filter(({ id }) => !ring.includes(id))).toEqual([]);
+});
+
+test("on a phone the cycle ends on the hero's nearest photo, and every file is there", () => {
+	const sources = cycleSources(true);
+	expect(sources.at(-1)).toBe(`/orbit/phone/${NEAREST}.webp`);
+	expect(sources.filter((src) => !existsSync(`public${src}`))).toEqual([]);
+});
+
+test("the stylesheet switches to the phone's hero where the script does", () => {
+	expect(readFileSync("src/rebrand/rebrand.css", "utf8")).toContain(
+		`@custom-variant phone (@media ${PHONE});`,
+	);
 });

@@ -39,14 +39,33 @@ export const STAGE = { w: 176, h: 140 };
 const TURNS = [3, 4, 5, 6, 7, 8, 10, 12, 14, 17];
 /** Seconds the last one holds. The slow start of the move adds to it. */
 const HOLD = 0.05;
-type Loaded = (typeof CYCLE)[number] & { image: HTMLImageElement };
+type Crop = readonly [number, number, number, number];
+const WHOLE: Crop = [0, 0, 1, 1];
+type Loaded = {
+	id: number;
+	w: number;
+	h: number;
+	crop: Crop;
+	image: HTMLImageElement;
+};
+
+/** Phones get them already cropped, and the last one as the hero shows it. */
+export const cycleSources = (phone: boolean) =>
+	CYCLE.map(({ id }, n) =>
+		!phone
+			? `/orbit/${id}.webp`
+			: n < CYCLE.length - 1
+				? `/orbit/phone/opening-${id}.webp`
+				: `/orbit/phone/${id}.webp`,
+	);
 
 /** Loads and decodes the photos. `ready` fills up in the order above. */
-export function loadCycle() {
+export function loadCycle(phone: boolean) {
+	const sources = cycleSources(phone);
 	const loaded = new Map<number, HTMLImageElement>();
-	const all = CYCLE.map(async ({ id }) => {
+	const all = CYCLE.map(async ({ id }, n) => {
 		const image = new Image();
-		image.src = `/orbit/${id}.webp`;
+		image.src = sources[n];
 		await image.decode().then(
 			() => loaded.set(id, image),
 			() => {},
@@ -57,7 +76,8 @@ export function loadCycle() {
 		ready: (): Loaded[] =>
 			CYCLE.flatMap((photo) => {
 				const image = loaded.get(photo.id);
-				return image ? [{ ...photo, image }] : [];
+				if (!image) return [];
+				return [{ ...photo, image, ...(phone && { crop: WHOLE }) }];
 			}),
 	};
 }

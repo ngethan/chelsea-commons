@@ -3,6 +3,7 @@ import { cubicBezier } from "motion/react";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { fill, photos } from "./heroPhotos";
 import { show } from "./opening/show";
+import { BLANK, RING } from "./phone";
 
 const count = photos.length;
 const step = (2 * Math.PI) / count;
@@ -433,7 +434,7 @@ export function PhotoOrbit() {
 	return (
 		<>
 			<button
-				className="absolute z-10 right-5 bottom-5 bg-white p-3 rounded-full motion-reduce:hidden opacity-0 pointer-events-none focus-visible:opacity-100 focus-visible:pointer-events-auto"
+				className="phone:hidden absolute z-10 right-5 bottom-5 bg-white p-3 rounded-full motion-reduce:hidden opacity-0 pointer-events-none focus-visible:opacity-100 focus-visible:pointer-events-auto"
 				type="button"
 				aria-label={paused ? "Play orbit" : "Pause orbit"}
 				onClick={() => setPaused(!paused)}
@@ -447,7 +448,7 @@ export function PhotoOrbit() {
 			<div
 				ref={scene}
 				data-ring
-				className="absolute inset-0 cursor-grab active:cursor-grabbing touch-pan-y touch-pinch-zoom select-none perspective-[1000px] isolate"
+				className="phone:hidden absolute inset-0 cursor-grab active:cursor-grabbing touch-pan-y touch-pinch-zoom select-none perspective-[1000px] isolate"
 			>
 				{photos.map(([id, label], i) => (
 					<div
@@ -455,15 +456,18 @@ export function PhotoOrbit() {
 						style={standing[i]}
 						className="orbit-print absolute top-1/2 left-1/2 pointer-events-none opacity-0"
 					>
-						<img
-							draggable={false}
-							className="w-full max-w-none"
-							src={`/orbit/${id}.webp`}
-							alt={label}
-							onError={(e) => {
-								e.currentTarget.style.display = "none";
-							}}
-						/>
+						<picture>
+							<source media={RING} srcSet={`/orbit/${id}.webp`} />
+							<img
+								draggable={false}
+								className="w-full max-w-none"
+								src={BLANK}
+								alt={label}
+								onError={(e) => {
+									e.currentTarget.style.display = "none";
+								}}
+							/>
+						</picture>
 					</div>
 				))}
 			</div>

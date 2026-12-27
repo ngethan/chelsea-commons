@@ -2,6 +2,7 @@ import { LogoMarquee, PARTNERS } from "./LogoMarquee";
 import { Navbar } from "./Navbar";
 import { Painting } from "./Painting";
 import { PastEvents } from "./PastEvents";
+import { PhotoDepth } from "./PhotoDepth";
 import { PhotoOrbit } from "./PhotoOrbit";
 import { TwoCoastsFooter } from "./TwoCoastsFooter";
 import { Opening } from "./opening/Opening";
@@ -16,7 +17,8 @@ export function Home() {
 					className="relative grid place-items-center h-[var(--stable-vh,100svh)] min-h-[540px] overflow-clip"
 				>
 					<PhotoOrbit />
-					<h1 className="relative pointer-events-none select-none font-medium text-center text-[min(17vw,8.5svh)] min-[700px]:text-[min(7.75vw,11.8svh)] tracking-[-.045em] leading-[.94]">
+					<PhotoDepth />
+					<h1 className="relative pointer-events-none select-none font-medium text-center text-[min(17vw,8.5svh)] phone:text-[min(11.8vw,7svh)] phone:top-[calc(40px-3%)] min-[700px]:text-[min(7.75vw,11.8svh)] tracking-[-.045em] leading-[.94]">
 						Ambition
 						<br />
 						loves<span className="hidden min-[700px]:inline"> </span>
