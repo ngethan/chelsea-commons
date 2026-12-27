@@ -18,10 +18,10 @@ export function About() {
 				<section className="relative z-1 px-4 md:px-10 pt-3 md:pt-1 [--screen:var(--stable-vh,100svh)] [--room:calc(var(--screen)-68vw-82px)] min-[700px]:[--room:calc(var(--screen)-27vw-108px)]">
 					<PageTitle>Who we are</PageTitle>
 					<p className="mt-[clamp(1.25rem,var(--room)*.14,5rem)] max-w-[23em] text-[clamp(1.625rem,min(8.2vw,var(--room)*.095),2.25rem)] min-[700px]:text-[clamp(1.75rem,min(4.5vw,var(--room)*.135),5rem)] leading-[1.1] tracking-[-.03em] text-pretty">
-						Founders, researchers, and engineers living together in Chelsea.{" "}
+						Ambitious students living together each summer.{" "}
 						<span className="text-neutral-500">
-							A new cohort every season, at the center of a growing community
-							across New York.
+							We started with one house in Chelsea, and we're growing in New
+							York and <span className="whitespace-nowrap">San Francisco.</span>
 						</span>
 					</p>
 				</section>
