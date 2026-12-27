@@ -3,7 +3,7 @@
 // with a small, a medium and a small one between each pair.
 export const photos = [
 	[10, "Boat party", 1.25, [0, 0.08, 1, 0.92]],
-	[7, "Talking across the table", 0.48, [0.3, 0.35, 1, 0.85]],
+	[7, "Talking across the table", 0.48, [0.12, 0.26, 1, 0.89]],
 	[27, "Pizza and board games at Harvey", 0.75, [0, 0.27, 1, 0.92]],
 	[11, "Dinner by the wine shelves", 0.4, [0, 0.3, 0.5, 1]],
 	[15, "Friends on the rooftop", 1.2, [0.05, 0.2, 1, 0.78]],
