@@ -10,22 +10,35 @@ type View = {
 	/** How much of a wide one has to be on screen before it paints itself. */
 	starts?: number;
 	/** How it paints itself, if not like PACE. */
-	pace?: { wide: Pace; tall: Pace };
+	pace?: Pace;
 };
 type Pace = {
-	/** How much of it is already up in blue when it first appears, from 0 to 1. */
+	/** How much of it is up when it begins, from 0 to 1. Below 0.1 it looks blank. */
 	start: number;
-	/** Seconds for the whole of it to go up in blue. */
+	/** Seconds for it to go up in blue, from 0 to 1. */
 	paint: number;
-	/** Seconds for the sun to cross it, once 60% is up. */
+	/** How much of it is up when the sun starts to cross it. */
+	dawn: number;
+	/** Seconds for the sun to cross it. */
 	sunrise: number;
+	/** Drawings a second, like hand-drawn film. */
+	drawings: number;
 };
-const PACE: Pace = { start: 0, paint: 1.3, sunrise: 1.3 };
-// For a painting on the first screen, where the wait is felt. It takes 1.3
-// seconds on a wide screen and 0.8 on a phone.
-const QUICK = {
-	wide: { start: 0.35, paint: 0.9, sunrise: 1.05 },
-	tall: { start: 0.35, paint: 0.6, sunrise: 0.65 },
+const PACE: Pace = {
+	start: 0,
+	paint: 1.3,
+	dawn: 0.6,
+	sunrise: 1.3,
+	drawings: 12,
+};
+// For a painting on the first screen, where the wait is felt. It takes 0.9
+// seconds: (dawn - start) * paint + sunrise.
+const QUICK: Pace = {
+	start: 0.1,
+	paint: 0.7,
+	dawn: 0.65,
+	sunrise: 0.5,
+	drawings: 30,
 };
 const PAINTINGS = {
 	// Midtown, with a low city and open sky on its left for text to sit in.
@@ -73,8 +86,6 @@ void main() {
 
 // How much of a painting has to be on screen before it paints itself.
 const SEEN = 0.15;
-/** Drawings a second, like hand-drawn film. */
-const DRAWN = 12;
 
 /**
  * A view of the city on bare white paper, for a page's text to follow. It
@@ -86,7 +97,7 @@ export function Painting({
 	sizes = "100vw",
 	className,
 }: { name: keyof typeof PAINTINGS; sizes?: string; className?: string }) {
-	const { alt, wide, tall, starts = SEEN, pace }: View = PAINTINGS[name];
+	const { alt, wide, tall, starts = SEEN, pace = PACE }: View = PAINTINGS[name];
 	const box = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
@@ -109,11 +120,7 @@ export function Painting({
 			if (!root || !image) return;
 			const strokes = new Image();
 			const phone = image.currentSrc.includes("-tall");
-			const {
-				start,
-				paint: up,
-				sunrise,
-			} = pace?.[phone ? "tall" : "wide"] ?? PACE;
+			const { start, paint: up, dawn, sunrise, drawings } = pace;
 			strokes.src = `/painted/strokes-${phone ? "tall" : "wide"}.webp`;
 			await Promise.all([image.decode(), strokes.decode()]);
 			if (gone) return;
@@ -144,6 +151,9 @@ export function Painting({
 			root.append(canvas);
 			function draw(now: number) {
 				if (!root) return;
+				// A frame after the last drawing, or it shows late. A sum that rounds
+				// to 2 is never drawn again, so this doesn't wait for lit === 1.
+				if (drawn === 2) return stop();
 				frame = requestAnimationFrame(draw);
 				const seen = root.getBoundingClientRect();
 				const shown = (innerHeight - seen.top) / seen.height;
@@ -159,15 +169,13 @@ export function Painting({
 				// The light follows the scroll, no faster than the sun and never back.
 				// On a page's first screen there is no scroll to follow, so it's all lit.
 				const goal = first ? 1 : Math.max(0, Math.min(1, (shown - 0.4) / 0.45));
-				if (painted > 0.6)
+				if (painted > dawn)
 					lit = Math.max(lit, Math.min(goal, lit + dt / sunrise));
-				if (Math.floor(clock * DRAWN) === drawing) return;
-				drawing = Math.floor(clock * DRAWN);
+				if (Math.floor(clock * drawings) === drawing) return;
+				drawing = Math.floor(clock * drawings);
 				if (painted + lit === drawn) return;
 				drawn = painted + lit;
 				show();
-				// Not lit === 1: a sum that rounds to 2 is never drawn again.
-				if (drawn === 2) stop();
 			}
 			// Turning a phone brings in the other view, so stop painting this one.
 			function turned() {
