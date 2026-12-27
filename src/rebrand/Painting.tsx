@@ -15,11 +15,11 @@ type View = {
 type Pace = {
 	/** How much of it is up when it begins, from 0 to 1. Below 0.1 it looks blank. */
 	start: number;
-	/** Seconds for it to go up in blue, from 0 to 1. */
+	/** The blue painting in: seconds from 0 to 1. */
 	paint: number;
-	/** How much of it is up when the sun starts to cross it. */
+	/** How much of it is up when the color starts. */
 	dawn: number;
-	/** Seconds for the sun to cross it. */
+	/** The color sweeping over the blue: seconds from first to last. */
 	sunrise: number;
 	/** Drawings a second, like hand-drawn film. */
 	drawings: number;
@@ -31,13 +31,13 @@ const PACE: Pace = {
 	sunrise: 1.3,
 	drawings: 12,
 };
-// For a painting on the first screen, where the wait is felt. It takes 0.9
+// For a painting on the first screen, where the wait is felt. It takes 1.5
 // seconds: (dawn - start) * paint + sunrise.
 const QUICK: Pace = {
 	start: 0.1,
-	paint: 0.7,
-	dawn: 0.65,
-	sunrise: 0.5,
+	paint: 0.9,
+	dawn: 0.6,
+	sunrise: 1.05,
 	drawings: 30,
 };
 const PAINTINGS = {
