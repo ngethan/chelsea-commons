@@ -34,7 +34,9 @@ export function About() {
 				    under the paint and the strip's own margins. */}
 				<div className="[--gap:96px] min-[700px]:[--gap:128px] pt-[calc(var(--gap)-8.5vw)] min-[700px]:pt-[calc(var(--gap)-4.6vw)]">
 					<Manifesto />
-					<div className="relative z-1 pt-(--gap) -my-6">
+					{/* Safari fills a highlight's gaps with the next box's color, which
+					    here would cover the last line above. */}
+					<div className="relative z-1 pt-(--gap) -my-6 [&::selection]:bg-transparent">
 						<PhotoStrip />
 					</div>
 				</div>

@@ -81,6 +81,8 @@ export function Painting({
 			root.dataset.painted = "";
 		};
 		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return finish();
+		// On a slow connection rebrand.css has already shown it, so leave it up.
+		if (getComputedStyle(image).opacity === "1") return finish();
 		root.dataset.painted = "no";
 		const canvas = document.createElement("canvas");
 		let frame = 0;
