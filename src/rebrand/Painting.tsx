@@ -141,7 +141,8 @@ export function Painting({
 				gl.uniform1f(at.painted, painted);
 				gl.uniform1f(at.lit, lit);
 				gl.drawArrays(gl.TRIANGLES, 0, 3);
-				if (lit === 1 && painted === 1) stop();
+				// Not lit === 1: a sum that rounds to 2 is never drawn again.
+				if (drawn === 2) stop();
 			}
 			// Turning a phone brings in the other view, so stop painting this one.
 			function turned() {
