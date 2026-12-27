@@ -24,9 +24,9 @@ const PAINTINGS = {
 		wide: [2752, 1035],
 		tall: [1200, 917],
 	},
-	table: {
-		alt: "A painting of a long table set for dinner on a rooftop at dusk, lit by candles and string lights",
-		wide: [2752, 1293],
+	rooftop: {
+		alt: "A painting of a long table set for dinner on a rooftop in late sun, with string lights and flowers",
+		wide: [2752, 1294],
 		tall: [1200, 813],
 	},
 } satisfies Record<string, View>;
