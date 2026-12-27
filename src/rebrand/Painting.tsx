@@ -9,6 +9,23 @@ type View = {
 	tall: [number, number];
 	/** How much of a wide one has to be on screen before it paints itself. */
 	starts?: number;
+	/** How it paints itself, if not like PACE. */
+	pace?: { wide: Pace; tall: Pace };
+};
+type Pace = {
+	/** How much of it is already up in blue when it first appears, from 0 to 1. */
+	start: number;
+	/** Seconds for the whole of it to go up in blue. */
+	paint: number;
+	/** Seconds for the sun to cross it, once 60% is up. */
+	sunrise: number;
+};
+const PACE: Pace = { start: 0, paint: 1.3, sunrise: 1.3 };
+// For a painting on the first screen, where the wait is felt. It takes 1.3
+// seconds on a wide screen and 0.8 on a phone.
+const QUICK = {
+	wide: { start: 0.35, paint: 0.9, sunrise: 1.05 },
+	tall: { start: 0.35, paint: 0.6, sunrise: 0.65 },
 };
 const PAINTINGS = {
 	// Midtown, with a low city and open sky on its left for text to sit in.
@@ -23,11 +40,13 @@ const PAINTINGS = {
 		alt: "A painting of a sunlit row of New York walk-ups, with towers in the haze",
 		wide: [2752, 1035],
 		tall: [1200, 917],
+		pace: QUICK,
 	},
 	table: {
 		alt: "A painting of a long table set for dinner on a rooftop at dusk, lit by candles and string lights",
 		wide: [2752, 1293],
 		tall: [1200, 813],
+		pace: QUICK,
 	},
 } satisfies Record<string, View>;
 const WIDTHS = [1600, 2752, 3840];
@@ -54,9 +73,6 @@ void main() {
 
 // How much of a painting has to be on screen before it paints itself.
 const SEEN = 0.15;
-// Seconds for the city to go up in blue, and for the sun to cross it.
-const PAINT = 1.3;
-const SUNRISE = 1.3;
 /** Drawings a second, like hand-drawn film. */
 const DRAWN = 12;
 
@@ -70,7 +86,7 @@ export function Painting({
 	sizes = "100vw",
 	className,
 }: { name: keyof typeof PAINTINGS; sizes?: string; className?: string }) {
-	const { alt, wide, tall, starts = SEEN }: View = PAINTINGS[name];
+	const { alt, wide, tall, starts = SEEN, pace }: View = PAINTINGS[name];
 	const box = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
@@ -93,6 +109,11 @@ export function Painting({
 			if (!root || !image) return;
 			const strokes = new Image();
 			const phone = image.currentSrc.includes("-tall");
+			const {
+				start,
+				paint: up,
+				sunrise,
+			} = pace?.[phone ? "tall" : "wide"] ?? PACE;
 			strokes.src = `/painted/strokes-${phone ? "tall" : "wide"}.webp`;
 			await Promise.all([image.decode(), strokes.decode()]);
 			if (gone) return;
@@ -108,39 +129,43 @@ export function Painting({
 			if (!paint) return finish();
 			const { gl } = paint;
 			const at = { painted: paint.at("painted"), lit: paint.at("lit") };
-			root.append(canvas);
 			let last = 0;
-			let painted = 0;
+			let painted = start;
 			let lit = 0;
 			let drawing = -1;
 			let drawn = 0;
 			let clock = 0;
+			function show() {
+				gl.uniform1f(at.painted, painted);
+				gl.uniform1f(at.lit, lit);
+				gl.drawArrays(gl.TRIANGLES, 0, 3);
+			}
+			if (start) show();
+			root.append(canvas);
 			function draw(now: number) {
 				if (!root) return;
 				frame = requestAnimationFrame(draw);
 				const seen = root.getBoundingClientRect();
 				const shown = (innerHeight - seen.top) / seen.height;
-				if (!painted && (shown < (phone ? SEEN : starts) || seen.bottom < 0))
+				if (!last && (shown < (phone ? SEEN : starts) || seen.bottom < 0))
 					return;
 				const passed = last ? Math.min((now - last) / 1000, 0.05) : 0;
 				last = now;
 				clock += passed;
+				const first = seen.top + scrollY < innerHeight;
 				// It hurries after a quick scroll, so the text never meets a blue city.
-				const dt = passed * Math.max(1, 3 * shown - 2);
-				painted = Math.min(1, painted + dt / PAINT + 1e-6);
+				const dt = passed * (first ? 1 : Math.max(1, 3 * shown - 2));
+				painted = Math.min(1, painted + dt / up + 1e-6);
 				// The light follows the scroll, no faster than the sun and never back.
 				// On a page's first screen there is no scroll to follow, so it's all lit.
-				const first = seen.top + scrollY < innerHeight;
 				const goal = first ? 1 : Math.max(0, Math.min(1, (shown - 0.4) / 0.45));
 				if (painted > 0.6)
-					lit = Math.max(lit, Math.min(goal, lit + dt / SUNRISE));
+					lit = Math.max(lit, Math.min(goal, lit + dt / sunrise));
 				if (Math.floor(clock * DRAWN) === drawing) return;
 				drawing = Math.floor(clock * DRAWN);
 				if (painted + lit === drawn) return;
 				drawn = painted + lit;
-				gl.uniform1f(at.painted, painted);
-				gl.uniform1f(at.lit, lit);
-				gl.drawArrays(gl.TRIANGLES, 0, 3);
+				show();
 				if (lit === 1 && painted === 1) stop();
 			}
 			// Turning a phone brings in the other view, so stop painting this one.
@@ -173,7 +198,7 @@ export function Painting({
 			near.disconnect();
 			stop();
 		};
-	}, [starts]);
+	}, [starts, pace]);
 
 	return (
 		<div ref={box} className={cn("painting", className)}>
