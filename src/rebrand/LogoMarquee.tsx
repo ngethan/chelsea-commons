@@ -133,6 +133,7 @@ export function LogoMarquee({
 					<a
 						key={logo.name}
 						href={logo.url}
+						draggable={false}
 						target="_blank"
 						rel="noopener noreferrer"
 						className="group mx-6 md:mx-8 inline-flex items-center"
