@@ -4,6 +4,7 @@ import { Painting } from "./Painting";
 import { PastEvents } from "./PastEvents";
 import { PhotoOrbit } from "./PhotoOrbit";
 import { TwoCoastsFooter } from "./TwoCoastsFooter";
+import { Opening } from "./opening/Opening";
 
 export function Home() {
 	return (
@@ -64,6 +65,7 @@ export function Home() {
 				<PastEvents />
 			</main>
 			<TwoCoastsFooter />
+			<Opening />
 		</div>
 	);
 }

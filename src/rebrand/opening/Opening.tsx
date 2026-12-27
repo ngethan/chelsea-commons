@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from "react";
-import { PhotoOrbit } from "../PhotoOrbit";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SPOT, STAGE, loadCycle, startCycle } from "./cycle";
-import { PATIENCE } from "./pick";
+import { PATIENCE, pickAfterLink } from "./pick";
 import { openRing } from "./ring";
 import { show } from "./show";
 
@@ -14,14 +13,14 @@ const FEWEST = 5;
 /** The most frames it spends painting under the cover before it starts. */
 const WARM_UP = 15;
 
-/** The first thing a visitor sees, on whichever /rebrand page they land. */
+/** The first thing a visitor sees on the home page. It opens the ring there. */
 export function Opening() {
 	const [playing, setPlaying] = useState(false);
-	const [home, setHome] = useState(false);
 	const stage = useRef<HTMLDivElement>(null);
-	useEffect(() => {
-		setHome(!!document.querySelector("[data-hero]"));
-		setPlaying(document.documentElement.dataset.intro !== undefined);
+	useLayoutEffect(() => {
+		const { dataset } = document.documentElement;
+		if (dataset.introAt === undefined) pickAfterLink();
+		setPlaying(dataset.intro !== undefined);
 	}, []);
 	useEffect(() => {
 		if (!playing || !stage.current) return;
@@ -35,8 +34,6 @@ export function Opening() {
 			inert
 			className="fixed top-0 inset-x-0 h-[var(--stable-vh,100svh)] min-h-[540px] z-(--z-splash) pointer-events-none"
 		>
-			{/* Home has its own ring, and the opening moves that one. */}
-			{!home && <PhotoOrbit />}
 			<canvas
 				style={{ width: STAGE.w, height: STAGE.h }}
 				className="invisible absolute top-1/2 left-1/2 -translate-1/2"
@@ -47,7 +44,7 @@ export function Opening() {
 
 function play(stage: HTMLElement, done: () => void) {
 	const root = document.documentElement;
-	const main = document.querySelector("main");
+	const hero = document.querySelector<HTMLElement>("[data-hero]");
 	const canvas = stage.querySelector("canvas");
 	const began = Number(root.dataset.introAt);
 	const touched = new Map<HTMLElement, Set<string>>();
@@ -73,9 +70,9 @@ function play(stage: HTMLElement, done: () => void) {
 		delete root.dataset.playing;
 		done();
 	}
-	/** React can mount twice, so only a started opening is used up by leaving. */
+	/** React can mount twice, so it only ends if it had started or the page is gone. */
 	function leave() {
-		if (show.shot) end();
+		if (show.shot || !hero?.isConnected) end();
 		over = true;
 	}
 	function skip() {
@@ -93,16 +90,14 @@ function play(stage: HTMLElement, done: () => void) {
 		if (over) return;
 		const late = performance.now() - began > PATIENCE;
 		const ready = loading.ready();
-		if (!main || !canvas || late || ready.length < FEWEST || scrollY > 1)
+		if (!hero || !canvas || late || ready.length < FEWEST || scrollY > 1)
 			return skip();
 		const cycle = startCycle(canvas, ready);
-		const hero = main.querySelector<HTMLElement>("[data-hero]");
 		const opening = openRing({
 			hero,
 			header: document.querySelector("header"),
-			main,
 			width: root.clientWidth,
-			height: hero?.clientHeight ?? stage.clientHeight,
+			height: hero.clientHeight,
 			from: { id: cycle.last, box: SPOT },
 			set,
 		});

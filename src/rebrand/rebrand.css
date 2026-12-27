@@ -32,8 +32,7 @@
 
 /* The root layout sets the site's cream inline. */
 html,
-body,
-#loading-screen {
+body {
 	background-color: var(--background) !important;
 }
 
@@ -68,8 +67,8 @@ body,
 	}
 }
 
-/* The opening has its own white cover. */
-[data-intro] #loading-screen {
+/* The root layout's cover. These pages show as they load. */
+#loading-screen {
 	display: none;
 }
 

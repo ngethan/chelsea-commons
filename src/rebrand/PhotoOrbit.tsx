@@ -181,7 +181,6 @@ export function PhotoOrbit() {
 			for (const [i, card] of cards.entries()) {
 				const held = shot?.(i, t);
 				const free = held?.free ?? 1;
-				const spread = held?.spread ?? 1;
 				const arrival = arrivals[i];
 				// Still behind the opening's photo, so it needn't fade in.
 				if (free === 0 && arrival.loaded) arrival.shown = 1;
@@ -200,10 +199,9 @@ export function PhotoOrbit() {
 				// Keep the projected ellipse centered while perspective sizes each print.
 				const distance = 1 - z;
 				const out = 1 + 0.26 * away;
-				const dx =
-					side * radius * spread * (out + 0.09 * wide) + width * 0.003 * jitter;
+				const dx = side * radius * (out + 0.09 * wide) + width * 0.003 * jitter;
 				const dy =
-					depth * rise * spread * (out + (phone ? 0.1 : 0.24) * wide) +
+					depth * rise * (out + (phone ? 0.1 : 0.24) * wide) +
 					height * (0.008 * jitter - 0.017 * side);
 				const stripX = (Math.atan2(side, depth) / step) * stripStep;
 				const mix = flat * Math.max(0, 1 - 2 * far);
