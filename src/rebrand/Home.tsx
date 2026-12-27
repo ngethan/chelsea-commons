@@ -35,7 +35,7 @@ export function Home() {
 				>
 					<p className="max-w-[27em] lg:max-w-[18em] text-[clamp(2rem,4vw,5rem)] leading-[1.07] tracking-[-.03em] text-pretty">
 						A community of young, ambitious builders, operators, and founders in
-						New York and San Francisco, born out of a house in Chelsea.{" "}
+						New York and San Francisco, born out of an apartment in Chelsea.{" "}
 						<span className="text-neutral-500 lg:block">
 							We host dinners, mixers, and events.
 						</span>

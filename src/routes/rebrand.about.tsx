@@ -7,7 +7,7 @@ export const Route = createFileRoute("/rebrand/about")({
 		buildSeoTags({
 			title: "Who we are - Chelsea Commons",
 			description:
-				"Ambitious students living together each summer. We started with one house in Chelsea, and we're growing in New York and San Francisco.",
+				"Ambitious students living together each summer. We started with one apartment in Chelsea, and we're growing in New York and San Francisco.",
 			path: "/rebrand/about",
 			imagePath: "/rebrand/og.png",
 			robots: "noindex",

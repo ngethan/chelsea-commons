@@ -20,7 +20,7 @@ export function About() {
 					<p className="mt-[clamp(1.25rem,var(--room)*.14,5rem)] max-w-[23em] text-[clamp(1.625rem,min(8.2vw,var(--room)*.095),2.25rem)] min-[700px]:text-[clamp(1.75rem,min(4.5vw,var(--room)*.135),5rem)] leading-[1.1] tracking-[-.03em] text-pretty">
 						Ambitious students living together each summer.{" "}
 						<span className="text-neutral-500">
-							We started with one house in Chelsea, and we're growing in New
+							We started with one apartment in Chelsea, and we're growing in New
 							York and <span className="whitespace-nowrap">San Francisco.</span>
 						</span>
 					</p>
