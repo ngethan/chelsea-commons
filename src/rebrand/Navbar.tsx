@@ -3,7 +3,6 @@ import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { Dialog } from "radix-ui";
 import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { RsvpButton } from "./RsvpButton";
-import { Opening } from "./opening/Opening";
 
 declare module "@tanstack/react-router" {
 	interface HistoryState {
@@ -140,26 +139,22 @@ function Menu() {
 
 export function Navbar({ className }: { className?: string }) {
 	return (
-		<>
-			<header className={cn(barClass, className)}>
-				<Name />
-				<nav aria-label="Main" className={navClass}>
-					{LINKS.map(({ to, label }) => (
-						<Link
-							key={to}
-							// Without scripts the menu can't open, so the links stay in the bar.
-							className="max-sm:hidden noscript:inline hover:underline aria-[current=page]:underline underline-offset-4"
-							to={to}
-						>
-							{label}
-						</Link>
-					))}
-					<Actions />
-					<Menu />
-				</nav>
-			</header>
-			{/* Here rather than in the route, so it starts once the page is live. */}
-			<Opening />
-		</>
+		<header className={cn(barClass, className)}>
+			<Name />
+			<nav aria-label="Main" className={navClass}>
+				{LINKS.map(({ to, label }) => (
+					<Link
+						key={to}
+						// Without scripts the menu can't open, so the links stay in the bar.
+						className="max-sm:hidden noscript:inline hover:underline aria-[current=page]:underline underline-offset-4"
+						to={to}
+					>
+						{label}
+					</Link>
+				))}
+				<Actions />
+				<Menu />
+			</nav>
+		</header>
 	);
 }

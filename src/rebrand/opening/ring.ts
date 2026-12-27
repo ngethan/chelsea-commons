@@ -24,16 +24,14 @@ const move = (t: number, late = 0) => burst(t - late, 0.45, 1);
 export function openRing({
 	hero,
 	header,
-	main,
 	width,
 	height,
 	from,
 	set,
 }: {
-	/** The page's own first screen on home, null elsewhere. */
-	hero: HTMLElement | null;
+	/** The page's first screen, with the ring in it. */
+	hero: HTMLElement;
 	header: HTMLElement | null;
-	main: HTMLElement;
 	width: number;
 	height: number;
 	/** The photo that is up, and its box. */
@@ -44,18 +42,20 @@ export function openRing({
 	const first = photos.findIndex(([id]) => id === from.id);
 	const behind = { w: from.box.w * 0.92, h: from.box.h * 0.92 };
 	// The page is only seen through the opening.
-	const seen = hero
-		? [hero.querySelector("h1"), hero.querySelector(".orbit-cue"), header]
-		: [header, main];
+	const seen = [
+		hero.querySelector("h1"),
+		hero.querySelector(".orbit-cue"),
+		header,
+	];
 	const places = seen.map((el) => el?.getBoundingClientRect());
 	return {
-		length: hero ? 1.45 : 1.25,
+		length: 1.45,
 		frame(t: number) {
 			const k = move(t, 0.08);
 			const open = clamp((k - 0.55) / 0.45) ** 2;
 			const x = Math.max(0, mix(k * width * 0.4, width, open) - 50);
 			const y = Math.max(0, mix(k * height * 0.27, height, open) - 60);
-			set(hero?.querySelector("[data-ring]"), {
+			set(hero.querySelector("[data-ring]"), {
 				zIndex: t < 0.8 ? "1" : "auto",
 			});
 			for (const [n, el] of seen.entries()) {
@@ -72,8 +72,6 @@ export function openRing({
 				free: k,
 				box: i === first ? from.box : behind,
 				first: i === first,
-				// Elsewhere the ring keeps going, past the edges of the screen.
-				spread: hero ? 1 : 1 + 1.8 * k,
 			};
 		},
 	};

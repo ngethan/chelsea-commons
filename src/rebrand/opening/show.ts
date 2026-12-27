@@ -2,8 +2,6 @@
 export type Shot = {
 	/** Radians still to turn. */
 	turn: number;
-	/** Stretches the ring. */
-	spread: number;
 	/** The box in the middle of the screen that it starts from. */
 	box: { w: number; h: number };
 	/** 0 is in the box, 1 is in the ring. */

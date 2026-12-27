@@ -5,28 +5,29 @@ export const PATIENCE = 2600;
 
 /**
  * Decides before first paint whether the opening plays: once per visit, on the
- * /rebrand pages. Inlined as text by their layout, so it can't use anything
- * outside it.
+ * home page. Inlined there as text, so it can't use anything outside it. Inline
+ * scripts don't run on a page reached by a link (`moved`), so Opening calls it.
  */
-export function pickOpening(photos: readonly number[]) {
+export function pickOpening(photos: readonly number[], moved = false) {
 	const root = document.documentElement;
-	const page = /^\/rebrand(\/(about|events))?\/?$/.test(location.pathname);
-	if (!page || location.hash || scrollY > 0) return;
+	// Also says that it has been decided, whichever way it goes.
+	root.dataset.introAt = String(performance.now());
+	// After a link, the scroll is still the last page's.
+	if (location.hash || (scrollY > 0 && !moved)) return;
 	if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 	// The router reloads once when a page's script fails to load. Starting over
 	// then would hold the page white well past PATIENCE.
 	const [visit] = performance.getEntriesByType(
 		"navigation",
 	) as PerformanceNavigationTiming[];
-	if (visit?.type === "reload") return;
+	if (visit?.type === "reload" && !moved) return;
 	try {
 		if (sessionStorage.getItem("cc-intro")) return;
 	} catch {
-		// Without storage "once" can't be kept, so it would play on every page.
+		// Without storage "once" can't be kept, so it would play on every load.
 		return;
 	}
 	root.dataset.intro = "";
-	root.dataset.introAt = String(performance.now());
 	// Start on these now, so they are here by the time the page can move them.
 	for (const id of photos)
 		Object.assign(new Image(), {
@@ -35,4 +36,6 @@ export function pickOpening(photos: readonly number[]) {
 		});
 }
 
-export const pickOpeningScript = `(${pickOpening})(${JSON.stringify(CYCLE.map(({ id }) => id))});`;
+const ids = CYCLE.map(({ id }) => id);
+export const pickOpeningScript = `(${pickOpening})(${JSON.stringify(ids)});`;
+export const pickAfterLink = () => pickOpening(ids, true);
