@@ -6,6 +6,8 @@
 
 @source "./";
 @source "../components/ui/sheet.tsx";
+/* Where the hero shows PhotoDepth instead of the ring: PHONE in phone.ts. */
+@custom-variant phone (@media (max-width: 699.98px) and (orientation: portrait));
 @layer utilities {
 	@tailwind utilities source(none);
 }
@@ -87,6 +89,39 @@ body {
 .orbit-cue {
 	opacity: var(--cue, 1);
 	visibility: var(--cue-visibility, visible);
+}
+/* On a phone only the ring's last scroll could have hidden it, before a turn. */
+@media (max-width: 699.98px) and (orientation: portrait) {
+	.orbit-cue {
+		opacity: 1;
+		visibility: visible;
+	}
+}
+
+/* The hero's camera on a phone. It eases left, then from side to side, and stops
+   only to turn. It waits for the opening, and for the button that pauses it. */
+@media (prefers-reduced-motion: no-preference) {
+	:root:not([data-intro]) [data-depth] > * {
+		--go: calc(var(--near) * 5vw);
+		animation: depth-start 6.6s cubic-bezier(0.37, 0, 0.63, 1), depth-sway 11s
+			6.6s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+	}
+	:root:not([data-intro]) [data-depth="paused"] > * {
+		animation-play-state: paused;
+	}
+}
+@keyframes depth-start {
+	to {
+		transform: translate3d(calc(-1 * var(--go)), 0, 0);
+	}
+}
+@keyframes depth-sway {
+	from {
+		transform: translate3d(calc(-1 * var(--go)), 0, 0);
+	}
+	to {
+		transform: translate3d(var(--go), 0, 0);
+	}
 }
 
 /* Without scripts nothing arranges the ring, so it stands still in its shape. */

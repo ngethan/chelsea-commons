@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { PHONE } from "../phone";
 import { SPOT, STAGE, loadCycle, startCycle } from "./cycle";
+import { NEAREST, openDepth } from "./depth";
 import { PATIENCE, pickAfterLink } from "./pick";
 import { openRing } from "./ring";
 import { show } from "./show";
@@ -13,7 +15,7 @@ const FEWEST = 5;
 /** The most frames it spends painting under the cover before it starts. */
 const WARM_UP = 15;
 
-/** The first thing a visitor sees on the home page. It opens the ring there. */
+/** The first thing a visitor sees on the home page. It opens the hero there. */
 export function Opening() {
 	const [playing, setPlaying] = useState(false);
 	const stage = useRef<HTMLDivElement>(null);
@@ -79,7 +81,8 @@ function play(stage: HTMLElement, done: () => void) {
 		show.skipped = true;
 		end();
 	}
-	const loading = loadCycle();
+	const phone = matchMedia(PHONE).matches;
+	const loading = loadCycle(phone);
 	const enough = new Promise((resolve) =>
 		setTimeout(resolve, Math.max(DECODE, began + PHOTOS - performance.now())),
 	);
@@ -92,15 +95,19 @@ function play(stage: HTMLElement, done: () => void) {
 		const ready = loading.ready();
 		if (!hero || !canvas || late || ready.length < FEWEST || scrollY > 1)
 			return skip();
+		if (phone && ready.at(-1)?.id !== NEAREST) return skip();
 		const cycle = startCycle(canvas, ready);
-		const opening = openRing({
-			hero,
-			header: document.querySelector("header"),
-			width: root.clientWidth,
-			height: hero.clientHeight,
-			from: { id: cycle.last, box: SPOT },
-			set,
-		});
+		const header = document.querySelector("header");
+		const opening = phone
+			? openDepth({ hero, header, box: SPOT, set })
+			: openRing({
+					hero,
+					header,
+					width: root.clientWidth,
+					height: hero.clientHeight,
+					from: { id: cycle.last, box: SPOT },
+					set,
+				});
 		Object.assign(show, {
 			// Until its turn, the ring waits under the cycle as the last photo.
 			shot: (i: number, t: number) => opening.shot(i, t - cycle.length),
