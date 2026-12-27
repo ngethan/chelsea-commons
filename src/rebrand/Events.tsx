@@ -307,7 +307,7 @@ export function Events() {
 						</div>
 					</div>
 				</section>
-				<Painting name="table" />
+				<Painting name="rooftop" />
 				<section
 					{...whileMore}
 					className="px-4 md:px-10 pt-8 md:pt-16 pb-6 md:pb-10 xl:grid xl:grid-cols-[calc(58.2vw-2.5rem)_1fr]"
