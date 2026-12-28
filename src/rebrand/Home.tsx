@@ -37,13 +37,14 @@ export function Home() {
 					className="relative z-1 px-4 md:px-10 pt-20 pb-10 md:pt-24 md:pb-14 lg:pb-0"
 				>
 					<p className="max-w-[27em] lg:max-w-[18em] text-[clamp(2rem,4vw,5rem)] leading-[1.07] tracking-[-.03em] text-pretty">
-						A community of young, ambitious builders, operators, and founders in
-						New York and San Francisco, born out of an apartment in Chelsea.{" "}
-						<span className="text-neutral-500 lg:block">
-							We host dinners, mixers, and events.
+						A summer community for exceptional interns,{" "}
+						<span className="text-neutral-500">
+							built around our hacker houses and startup events{" "}
+							<span className="whitespace-nowrap">in New York</span>{" "}
+							<span className="whitespace-nowrap">and San Francisco.</span>
 						</span>
 					</p>
-					<p className="mt-10 text-lg">
+					<p className="mt-10 text-lg text-pretty">
 						Want to come to an event? Fill out our{" "}
 						<a
 							href="/rsvp"
