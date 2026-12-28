@@ -10,7 +10,7 @@ export const NEAREST = 15;
 const GLIDE = 1.05;
 /** When the first of the others arrives, how far apart they are, how long each takes. */
 const FIRST = 0.4;
-const APART = 0.17;
+const APART = 0.14;
 const ARRIVE = 0.8;
 
 /**
@@ -30,11 +30,10 @@ export function openDepth({
 	/** Sets styles that are cleared again when the opening ends. */
 	set(el: Element | null | undefined, styles: Record<string, string>): void;
 }) {
-	const nearest = hero.querySelector(`[data-photo="${NEAREST}"]`);
-	const rest = [...hero.querySelectorAll("[data-photo]")].filter(
+	const nearest = hero.querySelector<HTMLElement>(`[data-photo="${NEAREST}"]`);
+	const rest = [...hero.querySelectorAll<HTMLElement>("[data-photo]")].filter(
 		(el) => el !== nearest,
 	);
-	const paleness = rest.map((el) => Number(getComputedStyle(el).opacity));
 	const words = [
 		hero.querySelector("h1"),
 		hero.querySelector(".orbit-cue"),
@@ -43,6 +42,8 @@ export function openDepth({
 	];
 	const screen = hero.getBoundingClientRect();
 	const place = nearest?.getBoundingClientRect() ?? new DOMRect();
+	/** Its box is drawn this much smaller than it is laid out. */
+	const drawn = nearest ? place.width / nearest.offsetWidth : 1;
 	const corner = nearest
 		? Number.parseFloat(getComputedStyle(nearest).borderRadius)
 		: 0;
@@ -59,14 +60,14 @@ export function openDepth({
 			const away = 1 - glide(clamp(t / GLIDE));
 			const size = 1 + (scale - 1) * away;
 			set(nearest, {
-				transform: `translate(${x * away}px,${y * away}px) scale(${size})`,
-				clipPath: `inset(${trim.map((v) => `${v * away}px`).join(" ")} round ${(5 * away + corner * (1 - away)) / size}px)`,
+				transform: `translate(${(x * away) / drawn}px,${(y * away) / drawn}px) scale(${size})`,
+				clipPath: `inset(${trim.map((v) => `${(v * away) / drawn}px`).join(" ")} round ${(5 * away + corner * drawn * (1 - away)) / size / drawn}px)`,
 			});
 			for (const [i, el] of rest.entries()) {
 				const k = settle(clamp((t - FIRST - APART * i) / ARRIVE));
 				set(el, {
-					opacity: String(k * paleness[i]),
-					transform: `scale(${0.9 + 0.1 * k})`,
+					opacity: String(k),
+					transform: `scale(${0.8 + 0.2 * k})`,
 				});
 			}
 			const shown = String(clamp((t - 0.38) / 0.32));

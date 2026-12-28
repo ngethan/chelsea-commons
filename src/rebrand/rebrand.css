@@ -98,29 +98,47 @@ body {
 	}
 }
 
-/* The hero's camera on a phone. It eases left, then from side to side, and stops
-   only to turn. It waits for the opening, and for the button that pauses it. */
+/* The hero's photos on a phone. Paused, each stands somewhere along its journey,
+   so nothing jumps when they start or stop. They wait for the opening, and for
+   the button that pauses them. */
+[data-depth-scene] > * {
+	--unit: min(1cqw, 0.71cqh);
+	/* The headline's size, as in Home. */
+	--em: min(10.4cqw, 6.4cqh);
+	animation-name: float-out, float-fade;
+	animation-timing-function: cubic-bezier(0.333, 0.142, 0.667, 0.353), linear;
+	animation-iteration-count: infinite;
+	animation-play-state: paused;
+}
 @media (prefers-reduced-motion: no-preference) {
-	:root:not([data-intro]) [data-depth] > * {
-		--go: calc(var(--near) * 5vw);
-		animation: depth-start 6.6s cubic-bezier(0.37, 0, 0.63, 1), depth-sway 11s
-			6.6s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
-	}
-	:root:not([data-intro]) [data-depth="paused"] > * {
-		animation-play-state: paused;
+	:root:not([data-intro]) [data-depth="moving"] > * {
+		animation-play-state: running;
 	}
 }
-@keyframes depth-start {
-	to {
-		transform: translate3d(calc(-1 * var(--go)), 0, 0);
-	}
-}
-@keyframes depth-sway {
+@keyframes float-out {
 	from {
-		transform: translate3d(calc(-1 * var(--go)), 0, 0);
+		translate: var(--from);
+		scale: var(--small);
 	}
 	to {
-		transform: translate3d(var(--go), 0, 0);
+		translate: var(--to);
+		scale: 1;
+	}
+}
+@keyframes float-fade {
+	0%,
+	100% {
+		opacity: 0;
+	}
+	8% {
+		opacity: 0.45;
+	}
+	25% {
+		opacity: 0.85;
+	}
+	40%,
+	88% {
+		opacity: 1;
 	}
 }
 
