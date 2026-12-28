@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PHONE } from "../phone";
 import { SPOT, STAGE, loadCycle, startCycle } from "./cycle";
 import { NEAREST, openDepth } from "./depth";
+import { openFilm } from "./film";
 import { PATIENCE, pickAfterLink } from "./pick";
 import { openRing } from "./ring";
 import { show } from "./show";
@@ -95,19 +96,29 @@ function play(stage: HTMLElement, done: () => void) {
 		const ready = loading.ready();
 		if (!hero || !canvas || late || ready.length < FEWEST || scrollY > 1)
 			return skip();
-		if (phone && ready.at(-1)?.id !== NEAREST) return skip();
+		const film = hero.querySelector<HTMLElement>("[data-film]");
+		if (phone && !film && ready.at(-1)?.id !== NEAREST) return skip();
 		const cycle = startCycle(canvas, ready);
 		const header = document.querySelector("header");
-		const opening = phone
-			? openDepth({ hero, header, box: SPOT, set })
-			: openRing({
+		const opening = film
+			? openFilm({
 					hero,
 					header,
-					width: root.clientWidth,
-					height: hero.clientHeight,
-					from: { id: cycle.last, box: SPOT },
+					film,
+					height: stage.clientHeight,
+					box: SPOT,
 					set,
-				});
+				})
+			: phone
+				? openDepth({ hero, header, box: SPOT, set })
+				: openRing({
+						hero,
+						header,
+						width: root.clientWidth,
+						height: hero.clientHeight,
+						from: { id: cycle.last, box: SPOT },
+						set,
+					});
 		Object.assign(show, {
 			// Until its turn, the ring waits under the cycle as the last photo.
 			shot: (i: number, t: number) => opening.shot(i, t - cycle.length),

@@ -28,6 +28,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as WritingSlugRouteImport } from './routes/writing.$slug'
 import { Route as UnsubscribeTokenRouteImport } from './routes/unsubscribe.$token'
 import { Route as URefRouteImport } from './routes/u.$ref'
+import { Route as RebrandFilmRouteImport } from './routes/rebrand.film'
 import { Route as RebrandEventsRouteImport } from './routes/rebrand.events'
 import { Route as RebrandAboutRouteImport } from './routes/rebrand.about'
 import { Route as ApiUploadRouteImport } from './routes/api.upload'
@@ -149,6 +150,11 @@ const URefRoute = URefRouteImport.update({
   id: '/u/$ref',
   path: '/u/$ref',
   getParentRoute: () => rootRouteImport,
+} as any)
+const RebrandFilmRoute = RebrandFilmRouteImport.update({
+  id: '/film',
+  path: '/film',
+  getParentRoute: () => RebrandRoute,
 } as any)
 const RebrandEventsRoute = RebrandEventsRouteImport.update({
   id: '/events',
@@ -308,6 +314,7 @@ export interface FileRoutesByFullPath {
   '/api/upload': typeof ApiUploadRoute
   '/rebrand/about': typeof RebrandAboutRoute
   '/rebrand/events': typeof RebrandEventsRoute
+  '/rebrand/film': typeof RebrandFilmRoute
   '/u/$ref': typeof URefRoute
   '/unsubscribe/$token': typeof UnsubscribeTokenRoute
   '/writing/$slug': typeof WritingSlugRoute
@@ -352,6 +359,7 @@ export interface FileRoutesByTo {
   '/api/upload': typeof ApiUploadRoute
   '/rebrand/about': typeof RebrandAboutRoute
   '/rebrand/events': typeof RebrandEventsRoute
+  '/rebrand/film': typeof RebrandFilmRoute
   '/u/$ref': typeof URefRoute
   '/unsubscribe/$token': typeof UnsubscribeTokenRoute
   '/writing/$slug': typeof WritingSlugRoute
@@ -399,6 +407,7 @@ export interface FileRoutesById {
   '/api/upload': typeof ApiUploadRoute
   '/rebrand/about': typeof RebrandAboutRoute
   '/rebrand/events': typeof RebrandEventsRoute
+  '/rebrand/film': typeof RebrandFilmRoute
   '/u/$ref': typeof URefRoute
   '/unsubscribe/$token': typeof UnsubscribeTokenRoute
   '/writing/$slug': typeof WritingSlugRoute
@@ -448,6 +457,7 @@ export interface FileRouteTypes {
     | '/api/upload'
     | '/rebrand/about'
     | '/rebrand/events'
+    | '/rebrand/film'
     | '/u/$ref'
     | '/unsubscribe/$token'
     | '/writing/$slug'
@@ -492,6 +502,7 @@ export interface FileRouteTypes {
     | '/api/upload'
     | '/rebrand/about'
     | '/rebrand/events'
+    | '/rebrand/film'
     | '/u/$ref'
     | '/unsubscribe/$token'
     | '/writing/$slug'
@@ -538,6 +549,7 @@ export interface FileRouteTypes {
     | '/api/upload'
     | '/rebrand/about'
     | '/rebrand/events'
+    | '/rebrand/film'
     | '/u/$ref'
     | '/unsubscribe/$token'
     | '/writing/$slug'
@@ -724,6 +736,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/u/$ref'
       preLoaderRoute: typeof URefRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/rebrand/film': {
+      id: '/rebrand/film'
+      path: '/film'
+      fullPath: '/rebrand/film'
+      preLoaderRoute: typeof RebrandFilmRouteImport
+      parentRoute: typeof RebrandRoute
     }
     '/rebrand/events': {
       id: '/rebrand/events'
@@ -1002,12 +1021,14 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 interface RebrandRouteChildren {
   RebrandAboutRoute: typeof RebrandAboutRoute
   RebrandEventsRoute: typeof RebrandEventsRoute
+  RebrandFilmRoute: typeof RebrandFilmRoute
   RebrandIndexRoute: typeof RebrandIndexRoute
 }
 
 const RebrandRouteChildren: RebrandRouteChildren = {
   RebrandAboutRoute: RebrandAboutRoute,
   RebrandEventsRoute: RebrandEventsRoute,
+  RebrandFilmRoute: RebrandFilmRoute,
   RebrandIndexRoute: RebrandIndexRoute,
 }
 

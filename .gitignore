@@ -29,3 +29,6 @@ src/components/brand/
 
 # raw LinkedIn pulls, kept locally to replay
 .data/
+
+# stand-in footage for the film hero mockup, not ours to publish yet
+public/film/

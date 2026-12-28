@@ -49,11 +49,13 @@ body {
    with a long press. The pointer goes to whatever holds them. */
 @layer base {
 	img,
+	video,
 	canvas {
 		pointer-events: none;
 	}
 	/* What holds only pictures too, or a double-click there picks a word nearby. */
 	img,
+	video,
 	canvas,
 	:has(> img, > picture):not(:has(> :not(img, picture, source, canvas))) {
 		user-select: none;
@@ -249,6 +251,21 @@ body {
 	rotate: 180deg;
 }
 
+/* Film ends the way the blue section does, in the same rolled edge, so what
+   follows starts on clean paper. The edge is just under the first screen. */
+.film-hero {
+	--edge: 36px;
+}
+.film-hero::after {
+	content: "";
+	position: absolute;
+	inset: auto 0 -1px;
+	height: var(--edge);
+	background: url(/print/edge.webp) 0 0 / 800px 36px repeat-x;
+	rotate: 180deg;
+	pointer-events: none;
+}
+
 /* A strip of four drawings of one thing, stepped through on a steady beat. */
 @keyframes redraw {
 	to {
@@ -371,6 +388,30 @@ body {
 		color: #0652de;
 	}
 	.on-blue .rsvp:hover .redraw {
+		background: white;
+	}
+}
+/* Black ink would sink into dark film, so there it is blue, and turns white. */
+.on-film .rsvp-ink .redraw {
+	background: #0652de;
+}
+.on-film .rsvp-drops {
+	background: white;
+}
+.on-film .rsvp:focus-visible {
+	outline-color: white;
+}
+.on-film .rsvp:is(:focus-visible, [data-pressed]) {
+	color: #0652de;
+}
+.on-film .rsvp:is(:focus-visible, [data-pressed]) .redraw {
+	background: white;
+}
+@media (hover: hover) {
+	.on-film .rsvp:hover {
+		color: #0652de;
+	}
+	.on-film .rsvp:hover .redraw {
 		background: white;
 	}
 }
