@@ -9,7 +9,7 @@ export const Route = createFileRoute("/rebrand/")({
 		buildSeoTags({
 			title: "Chelsea Commons",
 			description:
-				"A community of young, ambitious builders, operators, and founders in New York and San Francisco.",
+				"A summer community for exceptional interns, built around our hacker houses and startup events in New York and San Francisco.",
 			path: "/rebrand",
 			imagePath: "/rebrand/og.png",
 			robots: "noindex",
