@@ -1,4 +1,4 @@
-import { FilmButton, type Look } from "./FilmButton";
+import { FilmButton } from "./FilmButton";
 import { FILMS, FilmHero, type FilmName, type Footage } from "./FilmHero";
 import { Navbar } from "./Navbar";
 import { Painting } from "./Painting";
@@ -54,16 +54,14 @@ export function FilmHome({
 	drift,
 	layout,
 	mono,
-	look,
 }: {
 	film: FilmName;
 	/** The clip's cooler colors, if it has them. */
 	cool: boolean;
 	drift: boolean;
 	layout: number;
-	/** Capitals and buttons in a typewriter font. */
+	/** The headline in a typewriter font. */
 	mono: boolean;
-	look: Look;
 }) {
 	return (
 		<div className="relative">
@@ -72,7 +70,6 @@ export function FilmHome({
 				rsvp={
 					LAYOUTS[layout].buttons && (
 						<FilmButton
-							look={look}
 							rank="menu"
 							href="/rsvp"
 							target="_blank"
@@ -90,7 +87,6 @@ export function FilmHome({
 					drift={drift}
 					layout={layout}
 					mono={mono}
-					look={look}
 				/>
 				<Painting
 					name="rise"

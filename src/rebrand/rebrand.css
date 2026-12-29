@@ -472,9 +472,8 @@ body {
 .film-button {
 	--ink: #000;
 	--paper: #fff;
-	--flat: #e6e6e8;
-	--face: transparent;
-	--line: transparent;
+	/* The fill and the edge are always this one color. An open button is its edge alone. */
+	--tone: var(--ink);
 	position: relative;
 	isolation: isolate;
 	display: inline-flex;
@@ -483,36 +482,31 @@ body {
 	gap: 12px;
 	height: 52px;
 	padding: 0 24px;
-	color: var(--ink);
+	color: var(--paper);
 	font-weight: 500;
 	white-space: nowrap;
 	touch-action: manipulation;
 	-webkit-tap-highlight-color: transparent;
-	transition: color 0.15s, opacity 0.15s;
+	transition: color 0.15s ease-out;
 }
 .on-film .film-button {
 	--ink: #fff;
 	--paper: #0d0b14;
-	--flat: rgb(62 64 72 / 0.62);
 }
 .film-button::before {
 	content: "";
 	position: absolute;
 	inset: 0;
 	z-index: -1;
-	border: 1px solid var(--line);
+	border: 1px solid var(--tone);
 	border-radius: 3px;
-	background: var(--face);
-	transition: background-color 0.15s, border-color 0.15s;
+	background: var(--tone);
+	transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
 }
 .film-button:focus-visible {
 	outline: 2px solid var(--ink);
 	outline-offset: 3px;
 	border-radius: 3px;
-}
-.film-button:active {
-	opacity: 0.7;
-	transition-duration: 0s;
 }
 .film-button[data-rank="menu"] {
 	height: 44px;
@@ -528,97 +522,45 @@ body {
 	gap: 12px;
 }
 
-/* a. Flat blocks. */
-.film-button[data-look="a"] {
-	--face: var(--flat);
+/* Contact and RSVP are open until they are used. */
+.film-button:not([data-rank="main"], :focus-visible, :active) {
+	color: var(--ink);
 }
-.film-button[data-look="a"][data-rank="main"] {
-	--face: #0652de;
+.film-button:not([data-rank="main"], :focus-visible, :active)::before {
+	background: transparent;
 }
-.film-button[data-look="a"]:not([data-rank="menu"]) {
-	font-size: 14px;
-	letter-spacing: 0.05em;
-	text-transform: uppercase;
+.film-button[data-rank="main"]:focus-visible {
+	--tone: color-mix(in srgb, var(--ink) 80%, var(--paper));
 }
-
-/* b. White, and an outline. */
-.film-button[data-look="b"] {
-	--line: color-mix(in srgb, var(--ink) 70%, transparent);
-}
-.film-button[data-look="b"][data-rank="main"] {
-	--face: var(--ink);
-	color: var(--paper);
-}
-
-/* c. Two columns under thin rules, like a credit. */
-.film-buttons[data-look="c"] {
-	display: grid;
-	grid-template-columns: 1.45fr 1fr;
-	gap: 20px;
-	max-width: 33rem;
-}
-.film-button[data-look="c"]:not([data-rank="menu"]) {
-	justify-content: space-between;
-	height: 56px;
-	padding: 0;
-	font-size: 18px;
-	letter-spacing: -0.01em;
-}
-.film-button[data-look="c"]::before {
-	border-width: 1px 0 0;
-	border-radius: 0;
-	--line: color-mix(in srgb, var(--ink) 55%, transparent);
-}
-.film-button[data-look="c"][data-rank="main"]::before {
-	border-top-width: 2px;
-	--line: var(--ink);
-}
-.film-button[data-look="c"][data-rank="menu"] {
-	margin-inline: -8px;
-	padding: 0 8px;
-}
-.film-button[data-look="c"][data-rank="menu"]::before {
-	inset-inline: 8px;
-	border-width: 0 0 1px;
-}
-
-@media (hover: hover) {
-	.film-button:is([data-look="a"], [data-look="b"]):hover {
-		--face: var(--ink);
-		--line: var(--ink);
+/* A finger leaves no hover behind. */
+@media (hover: hover) and (pointer: fine) {
+	.film-button:not([data-rank="main"]):hover {
 		color: var(--paper);
 	}
-	.film-button[data-look="b"][data-rank="main"]:hover {
-		--face: var(--paper);
-		color: var(--ink);
+	.film-button:not([data-rank="main"]):hover::before {
+		background: var(--tone);
 	}
-	.film-button[data-look="c"]:hover::before {
-		--line: var(--ink);
-		box-shadow: inset 0 2px var(--ink);
+	.film-button[data-rank="main"]:hover {
+		--tone: color-mix(in srgb, var(--ink) 80%, var(--paper));
 	}
-	.film-button[data-look="c"][data-rank="menu"]:hover::before {
-		box-shadow: inset 0 -1px var(--ink);
-	}
+}
+/* Pressed is one step darker than hovered. */
+.film-button:not([data-rank="main"]):active {
+	--tone: color-mix(in srgb, var(--ink) 80%, var(--paper));
+}
+.film-button[data-rank="main"]:active {
+	--tone: color-mix(in srgb, var(--ink) 64%, var(--paper));
 }
 
 @media (max-width: 699.98px) and (orientation: portrait) {
 	.film-buttons .film-button {
 		flex: 1 0 auto;
-	}
-	.film-button:not([data-rank="menu"], [data-look="c"]) {
 		padding: 0 14px;
 	}
 }
 @media (max-width: 375px) {
 	.film-button[data-rank="menu"] {
 		padding-inline: 10px;
-	}
-}
-@media (max-width: 340px) {
-	.film-button[data-look="a"]:not([data-rank="menu"]) {
-		gap: 8px;
-		padding: 0 8px;
-		font-size: 12px;
 	}
 }
 
@@ -629,7 +571,7 @@ body {
 	font-display: swap;
 	src: url(/fonts/IBMPlexMono-Regular.woff2) format("woff2");
 }
-.typewriter :is(h1, .film-button[data-look="a"]) {
+.typewriter h1 {
 	font-family: "IBM Plex Mono", monospace;
 	font-weight: 400;
 	letter-spacing: 0;

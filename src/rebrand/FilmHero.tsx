@@ -1,6 +1,6 @@
 import { ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { FilmButton, type Look } from "./FilmButton";
+import { FilmButton } from "./FilmButton";
 import { LogoMarquee, PARTNERS } from "./LogoMarquee";
 import { LAYOUTS, type Layout } from "./film-layouts";
 import { PHONE } from "./phone";
@@ -180,14 +180,14 @@ function Film({
 /** Applications open in January. Until then this is the Who we are page. */
 const APPLY_URL = "/rebrand/about";
 
-function Buttons({ look, className }: { look: Look; className: string }) {
+function Buttons({ className }: { className: string }) {
 	const icon = { size: 18, strokeWidth: 1.75, "aria-hidden": true };
 	return (
-		<div data-look={look} className={`film-buttons ${className}`}>
-			<FilmButton look={look} rank="main" href={APPLY_URL}>
+		<div className={`film-buttons ${className}`}>
+			<FilmButton rank="main" href={APPLY_URL}>
 				Apply to house <ArrowRight {...icon} />
 			</FilmButton>
-			<FilmButton look={look} rank="side" href="mailto:hey@chelseacommons.co">
+			<FilmButton rank="side" href="mailto:hey@chelseacommons.co">
 				Contact <ArrowUpRight {...icon} />
 			</FilmButton>
 		</div>
@@ -201,14 +201,12 @@ export function FilmHero({
 	drift,
 	layout: number,
 	mono,
-	look,
 }: {
 	film: FilmName;
 	cool: boolean;
 	drift: boolean;
 	layout: number;
 	mono: boolean;
-	look: Look;
 }) {
 	const layout = LAYOUTS[number];
 	return (
@@ -239,7 +237,7 @@ export function FilmHero({
 						A summer community for exceptional interns, built around our hacker
 						houses and startup events in New&nbsp;York and San&nbsp;Francisco.
 					</p>
-					{layout.buttons && <Buttons look={look} className={layout.buttons} />}
+					{layout.buttons && <Buttons className={layout.buttons} />}
 				</div>
 				<div className="min-w-0">
 					<LogoMarquee
