@@ -64,7 +64,7 @@ export function FilmHome({
 	mono: boolean;
 }) {
 	return (
-		<div className="relative">
+		<div className={`relative ${LAYOUTS[layout].page ?? ""}`}>
 			<Navbar
 				className="on-film absolute top-0 inset-x-0 z-10 text-white"
 				rsvp={

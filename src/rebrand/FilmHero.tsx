@@ -35,7 +35,7 @@ export const FILMS = {
 		alt: "Circling the Statue of Liberty at sunset, with boats on the harbor behind it",
 		// Up to the Statue's far side, which is 82% of the way across.
 		at: "[--at:min(0px,100cqw-146cqh)] phone:[--at:50%]",
-		shade: "opacity-20",
+		shade: "opacity-21",
 		moving: true,
 		credit: {
 			title: "Statue of Liberty 4k Drone",
@@ -123,7 +123,7 @@ function Film({
 		<>
 			<div className="absolute inset-0 overflow-hidden bg-[#0d0b14] [container-type:size]">
 				<div
-					className={`absolute inset-0 ${at} ${drift && !moving ? "film-drift" : ""}`}
+					className={`absolute inset-0 ${layout.at ?? at} ${drift && !moving ? "film-drift" : ""}`}
 					style={{ animationPlayState: paused ? "paused" : "running" }}
 				>
 					<picture>
@@ -180,14 +180,23 @@ function Film({
 /** Applications open in January. Until then this is the Who we are page. */
 const APPLY_URL = "/rebrand/about";
 
-function Buttons({ className }: { className: string }) {
+function Buttons({
+	className,
+	plainContact,
+}: {
+	className: string;
+	plainContact?: boolean;
+}) {
 	const icon = { size: 18, strokeWidth: 1.75, "aria-hidden": true };
 	return (
 		<div className={`film-buttons ${className}`}>
 			<FilmButton rank="main" href={APPLY_URL}>
 				Apply to house <ArrowRight {...icon} />
 			</FilmButton>
-			<FilmButton rank="side" href="mailto:hey@chelseacommons.co">
+			<FilmButton
+				rank={plainContact ? "plain" : "side"}
+				href="mailto:hey@chelseacommons.co"
+			>
 				Contact <ArrowUpRight {...icon} />
 			</FilmButton>
 		</div>
@@ -213,7 +222,7 @@ export function FilmHero({
 		<section
 			className={`on-film film-hero relative h-[calc(var(--stable-vh,100svh)+var(--edge))] min-h-[576px] overflow-clip text-white ${
 				// Words at the bottom would be below the fold of a phone on its side.
-				layout.keep === "bottom"
+				layout.keep === "bottom" || layout.group
 					? "[@media(max-height:500px)]:min-h-[360px]"
 					: ""
 			}`}
@@ -228,25 +237,34 @@ export function FilmHero({
 			<div
 				className={`relative flex flex-col h-[calc(100%-var(--edge))] ${layout.box}`}
 			>
-				<div className={`${layout.words} ${mono ? "typewriter" : ""}`}>
-					<h1 className={layout.h1}>
-						<span className={layout.ambition}>Ambition</span>{" "}
-						<span className={layout.company}>loves company</span>
-					</h1>
-					<p className={`text-pretty ${layout.intro}`}>
-						A summer community for exceptional interns, built around our hacker
-						houses and startup events in New&nbsp;York and San&nbsp;Francisco.
-					</p>
-					{layout.buttons && <Buttons className={layout.buttons} />}
-				</div>
-				<div className="min-w-0">
-					<LogoMarquee
-						label="In partnership with"
-						logos={PARTNERS}
-						overlay
-						white
-						className={layout.logos}
-					/>
+				<div className={layout.group ?? "contents"}>
+					<div className={`${layout.words} ${mono ? "typewriter" : ""}`}>
+						<h1 className={layout.h1}>
+							<span className={layout.ambition}>Ambition</span>{" "}
+							<span className={layout.company}>loves company</span>
+						</h1>
+						<p className={`text-pretty ${layout.intro}`}>
+							A summer community for exceptional interns, built around our
+							hacker houses and startup events in New&nbsp;York and
+							San&nbsp;Francisco.
+						</p>
+						{layout.buttons && (
+							<Buttons
+								className={layout.buttons}
+								plainContact={layout.plainContact}
+							/>
+						)}
+					</div>
+					<div className="min-w-0">
+						<LogoMarquee
+							label="In partnership with"
+							logos={PARTNERS}
+							overlay
+							white
+							still={layout.still}
+							className={layout.logos}
+						/>
+					</div>
 				</div>
 			</div>
 		</section>

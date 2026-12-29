@@ -110,6 +110,7 @@ export function LogoMarquee({
 	overlay = false,
 	fade = false,
 	white = false,
+	still = false,
 	className = "",
 }: {
 	label: string;
@@ -118,8 +119,34 @@ export function LogoMarquee({
 	fade?: boolean;
 	/** For dark film behind them. */
 	white?: boolean;
+	/** In rows, not running. */
+	still?: boolean;
 	className?: string;
 }) {
+	const row = logos.map(({ inset, ...logo }) => (
+		<a
+			key={logo.name}
+			href={logo.url}
+			draggable={false}
+			target="_blank"
+			rel="noopener noreferrer"
+			className="group mx-6 md:mx-8 inline-flex items-center"
+		>
+			<img
+				src={logo.logo}
+				alt={logo.name}
+				loading="lazy"
+				decoding="async"
+				className={`h-6 md:h-7 w-auto object-contain ${
+					white
+						? inset
+							? "grayscale contrast-300 invert"
+							: "brightness-0 invert"
+						: "grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition duration-200"
+				}`}
+			/>
+		</a>
+	));
 	return (
 		<section
 			className={`${
@@ -133,41 +160,24 @@ export function LogoMarquee({
 			>
 				{label}
 			</p>
-			<ScrollVelocityRow
-				baseVelocity={3}
-				direction={-1}
-				lockDirection
-				className={
-					fade
-						? "[mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
-						: undefined
-				}
-			>
-				{logos.map(({ inset, ...logo }) => (
-					<a
-						key={logo.name}
-						href={logo.url}
-						draggable={false}
-						target="_blank"
-						rel="noopener noreferrer"
-						className="group mx-6 md:mx-8 inline-flex items-center"
-					>
-						<img
-							src={logo.logo}
-							alt={logo.name}
-							loading="lazy"
-							decoding="async"
-							className={`h-6 md:h-7 w-auto object-contain ${
-								white
-									? inset
-										? "grayscale contrast-300 invert"
-										: "brightness-0 invert"
-									: "grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition duration-200"
-							}`}
-						/>
-					</a>
-				))}
-			</ScrollVelocityRow>
+			{still ? (
+				<div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
+					{row}
+				</div>
+			) : (
+				<ScrollVelocityRow
+					baseVelocity={3}
+					direction={-1}
+					lockDirection
+					className={
+						fade
+							? "[mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
+							: undefined
+					}
+				>
+					{row}
+				</ScrollVelocityRow>
+			)}
 		</section>
 	);
 }

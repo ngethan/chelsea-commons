@@ -499,14 +499,14 @@ body {
 	inset: 0;
 	z-index: -1;
 	border: 1px solid var(--tone);
-	border-radius: 3px;
+	border-radius: var(--corner, 3px);
 	background: var(--tone);
 	transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
 }
 .film-button:focus-visible {
 	outline: 2px solid var(--ink);
 	outline-offset: 3px;
-	border-radius: 3px;
+	border-radius: var(--corner, 3px);
 }
 .film-button[data-rank="menu"] {
 	height: 44px;
@@ -552,10 +552,34 @@ body {
 	--tone: color-mix(in srgb, var(--ink) 64%, var(--paper));
 }
 
+/* Contact with no box around it. */
+.film-button[data-rank="plain"] {
+	padding: 0 6px;
+	color: var(--ink) !important;
+	text-underline-offset: 5px;
+}
+.film-button[data-rank="plain"]::before {
+	display: none;
+}
+.film-button[data-rank="plain"]:is(:hover, :active) {
+	text-decoration: underline;
+}
+
 @media (max-width: 699.98px) and (orientation: portrait) {
 	.film-buttons .film-button {
 		flex: 1 0 auto;
 		padding: 0 14px;
+	}
+}
+@media (max-height: 500px) {
+	.film-buttons .film-button {
+		height: 44px;
+	}
+}
+@media (max-width: 340px) {
+	.film-buttons .film-button {
+		gap: 8px;
+		padding: 0 10px;
 	}
 }
 @media (max-width: 375px) {
@@ -564,6 +588,15 @@ body {
 	}
 }
 
+/* The old site's serif, in its real italic. Licensed for anyone to use: see the package. */
+@font-face {
+	font-family: "Playfair Display";
+	font-style: italic;
+	font-weight: 400 900;
+	font-display: swap;
+	src: url("@fontsource-variable/playfair-display/files/playfair-display-latin-wght-italic.woff2")
+		format("woff2-variations");
+}
 /* Licensed for anyone to use: public/fonts/IBMPlexMono-OFL.txt. */
 @font-face {
 	font-family: "IBM Plex Mono";

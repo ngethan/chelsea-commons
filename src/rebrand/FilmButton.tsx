@@ -6,7 +6,7 @@ export function FilmButton({
 	rank,
 	className,
 	...props
-}: ComponentProps<"a"> & { rank: "main" | "side" | "menu" }) {
+}: ComponentProps<"a"> & { rank: "main" | "side" | "menu" | "plain" }) {
 	return (
 		<a
 			{...props}
