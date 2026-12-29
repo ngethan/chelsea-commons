@@ -1,6 +1,7 @@
-import { Pause, Play } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { LogoMarquee, PARTNERS } from "./LogoMarquee";
+import { InkButton } from "./RsvpButton";
 import { LAYOUTS, type Layout } from "./film-layouts";
 import { PHONE } from "./phone";
 
@@ -125,7 +126,9 @@ function Film({
 				</div>
 				<div
 					className="absolute inset-0 bg-black"
-					style={{ opacity: FILMS[name].shade }}
+					style={{
+						opacity: Math.max(FILMS[name].shade, layout.shade ?? 0),
+					}}
 				/>
 			</div>
 			<button
@@ -145,15 +148,47 @@ function Film({
 	);
 }
 
+/**
+ * PLACEHOLDER: nobody has said where applications go yet. Until this is set, the
+ * button does nothing here and is left out of production builds.
+ */
+const APPLY_URL: string | undefined = undefined;
+
+function Buttons({ className }: { className: string }) {
+	const label = "flex items-center gap-2.5";
+	const icon = { size: 17, strokeWidth: 1.75, "aria-hidden": true };
+	return (
+		<div className={`on-film cta ${className}`}>
+			{(APPLY_URL || import.meta.env.DEV) && (
+				<InkButton
+					href={APPLY_URL ?? "#apply-link-not-set"}
+					onClick={APPLY_URL ? undefined : (e) => e.preventDefault()}
+				>
+					<span className={label}>
+						Apply to house <ArrowRight {...icon} />
+					</span>
+				</InkButton>
+			)}
+			<InkButton href="mailto:hey@chelseacommons.co" className="quiet">
+				<span className={label}>
+					Contact <ArrowUpRight {...icon} />
+				</span>
+			</InkButton>
+		</div>
+	);
+}
+
 /** The first screen: the city on film, with the page's words and partners on it. */
 export function FilmHero({
 	film,
 	drift,
 	layout: number,
+	mono,
 }: {
 	film: FilmName;
 	drift: boolean;
 	layout: number;
+	mono: boolean;
 }) {
 	const layout = LAYOUTS[number];
 	return (
@@ -170,15 +205,19 @@ export function FilmHero({
 			<div
 				className={`relative flex flex-col h-[calc(100%-var(--edge))] ${layout.box}`}
 			>
-				<div data-words className={layout.words}>
+				<div
+					data-words
+					className={`${layout.words} ${mono ? "typewriter" : ""}`}
+				>
 					<h1 className={layout.h1}>
 						<span className={layout.ambition}>Ambition</span>{" "}
 						<span className={layout.company}>loves company</span>
 					</h1>
 					<p className={`text-pretty ${layout.intro}`}>
 						A summer community for exceptional interns, built around our hacker
-						houses and startup events in New York and San Francisco.
+						houses and startup events in New&nbsp;York and San&nbsp;Francisco.
 					</p>
+					{layout.buttons && <Buttons className={layout.buttons} />}
 				</div>
 				<div data-words className="min-w-0">
 					<LogoMarquee

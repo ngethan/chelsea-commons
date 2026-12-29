@@ -11,6 +11,10 @@ export type Layout = {
 	ambition: string;
 	company: string;
 	intro: string;
+	/** Around the two buttons, in the layouts that have them. */
+	buttons?: string;
+	/** Darkens the footage at least this much, evenly, for small words low down. */
+	shade?: number;
 	logos: string;
 	pause: string;
 };
@@ -23,6 +27,9 @@ const LOW = "phone:py-4 phone:[&_p]:mb-3 phone:[&_img]:h-5";
 const FADE =
 	"md:[&_p+div]:[mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]";
 const LOW_PAUSE = "phone:bottom-[calc(var(--edge)+2.2rem)]";
+/** Partners as one thin line, with their label at its start on desktop. */
+const LINE = `${LOW} md:flex md:items-center md:py-4! md:pr-20 md:[&_p]:mb-0 md:[&_p]:shrink-0 md:[&_img]:h-6 ${FADE}`;
+const LINE_PAUSE = `right-1 md:right-7 bottom-[calc(var(--edge)+4.4rem)] md:bottom-[calc(var(--edge)+.6rem)] ${LOW_PAUSE}`;
 
 export const LAYOUTS: Layout[] = [
 	// 0. Large on the left, with the intro on the right.
@@ -63,8 +70,8 @@ export const LAYOUTS: Layout[] = [
 		company: "phone:block",
 		intro:
 			"max-w-[22em] text-[1.0625rem] md:text-[clamp(1.0625rem,1.25vw,1.5rem)] leading-[1.35] tracking-[-.01em]",
-		logos: `${LOW} md:flex md:items-center md:py-4! md:pr-20 md:[&_p]:mb-0 md:[&_p]:shrink-0 md:[&_img]:h-6 ${FADE}`,
-		pause: `right-1 md:right-7 bottom-[calc(var(--edge)+4.4rem)] md:bottom-[calc(var(--edge)+.6rem)] ${LOW_PAUSE}`,
+		logos: LINE,
+		pause: LINE_PAUSE,
 	},
 	// 3. Quiet corner: one block at the lower left, with the partners beside it.
 	{
@@ -92,5 +99,35 @@ export const LAYOUTS: Layout[] = [
 			"mt-4 md:mt-0 phone:ml-auto phone:w-[67.5vw] md:absolute md:left-10 md:top-[calc(min(8.8vw,14.5svh)*.94+1.1vw)] md:w-[27vw] text-[1.0625rem] md:text-[clamp(1.0625rem,1.3vw,1.5rem)] leading-[1.35] tracking-[-.01em]",
 		logos: "",
 		pause: PAUSE,
+	},
+	// 5. The headline as a small line of capitals over a large intro, then two buttons.
+	{
+		keep: "bottom",
+		box: "justify-end",
+		words: "px-4 md:px-10 pb-2 md:pb-[2.2svh]",
+		h1: "uppercase font-medium text-sm md:text-[clamp(.875rem,1.1vw,1.25rem)] tracking-[.05em] leading-none",
+		ambition: "",
+		company: "",
+		intro:
+			"mt-3.5 md:mt-[2svh] max-w-[20.5em] text-balance! font-medium text-[min(6.9vw,4svh)] md:text-[min(max(3.2vw,2.1rem),5.6svh)] leading-[1.13] tracking-[-.03em]",
+		buttons: "mt-5 md:mt-[3.4svh]",
+		shade: 0.23,
+		logos: LINE,
+		pause: LINE_PAUSE,
+	},
+	// 6. The same, with the capitals up under the site's name.
+	{
+		keep: "bottom",
+		box: "pt-[5.25rem] md:pt-[7rem] [@media(max-height:500px)]:pt-[4.75rem]",
+		words: "flex flex-1 flex-col px-4 md:px-10 pb-2 md:pb-[2.2svh]",
+		h1: "uppercase font-medium text-base md:text-[clamp(1rem,1.5vw,1.75rem)] tracking-[.05em] leading-none",
+		ambition: "",
+		company: "",
+		intro:
+			"mt-auto max-w-[20.5em] text-balance! font-medium text-[min(6.9vw,4svh)] md:text-[min(max(3.7vw,2.1rem),6.4svh)] leading-[1.1] tracking-[-.035em]",
+		buttons: "mt-5 md:mt-[3.4svh]",
+		shade: 0.23,
+		logos: LINE,
+		pause: LINE_PAUSE,
 	},
 ];
