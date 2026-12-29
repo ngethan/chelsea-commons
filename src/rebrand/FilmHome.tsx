@@ -24,12 +24,20 @@ function Ring() {
 }
 
 /** Mockup only: the home page with film for its first screen. */
-export function FilmHome({ film }: { film: FilmName }) {
+export function FilmHome({
+	film,
+	drift,
+	layout,
+}: {
+	film: FilmName;
+	drift: boolean;
+	layout: number;
+}) {
 	return (
 		<div className="relative">
 			<Navbar className="on-film absolute top-0 inset-x-0 z-10 text-white" />
 			<main>
-				<FilmHero film={film} />
+				<FilmHero film={film} drift={drift} layout={layout} />
 				<Painting
 					name="rise"
 					className="mt-10 md:mt-[4vw] -mb-[7.5vw] min-[700px]:-mb-[3.5vw]"

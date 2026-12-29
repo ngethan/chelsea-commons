@@ -265,6 +265,19 @@ body {
 	rotate: 180deg;
 	pointer-events: none;
 }
+/* The camera carries on from the opening's zoom and settles. It never loops, so
+   it can't jump. */
+@keyframes film-drift {
+	to {
+		scale: 1.1;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.film-drift {
+		transform-origin: 62% 80%;
+		animation: film-drift 24s cubic-bezier(0.15, 0.55, 0.35, 1) forwards;
+	}
+}
 
 /* A strip of four drawings of one thing, stepped through on a steady beat. */
 @keyframes redraw {

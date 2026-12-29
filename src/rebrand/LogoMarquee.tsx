@@ -110,6 +110,7 @@ export function LogoMarquee({
 	overlay = false,
 	fade = false,
 	white = false,
+	className = "",
 }: {
 	label: string;
 	logos: Logo[];
@@ -117,12 +118,13 @@ export function LogoMarquee({
 	fade?: boolean;
 	/** For dark film behind them. */
 	white?: boolean;
+	className?: string;
 }) {
 	return (
 		<section
-			className={
+			className={`${
 				overlay ? "py-6 md:py-8" : "border-t border-border py-12 md:py-16"
-			}
+			} ${className}`}
 		>
 			<p
 				className={`text-xs uppercase px-4 md:px-10 ${
