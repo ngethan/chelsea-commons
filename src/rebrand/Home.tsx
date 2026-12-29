@@ -10,7 +10,8 @@ import { TwoCoastsFooter } from "./TwoCoastsFooter";
 /** Photos in a ring around a line of text. On a phone they float out from it. */
 function Ring() {
 	return (
-		<section className="relative grid place-items-center h-[var(--stable-vh,100svh)] min-h-[540px] overflow-clip">
+		<section className="relative grid place-items-center h-[var(--stable-vh,100svh)] min-h-[540px] overflow-clip phone:overflow-y-visible phone:mb-[15vw]">
+			{/* The margin is for the photos that float out below on a phone. */}
 			<PhotoOrbit />
 			<PhotoDepth />
 			<h2 className="relative pointer-events-none select-none font-medium text-center text-[min(5.6vw,9svh)] phone:text-[min(7.8vw,4.8svh)] phone:top-[2.5%] tracking-[-.045em] leading-[.98]">

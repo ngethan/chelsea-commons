@@ -164,9 +164,10 @@ export function PastEvents() {
 	return (
 		<>
 			<section className="printed relative isolate overflow-clip pt-[150px] pb-[100px] text-white md:grid md:grid-cols-[46vw_calc(min(40vw,45rem)+2.5rem)] md:justify-between md:pt-26 md:pb-[110px]">
+				{/* Under the torn paper edge, so the ink ends where the blue does. */}
 				<Ink
 					name="arch"
-					className="-right-[16%] top-[calc(140px-100vw)] w-[100vw] -scale-y-100 md:hidden"
+					className="-right-[16%] top-[calc(140px-100vw)] w-[100vw] -z-1 -scale-y-100 md:hidden"
 				/>
 				<div className="relative px-4 md:pt-[86px] md:pr-0 md:pl-10">
 					{upcoming.length > 0 && (
