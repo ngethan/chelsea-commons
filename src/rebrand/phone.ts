@@ -1,5 +1,5 @@
 /**
- * Where the hero shows PhotoDepth instead of the ring. The same query is the
+ * Where the home page shows PhotoDepth instead of the ring. The same query is the
  * `phone` variant in rebrand.css.
  */
 export const PHONE = "(max-width: 699.98px) and (orientation: portrait)";

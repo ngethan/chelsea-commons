@@ -1,0 +1,13 @@
+orbit-wide.mp4, orbit-wide.jpg, orbit-phone.mp4, orbit-phone.jpg
+
+From "Statue of Liberty 4k Drone" by the Dronalist
+https://commons.wikimedia.org/wiki/File:Statue_Of_Liberty_4k_Drone.webm
+
+License: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+https://creativecommons.org/licenses/by/3.0/
+
+Edited: trimmed, looped, cropped and recolored. The .jpg files are the first
+frame of each video.
+
+The license asks for this credit wherever the film is shown. On the site it is in
+the home page's footer (src/rebrand/Home.tsx).

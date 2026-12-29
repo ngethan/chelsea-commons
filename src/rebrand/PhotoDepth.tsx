@@ -17,7 +17,7 @@ type Place = {
 	wide: number;
 	/**
 	 * Where its middle goes, from the middle of the words. It sets out just clear
-	 * of them, in ems of the headline, and is gone by `to`, in % of the screen.
+	 * of them, in `--em` of rebrand.css, and is gone by `to`, in % of the screen.
 	 */
 	from: [x: number, y: number];
 	to: [x: number, y: number];
@@ -91,7 +91,7 @@ export const PLACES: Place[] = [
 		ratio: 0.96,
 		wide: 27,
 		from: [-3.2, -1.56],
-		to: [-36.9, -1.6],
+		to: [-39.2, -1.6],
 	},
 ];
 
@@ -106,7 +106,7 @@ function fadeIn(img: HTMLImageElement | null) {
 }
 
 /**
- * The hero's photos on a phone. Each floats out from the words, growing as it
+ * The ring's photos on a phone. Each floats out from the words, growing as it
  * comes nearer, and fades before the edge. rebrand.css has the move.
  */
 export function PhotoDepth() {
@@ -158,10 +158,7 @@ export function PhotoDepth() {
 							} as CSSProperties
 						}
 					>
-						<picture
-							data-photo={id}
-							className="absolute inset-0 overflow-hidden rounded-[8px]"
-						>
+						<picture className="absolute inset-0 overflow-hidden rounded-[8px]">
 							<source media={PHONE} srcSet={`/orbit/phone/${id}.webp`} />
 							<img
 								ref={fadeIn}

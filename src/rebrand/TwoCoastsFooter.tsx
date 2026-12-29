@@ -1,5 +1,5 @@
 import { Pause, Play } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { cn } from "../lib/utils";
 import { wetPaint } from "./wet-paint";
 
@@ -286,7 +286,7 @@ const LEGAL = [
 ];
 const linkClass = "py-1 underline-offset-4 hover:underline";
 
-export function TwoCoastsFooter() {
+export function TwoCoastsFooter({ credit }: { credit?: ReactNode }) {
 	const [paused, setPaused] = useState(false);
 	return (
 		<footer
@@ -294,7 +294,10 @@ export function TwoCoastsFooter() {
 			className="relative overflow-clip bg-white text-black"
 		>
 			<div className="relative z-10 flex flex-col gap-8 px-4 pt-24 pb-12 min-[700px]:flex-row min-[700px]:items-start min-[700px]:justify-between md:px-10 min-[700px]:pt-32 min-[700px]:pb-[62px]">
-				<p className="shrink-0 text-base">New York and San Francisco</p>
+				<div className="shrink-0">
+					<p className="text-base">New York and San Francisco</p>
+					{credit}
+				</div>
 				<nav
 					aria-label="Footer"
 					className="-my-1 grid grid-cols-[auto_1fr] gap-x-8 gap-y-1 text-base min-[700px]:flex min-[700px]:gap-5 lg:gap-8"

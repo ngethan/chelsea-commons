@@ -22,23 +22,3 @@ export const photos = [
 	[29, "Dinner with Lerer Hippeau", 0.55, [0, 0.28, 1, 0.75]],
 	[19, "Builders Cup team", 0.6, [0.1, 0.3, 0.9, 0.9]],
 ] as const;
-
-/**
- * Fills a box with a photo's crop, from the crop's middle. Returns the scale,
- * and the corner of what shows in the photo's own pixels.
- */
-export function fill(
-	[l, t, r, b]: readonly [number, number, number, number],
-	photo: { w: number; h: number },
-	box: { w: number; h: number },
-) {
-	const scale = Math.max(
-		box.w / ((r - l) * photo.w),
-		box.h / ((b - t) * photo.h),
-	);
-	return {
-		scale,
-		left: ((l + r) * photo.w - box.w / scale) / 2,
-		top: ((t + b) * photo.h - box.h / scale) / 2,
-	};
-}

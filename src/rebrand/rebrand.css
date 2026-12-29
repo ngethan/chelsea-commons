@@ -6,7 +6,7 @@
 
 @source "./";
 @source "../components/ui/sheet.tsx";
-/* Where the hero shows PhotoDepth instead of the ring: PHONE in phone.ts. */
+/* Where Home shows PhotoDepth instead of the ring: PHONE in phone.ts. */
 @custom-variant phone (@media (max-width: 699.98px) and (orientation: portrait));
 @layer utilities {
 	@tailwind utilities source(none);
@@ -49,11 +49,13 @@ body {
    with a long press. The pointer goes to whatever holds them. */
 @layer base {
 	img,
+	video,
 	canvas {
 		pointer-events: none;
 	}
 	/* What holds only pictures too, or a double-click there picks a word nearby. */
 	img,
+	video,
 	canvas,
 	:has(> img, > picture):not(:has(> :not(img, picture, source, canvas))) {
 		user-select: none;
@@ -86,24 +88,12 @@ body {
 	display: none;
 }
 
-.orbit-cue {
-	opacity: var(--cue, 1);
-	visibility: var(--cue-visibility, visible);
-}
-/* On a phone only the ring's last scroll could have hidden it, before a turn. */
-@media (max-width: 699.98px) and (orientation: portrait) {
-	.orbit-cue {
-		opacity: 1;
-		visibility: visible;
-	}
-}
-
-/* The hero's photos on a phone. Paused, each stands somewhere along its journey,
-   so nothing jumps when they start or stop. They wait for the opening, and for
-   the button that pauses them. */
+/* The ring's photos on a phone. Paused, each stands somewhere along its journey,
+   so nothing jumps when they start or stop. They wait for the button that pauses
+   them. */
 [data-depth-scene] > * {
 	--unit: min(1cqw, 0.71cqh);
-	/* The headline's size, as in Home. */
+	/* The size the paths in PhotoDepth are set out in. */
 	--em: min(10.4cqw, 6.4cqh);
 	animation-name: float-out, float-fade;
 	animation-timing-function: cubic-bezier(0.333, 0.142, 0.667, 0.353), linear;
@@ -111,7 +101,7 @@ body {
 	animation-play-state: paused;
 }
 @media (prefers-reduced-motion: no-preference) {
-	:root:not([data-intro]) [data-depth="moving"] > * {
+	[data-depth="moving"] > * {
 		animation-play-state: running;
 	}
 }
@@ -161,24 +151,6 @@ body {
 				calc(var(--y) * 28.7svh - var(--cy))
 			);
 		}
-	}
-}
-
-/* White from first paint until an opening starts. If none has in 2.6s (PATIENCE
-   in pick.ts), the page shows itself. The opening paints underneath first, and
-   browsers skip what a fully opaque cover hides. */
-[data-intro]:not([data-playing]) body::before {
-	content: "";
-	position: fixed;
-	inset: 0;
-	z-index: calc(var(--z-splash) + 1);
-	background: #fff;
-	opacity: 0.999;
-	animation: opening-missed 0s 2.6s forwards;
-}
-@keyframes opening-missed {
-	to {
-		visibility: hidden;
 	}
 }
 
@@ -249,6 +221,20 @@ body {
 	rotate: 180deg;
 }
 
+/* Film ends the way the blue section does, in the same rolled edge, so what
+   follows starts on clean paper. The edge is just under the first screen. */
+.film-hero {
+	--edge: 36px;
+}
+.film-hero::after {
+	content: "";
+	position: absolute;
+	inset: auto 0 -1px;
+	height: var(--edge);
+	background: url(/print/edge.webp) 0 0 / 800px 36px repeat-x;
+	rotate: 180deg;
+	pointer-events: none;
+}
 /* A strip of four drawings of one thing, stepped through on a steady beat. */
 @keyframes redraw {
 	to {
@@ -409,5 +395,90 @@ body {
 	}
 	.rsvp-ink {
 		inset-block: 4px;
+	}
+}
+
+/* Panes of frosted glass over the film: the two buttons, and RSVP above them. The
+   glass is drawn behind the words, so RSVP's can be smaller than what you tap. On
+   white, as in the phone's menu, the colors turn round. It reads without its blur. */
+.film-button {
+	--ink: #0d0b14;
+	--paper: #fff;
+	--glass: rgb(0 0 0 / 0.07);
+	position: relative;
+	isolation: isolate;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	height: 2.875em;
+	padding: 0 1.375em;
+	border-radius: 12px;
+	color: var(--ink);
+	font-size: clamp(1rem, 0.95vw, 1.25rem);
+	letter-spacing: -0.01em;
+	white-space: nowrap;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+	transition: color 0.15s ease-out;
+}
+.film-button::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border-radius: 12px;
+	background: var(--glass);
+	transition: background-color 0.15s ease-out;
+}
+.on-film .film-button {
+	--ink: #fff;
+	--paper: #0d0b14;
+	/* Grey, not white: on phones the Statue's lit robe passes behind white words. */
+	--glass: rgb(92 92 106 / 0.6);
+}
+.on-film .film-button::before {
+	-webkit-backdrop-filter: blur(14px);
+	backdrop-filter: blur(14px);
+}
+.on-film .film-button[data-rank="main"] {
+	--glass: rgb(255 255 255 / 0.84);
+	color: var(--paper);
+}
+/* Smoked: the sky behind it is lighter than the water. */
+.on-film .film-button[data-rank="menu"] {
+	--glass: rgb(13 11 20 / 0.3);
+}
+.film-button[data-rank="menu"] {
+	height: 44px;
+	margin-block: -1px;
+	padding: 0 15px;
+	font-size: inherit;
+}
+.film-button[data-rank="menu"]::before {
+	inset: 5px 0;
+}
+.film-button:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 3px;
+}
+/* A finger leaves no hover behind. */
+@media (hover: hover) and (pointer: fine) {
+	.film-button:hover {
+		color: var(--paper);
+	}
+	.film-button:hover::before {
+		background: var(--ink);
+	}
+}
+.film-button:active {
+	color: var(--paper);
+}
+.film-button:active::before {
+	background: color-mix(in srgb, var(--ink) 75%, var(--paper));
+}
+@media (max-width: 340px) {
+	.film-button:not([data-rank="menu"]) {
+		padding: 0 1em;
 	}
 }

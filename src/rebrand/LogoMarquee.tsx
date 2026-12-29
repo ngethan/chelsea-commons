@@ -1,6 +1,12 @@
 import { ScrollVelocityRow } from "./scroll-based-velocity";
 
-type Logo = { name: string; logo: string; url: string };
+type Logo = {
+	name: string;
+	logo: string;
+	url: string;
+	/** Has light parts inside dark ones, which a plain white copy would fill in. */
+	inset?: boolean;
+};
 
 export const PARTNERS: Logo[] = [
 	{
@@ -22,11 +28,13 @@ export const PARTNERS: Logo[] = [
 		name: "BoxGroup",
 		logo: "/assets/partners/boxgroup-logo.png",
 		url: "https://boxgroup.com",
+		inset: true,
 	},
 	{
 		name: "Cursor",
 		logo: "/assets/partners/cursor-logo.webp",
 		url: "https://cursor.com",
+		inset: true,
 	},
 	{
 		name: "Deel",
@@ -47,6 +55,7 @@ export const PARTNERS: Logo[] = [
 		name: "First Round Capital",
 		logo: "/assets/partners/firstround-logo.webp",
 		url: "https://firstround.com",
+		inset: true,
 	},
 	{
 		name: "General Catalyst",
@@ -100,22 +109,27 @@ export function LogoMarquee({
 	logos,
 	overlay = false,
 	fade = false,
+	white = false,
+	className = "",
 }: {
 	label: string;
 	logos: Logo[];
 	overlay?: boolean;
 	fade?: boolean;
+	/** For dark film behind them. */
+	white?: boolean;
+	className?: string;
 }) {
 	return (
 		<section
-			className={
+			className={`${
 				overlay ? "py-6 md:py-8" : "border-t border-border py-12 md:py-16"
-			}
+			} ${className}`}
 		>
 			<p
-				className={`text-xs uppercase text-muted-foreground px-4 md:px-10 ${
-					overlay ? "mb-5" : "mb-8"
-				}`}
+				className={`text-xs uppercase px-4 md:px-10 ${
+					white ? "" : "text-muted-foreground"
+				} ${overlay ? "mb-5" : "mb-8"}`}
 			>
 				{label}
 			</p>
@@ -129,7 +143,7 @@ export function LogoMarquee({
 						: undefined
 				}
 			>
-				{logos.map((logo) => (
+				{logos.map(({ inset, ...logo }) => (
 					<a
 						key={logo.name}
 						href={logo.url}
@@ -143,7 +157,13 @@ export function LogoMarquee({
 							alt={logo.name}
 							loading="lazy"
 							decoding="async"
-							className="h-6 md:h-7 w-auto object-contain grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition duration-200"
+							className={`h-6 md:h-7 w-auto object-contain ${
+								white
+									? inset
+										? "grayscale contrast-300 invert"
+										: "brightness-0 invert"
+									: "grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition duration-200"
+							}`}
 						/>
 					</a>
 				))}

@@ -1,7 +1,13 @@
 import { cn } from "@/lib/utils";
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { Dialog } from "radix-ui";
-import { type MouseEvent, useEffect, useRef, useState } from "react";
+import {
+	type MouseEvent,
+	type ReactNode,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import { RsvpButton } from "./RsvpButton";
 
 declare module "@tanstack/react-router" {
@@ -37,11 +43,6 @@ function Name(props: {
 	);
 }
 
-/** The buttons that stay in the bar on every screen, menu open or closed. */
-function Actions() {
-	return <RsvpButton />;
-}
-
 function Lines({ d }: { d: string }) {
 	return (
 		<svg
@@ -57,7 +58,7 @@ function Lines({ d }: { d: string }) {
 }
 
 /** Phones only. Its open state is a history entry, so going back closes it. */
-function Menu() {
+function Menu({ rsvp }: { rsvp: ReactNode }) {
 	const router = useRouter();
 	const inHistory = useRouterState({ select: (s) => !!s.location.state.menu });
 	const [mounted, setMounted] = useState(false);
@@ -106,7 +107,7 @@ function Menu() {
 					<div className={barClass}>
 						<Name {...choose("/rebrand")} />
 						<div className={navClass}>
-							<Actions />
+							{rsvp}
 							<Dialog.Close
 								ref={close}
 								aria-label="Close menu"
@@ -137,7 +138,14 @@ function Menu() {
 	);
 }
 
-export function Navbar({ className }: { className?: string }) {
+export function Navbar({
+	className,
+	rsvp = <RsvpButton />,
+}: {
+	className?: string;
+	/** Stays in the bar on every screen, menu open or closed. */
+	rsvp?: ReactNode;
+}) {
 	return (
 		<header className={cn(barClass, className)}>
 			<Name />
@@ -152,8 +160,8 @@ export function Navbar({ className }: { className?: string }) {
 						{label}
 					</Link>
 				))}
-				<Actions />
-				<Menu />
+				{rsvp}
+				<Menu rsvp={rsvp} />
 			</nav>
 		</header>
 	);
