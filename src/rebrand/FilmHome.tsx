@@ -1,5 +1,5 @@
 import { FilmButton, type Look } from "./FilmButton";
-import { FilmHero, type FilmName } from "./FilmHero";
+import { FILMS, FilmHero, type FilmName, type Footage } from "./FilmHero";
 import { Navbar } from "./Navbar";
 import { Painting } from "./Painting";
 import { PastEvents } from "./PastEvents";
@@ -24,15 +24,41 @@ function Ring() {
 	);
 }
 
+/** What the footage's Creative Commons license asks for: maker, source, license, changes. */
+function FilmCredit({ credit }: Footage) {
+	if (!credit) return null;
+	const link = {
+		target: "_blank",
+		rel: "noopener noreferrer",
+		className: "underline underline-offset-2 hover:text-black",
+	};
+	return (
+		<p className="mt-2 max-w-[26em] text-xs leading-normal text-black/60">
+			Film:{" "}
+			<a href={credit.href} {...link}>
+				{credit.title}
+			</a>{" "}
+			by the Dronalist,{" "}
+			<a href="https://creativecommons.org/licenses/by/3.0/" {...link}>
+				CC&nbsp;BY&nbsp;3.0
+			</a>
+			. Edited: trimmed, looped and recolored.
+		</p>
+	);
+}
+
 /** Mockup only: the home page with film for its first screen. */
 export function FilmHome({
 	film,
+	cool,
 	drift,
 	layout,
 	mono,
 	look,
 }: {
 	film: FilmName;
+	/** The clip's cooler colors, if it has them. */
+	cool: boolean;
 	drift: boolean;
 	layout: number;
 	/** Capitals and buttons in a typewriter font. */
@@ -60,6 +86,7 @@ export function FilmHome({
 			<main>
 				<FilmHero
 					film={film}
+					cool={cool}
 					drift={drift}
 					layout={layout}
 					mono={mono}
@@ -72,7 +99,7 @@ export function FilmHome({
 				<Ring />
 				<PastEvents />
 			</main>
-			<TwoCoastsFooter />
+			<TwoCoastsFooter credit={<FilmCredit {...FILMS[film]} />} />
 		</div>
 	);
 }

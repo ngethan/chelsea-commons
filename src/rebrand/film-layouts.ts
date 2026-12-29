@@ -109,7 +109,7 @@ export const LAYOUTS: Layout[] = [
 		ambition: "",
 		company: "",
 		intro:
-			"mt-3.5 md:mt-[2svh] max-w-[20.5em] text-balance! font-medium text-[min(6.9vw,4svh)] md:text-[min(max(3.2vw,2.1rem),5.6svh)] leading-[1.13] tracking-[-.03em]",
+			"mt-3.5 md:mt-[2svh] max-w-[20.5em] md:max-w-[17em] text-balance! font-medium text-[min(6.9vw,4svh)] md:text-[min(max(2.8vw,2rem),5svh)] leading-[1.13] tracking-[-.03em]",
 		buttons: "mt-5 md:mt-[3.4svh]",
 		shade: 0.23,
 		logos: LINE,

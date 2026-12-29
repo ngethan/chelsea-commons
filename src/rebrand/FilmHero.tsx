@@ -9,26 +9,60 @@ import { PHONE } from "./phone";
 const PATIENCE = 5000;
 const MOTION = "(prefers-reduced-motion: no-preference)";
 
+export type Footage = {
+	alt: string;
+	/** Sets --at, which part stays in view when the sides are cut off. */
+	at: string;
+	/** Sets the opacity of an even black over it, for the words. */
+	shade: string;
+	/**
+	 * The camera moves by itself: the page adds no push-in, and no darkening of the
+	 * layout's own.
+	 */
+	moving?: true;
+	/** Its license asks for this on the page. */
+	credit?: { title: string; href: string };
+};
+
 /**
  * The footage to choose from. Each has four files in public/film, <name>-wide and
- * <name>-phone as .mp4 and .jpg. A .jpg has to be its video's own first frame, or
+ * <name>-phone as .mp4 and .jpg (and the same again for <name>-cool, if it has one). A .jpg has to be its video's own first frame, or
  * the start will jump. That goes for its color too: a video with no color tag, or a
  * still made by a tool that guesses, comes out in another tint.
  */
 export const FILMS = {
+	orbit: {
+		alt: "Circling the Statue of Liberty at sunset, with boats on the harbor behind it",
+		// Up to the Statue's far side, which is 82% of the way across.
+		at: "[--at:min(0px,100cqw-146cqh)] phone:[--at:50%]",
+		shade: "opacity-20",
+		moving: true,
+		credit: {
+			title: "Statue of Liberty 4k Drone",
+			href: "https://commons.wikimedia.org/wiki/File:Statue_Of_Liberty_4k_Drone.webm",
+		},
+	},
+	downtown: {
+		alt: "Gliding past the towers of downtown Manhattan on a hazy morning",
+		at: "[--at:50%]",
+		shade: "opacity-47",
+		moving: true,
+		credit: {
+			title: "Aerial views of Downtown Manhattan",
+			href: "https://commons.wikimedia.org/wiki/File:Aerial_views_of_Downtown_Manhattan,_New_York_City,_USA_in_the_morning_including_Freedom_Tower,_One_World_Trade,_Manhattan_Skyline.webm",
+		},
+	},
 	statue: {
 		alt: "The Statue of Liberty at dusk, with a sailboat crossing the harbor",
-		/** Which part stays in view when the sides are cut off. */
-		at: "50%",
-		/** How much to darken it, evenly, for the words. */
-		shade: 0,
+		at: "[--at:50%]",
+		shade: "opacity-0",
 	},
 	skyline: {
 		alt: "The Manhattan skyline at sunset from across the East River",
-		at: "0%",
-		shade: 0.1,
+		at: "[--at:0%]",
+		shade: "opacity-10",
 	},
-} as const;
+} satisfies Record<string, Footage>;
 export type FilmName = keyof typeof FILMS;
 
 /**
@@ -37,10 +71,12 @@ export type FilmName = keyof typeof FILMS;
  */
 function Film({
 	name,
+	cool,
 	drift,
 	layout,
 }: {
 	name: FilmName;
+	cool: boolean;
 	drift: boolean;
 	layout: Layout;
 }) {
@@ -80,19 +116,21 @@ function Film({
 		};
 	}, [paused, seen]);
 
-	const objectPosition = `${FILMS[name].at} ${layout.keep}`;
+	const { alt, at, shade, moving }: Footage = FILMS[name];
+	const file = `/film/${name}${cool && moving ? "-cool" : ""}`;
+	const objectPosition = `var(--at) ${layout.keep}`;
 	return (
 		<>
-			<div className="absolute inset-0 overflow-hidden bg-[#0d0b14]">
+			<div className="absolute inset-0 overflow-hidden bg-[#0d0b14] [container-type:size]">
 				<div
-					className={`absolute inset-0 ${drift ? "film-drift" : ""}`}
+					className={`absolute inset-0 ${at} ${drift && !moving ? "film-drift" : ""}`}
 					style={{ animationPlayState: paused ? "paused" : "running" }}
 				>
 					<picture>
-						<source media={PHONE} srcSet={`/film/${name}-phone.jpg`} />
+						<source media={PHONE} srcSet={`${file}-phone.jpg`} />
 						<img
-							src={`/film/${name}-wide.jpg`}
-							alt={FILMS[name].alt}
+							src={`${file}-wide.jpg`}
+							alt={alt}
 							fetchPriority="high"
 							draggable={false}
 							style={{ objectPosition }}
@@ -113,16 +151,14 @@ function Film({
 						{/* With reduced motion neither matches, so nothing is downloaded. */}
 						<source
 							media={`${PHONE} and ${MOTION}`}
-							src={`/film/${name}-phone.mp4`}
+							src={`${file}-phone.mp4`}
 						/>
-						<source media={MOTION} src={`/film/${name}-wide.mp4`} />
+						<source media={MOTION} src={`${file}-wide.mp4`} />
 					</video>
 				</div>
 				<div
-					className="absolute inset-0 bg-black"
-					style={{
-						opacity: Math.max(FILMS[name].shade, layout.shade ?? 0),
-					}}
+					className={`absolute inset-0 bg-black ${shade}`}
+					style={moving ? undefined : { opacity: layout.shade }}
 				/>
 			</div>
 			<button
@@ -161,12 +197,14 @@ function Buttons({ look, className }: { look: Look; className: string }) {
 /** The first screen: the city on film, with the page's words and partners on it. */
 export function FilmHero({
 	film,
+	cool,
 	drift,
 	layout: number,
 	mono,
 	look,
 }: {
 	film: FilmName;
+	cool: boolean;
 	drift: boolean;
 	layout: number;
 	mono: boolean;
@@ -182,7 +220,13 @@ export function FilmHero({
 					: ""
 			}`}
 		>
-			<Film key={film} name={film} drift={drift} layout={layout} />
+			<Film
+				key={`${film}${cool}`}
+				name={film}
+				cool={cool}
+				drift={drift}
+				layout={layout}
+			/>
 			<div
 				className={`relative flex flex-col h-[calc(100%-var(--edge))] ${layout.box}`}
 			>

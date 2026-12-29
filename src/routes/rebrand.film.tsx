@@ -6,6 +6,7 @@ import { LAYOUTS } from "../rebrand/film-layouts";
 
 /**
  * Mockup, not linked from anywhere. ?clip= picks the footage,
+ * ?color=cool its cooler colors (orbit and downtown),
  * ?layout= where the words go, ?caps=mono sets the small capitals of 5 and 6 in
  * a typewriter font, ?buttons= how their buttons look, and ?drift=off stops the slow push-in.
  */
@@ -14,6 +15,7 @@ export const Route = createFileRoute("/rebrand/film")({
 		search,
 	): {
 		clip?: FilmName;
+		color?: "cool";
 		drift?: "off";
 		layout?: number;
 		caps?: "mono";
@@ -21,6 +23,7 @@ export const Route = createFileRoute("/rebrand/film")({
 	} => ({
 		...(typeof search.clip === "string" &&
 			search.clip in FILMS && { clip: search.clip as FilmName }),
+		...(search.color === "cool" && { color: "cool" }),
 		...(search.drift === "off" && { drift: "off" }),
 		...(typeof search.layout === "number" &&
 			LAYOUTS[search.layout] && { layout: search.layout }),
@@ -35,15 +38,17 @@ export const Route = createFileRoute("/rebrand/film")({
 
 function Page() {
 	const {
-		clip = "skyline",
+		clip = "orbit",
+		color,
 		drift,
-		layout = 0,
+		layout = 5,
 		caps,
-		buttons = "a",
+		buttons = "b",
 	} = Route.useSearch();
 	return (
 		<FilmHome
 			film={clip}
+			cool={color === "cool"}
 			drift={drift !== "off"}
 			layout={layout}
 			mono={caps === "mono"}
