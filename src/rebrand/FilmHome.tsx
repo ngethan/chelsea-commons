@@ -1,4 +1,5 @@
-import { FilmButton } from "./FilmButton";
+import { ArrowUpRight } from "lucide-react";
+import { FilmButton, type Look } from "./FilmButton";
 import { FILMS, FilmHero, type FilmName, type Footage } from "./FilmHero";
 import { Navbar } from "./Navbar";
 import { Painting } from "./Painting";
@@ -53,6 +54,7 @@ export function FilmHome({
 	cool,
 	drift,
 	layout,
+	look,
 	mono,
 }: {
 	film: FilmName;
@@ -60,6 +62,8 @@ export function FilmHome({
 	cool: boolean;
 	drift: boolean;
 	layout: number;
+	/** Leave out for the buttons the other layouts have. */
+	look?: Look;
 	/** The headline in a typewriter font. */
 	mono: boolean;
 }) {
@@ -71,11 +75,13 @@ export function FilmHome({
 					LAYOUTS[layout].buttons && (
 						<FilmButton
 							rank="menu"
+							look={look}
 							href="/rsvp"
 							target="_blank"
 							rel="noopener noreferrer"
 						>
 							RSVP
+							{look && <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden />}
 						</FilmButton>
 					)
 				}
@@ -86,6 +92,7 @@ export function FilmHome({
 					cool={cool}
 					drift={drift}
 					layout={layout}
+					look={look}
 					mono={mono}
 				/>
 				<Painting

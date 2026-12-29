@@ -130,7 +130,7 @@ export const LAYOUTS: Layout[] = [
 	// 6. The same, with the capitals up under the site's name.
 	{
 		keep: "bottom",
-		box: "pt-[5.25rem] md:pt-[7rem] [@media(max-height:500px)]:pt-[4.75rem]",
+		box: "pt-[5.25rem] md:pt-[max(7rem,18svh)] [@media(max-height:500px)]:pt-[4.75rem]",
 		words: "flex flex-1 flex-col px-4 md:px-10 pb-2 md:pb-[2.2svh]",
 		h1: "uppercase font-medium text-base md:text-[clamp(1rem,1.5vw,1.75rem)] tracking-[.05em] leading-none phone:leading-[1.2]",
 		ambition: "phone:block",

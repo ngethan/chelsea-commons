@@ -588,6 +588,225 @@ body {
 	}
 }
 
+/* The five styles to choose from on layout 6. None has a box drawn around it, so
+   there is no edge to fall out of step with its fill. */
+.film-look {
+	--ink: #0d0b14;
+	--paper: #fff;
+	--glass: rgb(0 0 0 / 0.07);
+	--fill: transparent;
+	--round: 3px;
+	position: relative;
+	isolation: isolate;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	height: 2.875em;
+	padding: 0 1.375em;
+	border-radius: var(--round);
+	color: var(--ink);
+	font-size: clamp(1rem, 0.95vw, 1.25rem);
+	letter-spacing: -0.01em;
+	white-space: nowrap;
+	text-decoration: underline 1px transparent;
+	text-underline-offset: 6px;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+	transition: color 0.15s ease-out, text-decoration-color 0.15s ease-out;
+}
+.on-film .film-look {
+	--ink: #fff;
+	--paper: #0d0b14;
+	/* Grey, not white: on phones the Statue's lit robe passes behind white words. */
+	--glass: rgb(92 92 106 / 0.6);
+}
+.film-look::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border-radius: var(--round);
+	background: var(--fill);
+	transition: background-color 0.15s ease-out;
+}
+.film-look:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 3px;
+}
+.film-look[data-rank="menu"] {
+	height: 44px;
+	margin-block: -1px;
+	padding: 0 15px;
+	gap: 5px;
+	font-size: inherit;
+}
+.film-look[data-rank="menu"]::before {
+	inset: 5px 0;
+}
+
+/* 1. Soft pills, words only. 2. Two panes of glass, the first one brighter. */
+.film-look[data-look="1"] {
+	--round: 99px;
+}
+.film-look[data-look="2"] {
+	--round: 12px;
+}
+.film-look:is([data-look="1"], [data-look="2"]) {
+	--fill: var(--glass);
+}
+.on-film .film-look:is([data-look="1"], [data-look="2"])::before {
+	-webkit-backdrop-filter: blur(14px);
+	backdrop-filter: blur(14px);
+}
+.film-look[data-look="1"] svg,
+.film-look[data-look="2"][data-rank="menu"] svg {
+	display: none;
+}
+/* Smoked: the sky behind it is lighter than the water. */
+.on-film .film-look[data-rank="menu"] {
+	--glass: rgb(13 11 20 / 0.3);
+}
+.film-look:is([data-look="1"], [data-look="2"])[data-rank="main"] {
+	--fill: var(--ink);
+	color: var(--paper);
+}
+.film-look[data-look="2"][data-rank="main"] {
+	--fill: rgb(255 255 255 / 0.84);
+}
+
+/* 3. One button, the color of the lit clouds, and the rest plain words. */
+.film-look[data-look="3"][data-rank="main"] {
+	--fill: #f3e4cf;
+	--round: 99px;
+	padding: 0 1.25em;
+	color: #0d0b14;
+}
+
+/* 4. Plain words with a fine line under them. */
+.film-look[data-look="4"] {
+	text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+.film-look[data-look="4"]:not([data-rank="menu"]) {
+	font-size: clamp(1.125rem, 1.07vw, 1.4rem);
+}
+.film-look[data-look="4"][data-rank="main"] {
+	text-decoration-color: currentColor;
+}
+
+/* 5. Words beside a round arrow, filled for the first. */
+.film-look[data-look="5"] {
+	gap: 12px;
+}
+.film-look[data-look="5"] svg {
+	width: 2.375em;
+	height: 2.375em;
+	padding: 0.625em;
+	border: 1px solid var(--tone, var(--ink));
+	border-radius: 50%;
+	background: var(--fill);
+	color: var(--mark, var(--ink));
+	transition: background-color 0.15s ease-out, border-color 0.15s ease-out,
+		color 0.15s ease-out;
+}
+.film-look[data-look="5"][data-rank="main"] {
+	--fill: var(--ink);
+	--mark: var(--paper);
+}
+.film-look[data-look="5"][data-rank="menu"] {
+	gap: 8px;
+}
+.film-look[data-look="5"][data-rank="menu"] svg {
+	width: 26px;
+	height: 26px;
+	padding: 6px;
+}
+.film-look[data-look="5"]::before {
+	display: none;
+}
+
+@media (max-width: 340px) {
+	.film-look[data-look="2"]:not([data-rank="menu"]) {
+		padding: 0 1em;
+	}
+}
+
+/* No box, no padding: the words themselves line up with what is above them. */
+.film-look:is([data-look="4"], [data-look="5"]),
+.film-look[data-look="3"]:not([data-rank="main"]) {
+	padding: 0;
+}
+.film-look:is(
+		[data-look="3"],
+		[data-look="4"],
+		[data-look="5"]
+	)[data-rank="side"] {
+	margin-left: 14px;
+}
+
+/* Contact and RSVP fill in when used, or their line does. */
+.film-look:is([data-look="1"], [data-look="2"]):not([data-rank="main"]):active {
+	--fill: color-mix(in srgb, var(--ink) 80%, var(--paper));
+	color: var(--paper);
+}
+.film-look[data-look="5"]:not([data-rank="main"]):active {
+	--fill: var(--ink);
+	--mark: var(--paper);
+}
+.film-look:is([data-look="3"], [data-look="4"]):active {
+	text-decoration-color: currentColor;
+	text-decoration-thickness: 2px;
+}
+.film-look[data-look="4"]:active {
+	color: color-mix(in srgb, var(--ink) 80%, var(--paper));
+}
+.film-look[data-look="3"][data-rank="main"]:active {
+	--fill: #cdb696;
+	text-decoration-color: transparent;
+}
+.film-look:is([data-look="1"], [data-look="2"])[data-rank="main"]:active {
+	--fill: color-mix(in srgb, var(--ink) 70%, var(--paper));
+}
+.film-look[data-look="5"][data-rank="main"]:active {
+	--fill: color-mix(in srgb, var(--ink) 70%, var(--paper));
+	--tone: var(--fill);
+}
+@media (hover: hover) and (pointer: fine) {
+	.film-look:is([data-look="1"], [data-look="2"]):not(
+			[data-rank="main"],
+			:active
+		):hover {
+		--fill: var(--ink);
+		color: var(--paper);
+	}
+	.film-look[data-look="1"][data-rank="main"]:not(:active):hover {
+		--fill: color-mix(in srgb, var(--ink) 84%, var(--paper));
+	}
+	.film-look[data-look="2"][data-rank="main"]:not(:active):hover {
+		--fill: var(--ink);
+	}
+	.film-look[data-look="3"][data-rank="main"]:not(:active):hover {
+		--fill: #dfcaad;
+	}
+	.film-look:is(
+			[data-look="3"]:not([data-rank="main"]),
+			[data-look="4"]
+		):hover {
+		text-decoration-color: currentColor;
+	}
+	.film-look[data-look="4"][data-rank="main"]:not(:active):hover {
+		text-decoration-thickness: 2px;
+	}
+	.film-look[data-look="5"]:not([data-rank="main"]):hover {
+		--fill: var(--ink);
+		--mark: var(--paper);
+	}
+	.film-look[data-look="5"][data-rank="main"]:not(:active):hover {
+		--fill: color-mix(in srgb, var(--ink) 84%, var(--paper));
+		--tone: var(--fill);
+	}
+}
+
 /* The old site's serif, in its real italic. Licensed for anyone to use: see the package. */
 @font-face {
 	font-family: "Playfair Display";

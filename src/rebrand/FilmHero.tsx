@@ -1,6 +1,6 @@
 import { ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { FilmButton } from "./FilmButton";
+import { FilmButton, type Look } from "./FilmButton";
 import { LogoMarquee, PARTNERS } from "./LogoMarquee";
 import { LAYOUTS, type Layout } from "./film-layouts";
 import { PHONE } from "./phone";
@@ -183,18 +183,23 @@ const APPLY_URL = "/rebrand/about";
 function Buttons({
 	className,
 	plainContact,
+	look,
 }: {
 	className: string;
 	plainContact?: boolean;
+	look?: Look;
 }) {
-	const icon = { size: 18, strokeWidth: 1.75, "aria-hidden": true };
+	const icon = look
+		? { size: "1em", strokeWidth: 1.5, "aria-hidden": true }
+		: { size: 18, strokeWidth: 1.75, "aria-hidden": true };
 	return (
 		<div className={`film-buttons ${className}`}>
-			<FilmButton rank="main" href={APPLY_URL}>
+			<FilmButton rank="main" look={look} href={APPLY_URL}>
 				Apply to house <ArrowRight {...icon} />
 			</FilmButton>
 			<FilmButton
 				rank={plainContact ? "plain" : "side"}
+				look={look}
 				href="mailto:hey@chelseacommons.co"
 			>
 				Contact <ArrowUpRight {...icon} />
@@ -209,12 +214,14 @@ export function FilmHero({
 	cool,
 	drift,
 	layout: number,
+	look,
 	mono,
 }: {
 	film: FilmName;
 	cool: boolean;
 	drift: boolean;
 	layout: number;
+	look?: Look;
 	mono: boolean;
 }) {
 	const layout = LAYOUTS[number];
@@ -252,6 +259,7 @@ export function FilmHero({
 							<Buttons
 								className={layout.buttons}
 								plainContact={layout.plainContact}
+								look={look}
 							/>
 						)}
 					</div>
